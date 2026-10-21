@@ -1,0 +1,13 @@
+# Fin de linea normalizado para los archivos de texto
+* text=auto eol=lf
+
+# Archivos binarios: git no intenta mezclarlos ni cambiarles el fin de linea
+*.png binary
+*.jpg binary
+*.wav binary
+*.ogg binary
+*.mp3 binary
+*.glb binary
+*.blend binary
+*.ttf binary
+*.otf binary

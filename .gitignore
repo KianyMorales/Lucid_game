@@ -1,0 +1,22 @@
+# Godot 4
+.godot/
+/android/
+*.translation
+export_presets.cfg
+/exportaciones/
+
+# Blender
+*.blend1
+*.blend@
+
+# Python (scripts de herramientas)
+__pycache__/
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Claves y configuracion local: nunca se suben
+.env
+*.key
