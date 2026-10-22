@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/jugador.gd" id="1_4flbx"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_kgmgf"]
+radius = 0.4
+
+[node name="Player" type="CharacterBody3D" unique_id=1480144729]
+script = ExtResource("1_4flbx")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1735730385]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.34433043, 0)
+shape = SubResource("CapsuleShape3D_kgmgf")
+
+[node name="camaraPivot" type="Node3D" parent="." unique_id=1250219662]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2627578, 0.15399313)
+
+[node name="Camera3D" type="Camera3D" parent="camaraPivot" unique_id=617277265]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.20243216, 0)
+
+[node name="RayCast3D" type="RayCast3D" parent="camaraPivot/Camera3D" unique_id=318456482]
+target_position = Vector3(0, 0, -2.5)
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=631204688]
+
+[node name="Mira" type="Label" parent="HUD" unique_id=858393047]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+text = "+"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Pista" type="Label" parent="HUD" unique_id=1731450651]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -150.0
+offset_top = 30.0
+offset_right = 150.0
+offset_bottom = 60.0
+text = "[E] Usar interruptor"
+horizontal_alignment = 1
