@@ -16,7 +16,7 @@ Juego en primera persona sobre la soledad extrema y la salud mental, hecho en **
 
 ## Estado
 
-Semana 0 del plan. Ya está el gestor de estado (lucidez y confianza) con su prueba automática. Faltan el controlador en primera persona y el greybox del apartamento.
+Semana 0 del plan. Ya se puede recorrer el greybox del apartamento en primera persona (F5), y está el gestor de estado (lucidez y confianza). Todo tiene pruebas automáticas.
 
 ## Cómo abrirlo
 
@@ -27,6 +27,8 @@ Semana 0 del plan. Ya está el gestor de estado (lucidez y confianza) con su pru
    ```
 3. En Godot, elige **Importar**, busca la carpeta `Lucid_game` y abre `project.godot`.
 4. Presiona **F5** para correr la escena principal (`escenas/principal.tscn`).
+
+Controles: **mouse** para mirar, **WASD** para caminar, **E** para usar lo que tienes enfrente y **Esc** para soltar el mouse (un clic lo vuelve a capturar).
 
 ## Estructura del proyecto
 
@@ -68,6 +70,25 @@ docs/                diseño del juego y capturas para este README
   godot --headless --path . --script res://herramientas/prueba_estado_juego.gd
   ```
 - Se corrigió la descripción del proyecto: LUCID no es un juego de terror.
+
+### 3. Controlador en primera persona (tarea 0.6)
+- Se trajeron de campo-de-pruebas `player.gd`, `player.tscn`, `interactuable.gd` y `blender_comun.py`, en un commit aparte que lo dice.
+- `scripts/jugador.gd` y `escenas/jugador.tscn`: mirar con el mouse, caminar con WASD (despacio, sin correr ni saltar) y usar cosas con E. Se quitaron la energía, la linterna y el inventario del prototipo.
+- **Interacción por raycast:** un rayo invisible de 2 m sale del centro de la pantalla. Si toca algo con `scripts/interactuable.gd`, aparece su texto ("[E] Abrir") y con E se usa.
+- `bloqueado = true` congela al jugador (para cuando esté abierto el chat del Compañero).
+- Esc solo suelta el mouse; la pausa segura de verdad es la tarea 1.8.
+
+### 4. Greybox del apartamento (tareas 0.2 y 0.7)
+- `herramientas/blender_apartamento.py` arma en Blender el plano aprobado (12 × 11 m, pasillo central, 6 espacios) solo con cajas grises, guarda `blender/apartamento.blend` y exporta `modelos/apartamento.glb`. Para volver a generarlo:
+  ```bash
+  blender -b --python herramientas/blender_apartamento.py
+  ```
+- Las paredes, el piso y el techo tienen colisión (sus nombres terminan en `-col`). Las puertas son huecos, salvo la de entrada, que por ahora es una tabla fija.
+- `escenas/principal.tscn` junta el apartamento, una luz por espacio y el jugador, que aparece en el dormitorio mirando hacia la puerta.
+- Prueba automática: `herramientas/prueba_jugador.gd` revisa que el jugador quede sobre el piso, que el rayo encuentre objetos y muestre la pista, que E los use una sola vez, que choque con las paredes, que cruce las puertas y que no se mueva cuando está bloqueado:
+  ```bash
+  godot --headless --path . --script res://herramientas/prueba_jugador.gd
+  ```
 
 ---
 
