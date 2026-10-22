@@ -1,6 +1,6 @@
 # LUCID
 
-Juego de terror en primera persona hecho en **Godot 4.7**.
+Juego en primera persona sobre la soledad extrema y la salud mental, hecho en **Godot 4.7** con modelos de Blender. No es un juego de terror: es una experiencia de empatía y un instrumento de estudio.
 
 > Este es el repositorio del **juego oficial**. Las pruebas de puzles, escenarios y del compañero están en el repositorio aparte [campo-de-pruebas](https://github.com/KianyMorales/campo-de-pruebas). Lo que funcione allá se trae aquí a mano, con un commit propio que diga de dónde viene.
 
@@ -16,7 +16,7 @@ Juego de terror en primera persona hecho en **Godot 4.7**.
 
 ## Estado
 
-Recién empezado: el proyecto de Godot está creado, con su estructura de carpetas y una escena principal vacía.
+Semana 0 del plan. Ya está el gestor de estado (lucidez y confianza) con su prueba automática. Faltan el controlador en primera persona y el greybox del apartamento.
 
 ## Cómo abrirlo
 
@@ -57,6 +57,17 @@ docs/                diseño del juego y capturas para este README
 ### 1. El comienzo
 - Se creó el proyecto de Godot 4.7 con la estructura de carpetas de arriba, una escena principal vacía, `.gitignore` y `.gitattributes`.
 - El prototipo anterior pasó a llamarse **campo-de-pruebas** para no confundirlo con el juego oficial.
+
+### 2. Lucidez y confianza (tarea 0.8)
+- `scripts/estado_juego.gd` es el gestor de estado. Godot lo carga solo al arrancar con el nombre **GameState**, y cualquier escena le puede preguntar en qué acto vamos, qué puzles se resolvieron y cuánta lucidez hay.
+- **Lucidez** (oculta, de 0 a 100, solo sube): +10 al resolver un puzle con el Compañero, +5 con las voces que ayudan y 0 con las que confunden (el puzle vuelve a empezar). Al empezar el Acto II sube como mínimo a 30, al empezar el Acto III a 60, y al resolver el celular llega a 100. Los actos avanzan al resolver sus dos puzles, por cualquier camino.
+- **Niebla**: seguir a cualquiera de las voces nubla el mundo unos 20 segundos. Mientras dura, el mundo muestra menos lucidez; la guardada no cambia.
+- **Confianza** (solo para el estudio): cuenta cada vez que la persona sigue a cada camino en los puzles de los actos I y II, también los intentos fallidos. El índice suma +1 por el Compañero y −1 por las voces. No cambia nada del juego.
+- Prueba automática: `herramientas/prueba_estado_juego.gd` revisa que la lucidez nunca baje (en las 81 combinaciones de caminos), que funcionen los pisos y la niebla, y que siguiendo siempre a las voces también se llegue al final. Se corre con:
+  ```bash
+  godot --headless --path . --script res://herramientas/prueba_estado_juego.gd
+  ```
+- Se corrigió la descripción del proyecto: LUCID no es un juego de terror.
 
 ---
 

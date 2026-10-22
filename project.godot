@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="LUCID"
-config/description="Juego de terror en primera persona."
+config/description="Juego en primera persona sobre la soledad extrema y la salud mental."
 run/main_scene="res://escenas/principal.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
@@ -20,3 +20,7 @@ config/icon="res://icon.svg"
 
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+
+[autoload]
+
+GameState="*res://scripts/estado_juego.gd"
