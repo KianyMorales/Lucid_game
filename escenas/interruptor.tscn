@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/interruptor.gd" id="1_script"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_int"]
+size = Vector3(0.22, 0.28, 0.12)
+
+[sub_resource type="StandardMaterial3D" id="Mat_placa"]
+albedo_color = Color(0.95, 0.95, 0.95, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_placa"]
+material = SubResource("Mat_placa")
+size = Vector3(0.12, 0.18, 0.02)
+
+[sub_resource type="StandardMaterial3D" id="Mat_palanca"]
+albedo_color = Color(0.85, 0.85, 0.8, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_palanca"]
+material = SubResource("Mat_palanca")
+size = Vector3(0.03, 0.07, 0.03)
+
+[node name="Interruptor" type="StaticBody3D"]
+script = ExtResource("1_script")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.04)
+shape = SubResource("BoxShape3D_int")
+
+[node name="Placa" type="MeshInstance3D" parent="."]
+mesh = SubResource("BoxMesh_placa")
+
+[node name="Palanca" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.02)
+mesh = SubResource("BoxMesh_palanca")
