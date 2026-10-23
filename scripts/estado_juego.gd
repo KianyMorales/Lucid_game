@@ -52,7 +52,7 @@ const DESVANECER_NIEBLA := 3.0
 var acto := 1
 var lucidez := 0.0
 var banderas := {}
-# lo que lleva el personaje (ids como "copia_llave_sala" o "gancho")
+# lo que lleva el personaje (ids como "copia_llave" o "gancho")
 var objetos: Array[String] = []
 # el objeto que tiene en la mano ("" = manos vacías)
 var en_mano := ""

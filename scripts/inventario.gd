@@ -206,8 +206,13 @@ class Icono extends Control:
 			var arriba := c + Vector2(0, -24)
 			draw_line(arriba + Vector2(0, -10), arriba, tinta, 3)
 			draw_polyline(PackedVector2Array([arriba, c + Vector2(-34, 18), c + Vector2(34, 18), arriba]), tinta, 3)
+		elif objeto == "recibo":
+			var papel := Rect2(c + Vector2(-16, -30), Vector2(32, 60))
+			draw_rect(papel, tinta)
+			for i in 5:
+				draw_line(papel.position + Vector2(5, 10 + i * 9), papel.position + Vector2(27 - (i % 2) * 8, 10 + i * 9), Color(0.4, 0.4, 0.42), 2)
 		else:
-			var dorado := Color(0.86, 0.72, 0.36) if objeto != "llave_cocina" else Color(0.75, 0.75, 0.8)
+			var dorado := Color(0.86, 0.72, 0.36) if objeto != "llave_sala" else Color(0.75, 0.75, 0.8)
 			draw_arc(c + Vector2(-20, 0), 11, 0, TAU, 24, dorado, 4)
 			draw_line(c + Vector2(-9, 0), c + Vector2(30, 0), dorado, 5)
 			draw_line(c + Vector2(22, 0), c + Vector2(22, 10), dorado, 5)

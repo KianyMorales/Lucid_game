@@ -41,7 +41,7 @@ func _probar() -> void:
 	comprobar(not inventario.esta_abierto and not jugador.bloqueado, "Tab otra vez lo cierra")
 
 	print("Elegir el objeto en la mano")
-	estado.dar_objeto("copia_llave_sala")
+	estado.dar_objeto("copia_llave")
 	estado.dar_objeto("gancho")
 	await _tecla("inventario")
 	var casillas: Array = inventario.grilla.get_children()
@@ -52,10 +52,10 @@ func _probar() -> void:
 			"con un clic se toma el gancho en la mano")
 	comprobar(jugador.mano.visible and jugador.objeto_en_mano != null, "el gancho se ve en la mano")
 	comprobar(inventario.en_mano.text == "En la mano: el gancho de ropa", "el panel dice \"%s\"" % inventario.en_mano.text)
-	inventario.grilla.get_node("copia_llave_sala").pressed.emit()
+	inventario.grilla.get_node("copia_llave").pressed.emit()
 	await _cuadros(2)
-	comprobar(estado.en_mano == "copia_llave_sala", "un clic en otro objeto lo cambia")
-	inventario.grilla.get_node("copia_llave_sala").pressed.emit()
+	comprobar(estado.en_mano == "copia_llave", "un clic en otro objeto lo cambia")
+	inventario.grilla.get_node("copia_llave").pressed.emit()
 	await _cuadros(2)
 	comprobar(estado.en_mano == "" and not jugador.mano.visible, "otro clic en el mismo lo guarda: manos vacías")
 	inventario.grilla.get_node("gancho").pressed.emit()
@@ -78,7 +78,7 @@ func _probar() -> void:
 	escena.get_node("pausa").continuar()
 
 	print("El mensaje de la mano en pantalla")
-	estado.tomar_en_mano("copia_llave_sala")
+	estado.tomar_en_mano("copia_llave")
 	await _cuadros(3)
 	var etiqueta: Label = escena.get_node("interfaz").en_mano
 	var pantalla := root.get_visible_rect()
@@ -86,7 +86,7 @@ func _probar() -> void:
 	comprobar(etiqueta.text == "En la mano: la copia de la llave", "abajo dice \"%s\"" % etiqueta.text)
 	comprobar(cabe and etiqueta.size.x > 300, "el texto cabe completo, sin cortarse (ancho %d)" % etiqueta.size.x)
 	comprobar(etiqueta.get_global_rect().position.y > pantalla.size.y * 0.8, "está abajo, a la izquierda")
-	estado.quitar_objeto("copia_llave_sala")
+	estado.quitar_objeto("copia_llave")
 	await _cuadros(2)
 	comprobar(estado.en_mano == "" and etiqueta.text == "" and not jugador.mano.visible,
 			"si el objeto se gasta, la mano queda vacía")

@@ -167,11 +167,20 @@ docs/                diseño del juego y capturas para este README
 - **Tab** abre el inventario (`escenas/inventario.tscn`): una casilla por cada objeto que lleva el personaje, con un dibujo y su nombre. Con un clic se toma en la mano; otro clic, o "Guardar lo que tengo en la mano", lo vuelve a guardar. Mientras está abierto el personaje no se mueve; Esc o Tab lo cierran.
 - **Los objetos no se pueden tirar**: así ningún puzle puede quedar sin solución.
 - **El objeto elegido se ve en la mano** (abajo a la derecha) y abajo a la izquierda dice "En la mano: ...". Reemplaza la línea "Llevas: ..." del paso 12, que se veía cortada.
-- **Las puertas y la ranura solo funcionan con el objeto en la mano**: llevar la copia de la llave no alcanza, hay que elegirla en el inventario. Al mirar la puerta con la llave en la mano aparece "[E] Usar la copia de la llave". La llave se gasta al abrir.
+- **Las puertas solo funcionan con el objeto en la mano**: llevar la copia de la llave no alcanza, hay que elegirla en el inventario. Al mirar la puerta con la llave en la mano aparece "[E] Usar la copia de la llave". La llave se gasta al abrir.
 - La primera vez que se toma un objeto aparece el aviso "Tab: inventario".
 - `scripts/objetos.gd`: los nombres y los modelos de todos los objetos, en un solo lugar.
 - La telemetría anota cuándo se abre el inventario y qué objeto se toma en la mano.
-- Pruebas: `herramientas/prueba_inventario.gd` (19 comprobaciones, entre ellas que el texto de la mano se vea completo) y la de los puzles ahora elige los objetos en el inventario (47 comprobaciones).
+- Pruebas: `herramientas/prueba_inventario.gd` (19 comprobaciones, entre ellas que el texto de la mano se vea completo) y la de los puzles ahora elige los objetos en el inventario y saca la llave con el gancho como lo haría una persona (50 comprobaciones).
+
+### 14. Acto I más largo: exploración, la cocina y el recuerdo
+- **Arreglo del gancho:** con el gancho en la mano, al mirar la puerta de la sala (a cualquier altura) aparece "[E] Meter el gancho por debajo de la puerta"; la llave queda en la mano y con ella se abre. Antes había que apuntar a una franja de 20 cm al pie de la puerta.
+- **Más exploración:** los números del puzle 1 están repartidos por el piso (sol en el dormitorio, luna en el baño, hoja en el estudio y gota en el pasillo) y el calendario detenido está en el estudio. En cada cuarto el Compañero mira hacia el número de ese cuarto. El baño, el armario y el estudio tienen puertas, y hay cosas para mirar con E (la cama, el escritorio con mensajes sin contestar, las batas del armario), que muestran una línea corta y hacen sonar un pensamiento (`scripts/acto_1_objetos.gd`, `scripts/examinable.gd`).
+- **Puzle 2 con un solo camino para abrir la sala:** el gancho, que ahora está en el armario junto a las batas. La copia de la llave del mueble del recibidor (la pista del Compañero) **abre la cocina**. Para el estudio, el puzle cuenta como camino del Compañero si la persona siguió su pista (tomó la copia) antes de abrir la sala.
+- **La cocina en el Acto I:** sobre la mesa está **el recibo de la última compra** ("Dice 26/09.", el mismo día de la última marca del calendario). Va al inventario y servirá en el Acto II (los platos).
+- **El recuerdo** (`scripts/recuerdo.gd`): en el comedor hay una silla con un abrigo y bolsas de compras. Al mirarlas, durante unos segundos el lugar cambia alrededor: luz cálida de tarde, la puerta de entrada abierta con luz de afuera, bolsas en el recibidor y un abrigo en el perchero; los pensamientos callan y el Compañero no aparece. Al final se oye la puerta cerrarse y todo vuelve al blanco. No se explica nada: es la última vez que el personaje salió. Ocurre una sola vez, para todas las personas. El portazo es un sonido provisional generado por código.
+- La telemetría anota lo que se mira y el recuerdo.
+- La prueba `herramientas/prueba_puzles.gd` juega el Acto I completo por los dos caminos, con la exploración y el recuerdo (68 comprobaciones).
 
 ---
 

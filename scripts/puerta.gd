@@ -2,8 +2,11 @@
 extends Node3D
 
 # Una puerta que gira sobre su bisagra. Se abre y se cierra con E.
-# Puede estar cerrada con llave: entonces solo se abre si el personaje lleva el
-# objeto que pide "llave", o cuando un puzle la desbloquea con desbloquear().
+# Puede estar cerrada con llave: entonces solo se abre si el personaje tiene en
+# la mano el objeto que pide "llave" (o uno de "otras_llaves"), o cuando un puzle
+# la desbloquea con desbloquear().
+# Los puzles también pueden agregarle usos especiales con un objeto en la mano
+# (por ejemplo, meter el gancho por debajo): ver agregar_uso().
 #
 # El nodo está en el CENTRO del hueco de la puerta, a nivel del piso. La hoja
 # mira hacia +Z; al abrir gira hacia +Z (hacia "adelante") sobre la bisagra del
@@ -12,6 +15,8 @@ extends Node3D
 # cada vez que alguien intenta abrirla (los puzles lo usan para reaccionar)
 signal intento_abrir(abrio: bool)
 signal abierta_cambio(abierta: bool)
+# cuando se abre con una llave en la mano: cuál fue (los puzles lo usan para saber el camino)
+signal abierta_con_llave(objeto: String)
 
 @export var ancho := 0.9:
 	set(valor):
@@ -23,6 +28,8 @@ signal abierta_cambio(abierta: bool)
 		_construir()
 # el objeto que la abre ("" = no tiene llave); "codigo" = la abre un teclado
 @export var llave := ""
+# otros objetos que también la abren (por ejemplo, la copia y la llave original)
+@export var otras_llaves: Array[String] = []
 @export var con_llave := false
 @export var abierta := false
 @export var aviso_cerrada := "Está cerrada con llave."
@@ -33,14 +40,19 @@ const SEGUNDOS_GIRO := 0.6
 var bisagra: Node3D
 var hoja: AnimatableBody3D
 var _tween: Tween
+var _usos := {}   # objeto -> [texto, acción]
 
 # el texto que ve el jugador al mirarla (lo lee jugador.gd)
 var texto_pista: String:
 	get:
 		if abierta:
 			return "[E] Cerrar"
-		if con_llave and _llave_en_la_mano():
-			return "[E] Usar " + Objetos.nombre(llave)
+		var uso := _uso_en_la_mano()
+		if con_llave and uso != "":
+			return _usos[uso][0]
+		var llave_usada := _llave_en_la_mano()
+		if con_llave and llave_usada != "":
+			return "[E] Usar " + Objetos.nombre(llave_usada)
 		return "[E] Abrir"
 
 
@@ -93,17 +105,35 @@ func interactuar() -> void:
 	if abierta:
 		cerrar()
 		return
+	var llave_usada := ""
 	if con_llave:
+		var uso := _uso_en_la_mano()
+		if uso != "":
+			_usos[uso][1].call()
+			return
 		# la llave tiene que estar en la mano (se elige en el inventario); al usarla se gasta
-		if _llave_en_la_mano():
+		llave_usada = _llave_en_la_mano()
+		if llave_usada != "":
 			con_llave = false
-			get_node("/root/GameState").quitar_objeto(llave)
+			get_node("/root/GameState").quitar_objeto(llave_usada)
 		else:
 			_avisar(aviso_cerrada)
 			intento_abrir.emit(false)
 			return
 	abrir()
 	intento_abrir.emit(true)
+	if llave_usada != "":
+		abierta_con_llave.emit(llave_usada)
+
+
+# Un uso especial de la puerta con un objeto en la mano (solo mientras está cerrada con llave).
+# texto: lo que ve el jugador ("[E] Meter el gancho por debajo de la puerta").
+func agregar_uso(objeto: String, texto: String, accion: Callable) -> void:
+	_usos[objeto] = [texto, accion]
+
+
+func quitar_uso(objeto: String) -> void:
+	_usos.erase(objeto)
 
 
 func abrir() -> void:
@@ -130,9 +160,20 @@ func desbloquear(abrir_ya := true) -> void:
 		abrir()
 
 
-func _llave_en_la_mano() -> bool:
+# La llave que tiene en la mano, si es una de las que abren esta puerta; si no, "".
+func _llave_en_la_mano() -> String:
 	var estado := get_node_or_null("/root/GameState")
-	return llave != "" and llave != "codigo" and estado != null and estado.tiene_en_mano(llave)
+	if estado == null:
+		return ""
+	for posible in [llave] + otras_llaves:
+		if posible != "" and posible != "codigo" and estado.tiene_en_mano(posible):
+			return posible
+	return ""
+
+
+func _uso_en_la_mano() -> String:
+	var estado := get_node_or_null("/root/GameState")
+	return estado.en_mano if estado != null and _usos.has(estado.en_mano) else ""
 
 
 func _girar(grados: float) -> void:

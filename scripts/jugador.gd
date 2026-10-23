@@ -50,8 +50,6 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	floor_max_angle = deg_to_rad(PENDIENTE_MAXIMA)
 	rayo.add_exception(self)
-	# capa 2: cosas que se miran y se usan pero que el cuerpo atraviesa (la ranura de una puerta)
-	rayo.set_collision_mask_value(2, true)
 	add_to_group("jugador")
 	_crear_muneca()
 	_crear_mano()

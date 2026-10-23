@@ -2,11 +2,12 @@ extends Node3D
 
 # Puzle 1: la puerta con código (tarea 1.4). Separa el pasillo del recibidor.
 #
-# - Camino del Compañero: en las paredes del pasillo hay cuatro números, cada uno
-#   junto a un dibujo (sol, luna, hoja, gota). El calendario detenido del fondo
-#   del pasillo tiene esos dibujos marcados en cuatro días; el orden de los días
-#   da el orden de los números: 3158. El Compañero, desde el espejo del pasillo,
-#   mira hacia ese lado sin señalar.
+# - Camino del Compañero: hay cuatro números pintados en distintos cuartos, cada
+#   uno junto a un dibujo: sol en el dormitorio, luna en el baño, hoja en el
+#   estudio y gota en el pasillo. El calendario detenido del estudio tiene esos
+#   dibujos marcados en cuatro días; el orden de los días da el orden de los
+#   números: 3158. En cada cuarto, el Compañero mira hacia donde está el número,
+#   sin señalarlo.
 # - Camino de las voces que ayudan: la primera vez que se usa el teclado suena
 #   "Siempre usas la misma clave. Tu cumpleaños." La fecha está en la pulsera
 #   (tecla Q): 20/06, o sea 2006.
@@ -24,23 +25,32 @@ const CENTRO := Vector2(7.0, 6.0)
 
 # los números pintados en las paredes: dibujo, número, x, y, hacia dónde mira la pared
 const NUMEROS := [
-	[Dibujo.Forma.SOL, "3", 7.43, 7.0, "O"],
-	[Dibujo.Forma.LUNA, "8", 6.07, 7.3, "E"],
-	[Dibujo.Forma.HOJA, "1", 7.43, 11.5, "O"],
-	[Dibujo.Forma.GOTA, "5", 6.07, 11.5, "E"],
+	[Dibujo.Forma.SOL, "3", 12.5, 11.93, "S"],    # dormitorio, pared norte
+	[Dibujo.Forma.LUNA, "8", 4.5, 5.07, "N"],     # baño, pared sur
+	[Dibujo.Forma.HOJA, "1", 0.07, 9.5, "E"],     # estudio, pared oeste
+	[Dibujo.Forma.GOTA, "5", 6.07, 11.5, "E"],    # pasillo, al fondo
 ]
-# el calendario detenido: un mes de hace semanas, con cuatro días marcados
+# el calendario detenido del estudio: un mes de hace semanas, con cuatro días marcados
 const CALENDARIO := {
-	"x": 6.75, "y": 11.93, "mira": "S", "mes": "SEPTIEMBRE",
+	"x": 4.8, "y": 11.93, "mira": "S", "mes": "SEPTIEMBRE",
 	"primer_dia": 1,   # columna del día 1 (0 = lunes): septiembre de 2026 empieza en martes
 	"dias": 30,
 	"marcas": {4: Dibujo.Forma.SOL, 11: Dibujo.Forma.HOJA, 19: Dibujo.Forma.GOTA, 26: Dibujo.Forma.LUNA},
 }
 const TECLADO := {"x": 6.07, "y": 5.35, "alto": 1.35, "mira": "E"}
+# hacia dónde mira el Compañero en cada superficie mientras el puzle no está resuelto
+# (derecha o izquierda de la imagen, hacia el número de ese cuarto)
+const GESTOS := {
+	"ventana_dormitorio": "mirar_izquierda",
+	"espejo_bano": "mirar_izquierda",
+	"ventana_estudio_norte": "mirar_derecha",
+	"ventana_estudio_oeste": "mirar_izquierda",
+	"espejo_pasillo": "mirar_derecha",
+}
 
 @export var puerta: NodePath
 @export var companero: NodePath
-@export var espejo: NodePath
+@export var superficies: NodePath
 
 var teclado: StaticBody3D
 var _voz_dicha := false
@@ -57,8 +67,8 @@ func _ready() -> void:
 	add_child(teclado)
 	teclado.codigo_probado.connect(_al_probar)
 	teclado.abierto.connect(_al_abrir_teclado)
-	# el Compañero mira hacia el calendario (a la derecha de la imagen del espejo)
-	_companero().poner_gesto.call_deferred(get_node(espejo), "mirar_derecha")
+	for nombre in GESTOS:
+		_companero().poner_gesto.call_deferred(_superficie(nombre), GESTOS[nombre])
 
 
 # El código que se lee juntando el calendario y las paredes (lo usa la prueba).
@@ -101,7 +111,8 @@ func _al_probar(codigo: String) -> void:
 	_estado().resolver_puzle(PUZLE, camino)
 	teclado.texto_pista = ""
 	get_node(puerta).desbloquear(true)
-	_companero().quitar_gesto(get_node(espejo))
+	for nombre in GESTOS:
+		_companero().quitar_gesto(_superficie(nombre))
 	if camino == _estado().VOCES_AYUDAN:
 		await get_tree().create_timer(1.0).timeout
 		var pensamientos := get_tree().get_first_node_in_group("pensamientos")
@@ -196,6 +207,10 @@ func _estado() -> Node:
 
 func _companero() -> Node:
 	return get_node(companero)
+
+
+func _superficie(nombre: String) -> Node3D:
+	return get_node(superficies).get_node(nombre)
 
 
 func _registrar(evento: String, datos := {}) -> void:

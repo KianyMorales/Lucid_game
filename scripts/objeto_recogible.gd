@@ -5,10 +5,12 @@ extends StaticBody3D
 
 signal tomado
 
-# el id que se guarda en GameState ("copia_llave_sala", "gancho"...)
+# el id que se guarda en GameState ("copia_llave", "gancho"...)
 @export var objeto := ""
 # cómo se muestra al mirarlo ("[E] Tomar <nombre>")
 @export var nombre := ""
+# algo más que se dice al tomarlo (por ejemplo, la fecha del recibo)
+@export var detalle := ""
 
 var texto_pista: String:
 	get:
@@ -22,6 +24,8 @@ func interactuar() -> void:
 	var interfaz := get_tree().get_first_node_in_group("interfaz")
 	if interfaz:
 		var texto := "Tomaste " + nombre + "."
+		if detalle != "":
+			texto += " " + detalle
 		# la primera vez, cómo se abre el inventario
 		if estado and not estado.tiene("aviso_inventario"):
 			estado.marcar("aviso_inventario")

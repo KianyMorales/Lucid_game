@@ -3,12 +3,16 @@ extends Node3D
 # Puzle 2: la habitación cerrada (tarea 1.5). La sala está cerrada con llave y
 # la llave se ve adentro, en el piso, por el vidrio que da al recibidor.
 #
-# - Camino del Compañero: aparece en ese vidrio y mira hacia abajo. Debajo del
-#   mueble del recibidor está la copia de la llave que alguien dejó "por si
-#   acaso". Con la copia la puerta se abre.
-# - Camino de las voces que ayudan: la primera vez que se intenta abrir suena
-#   "No necesitas a nadie. Hazlo tú." Con el gancho de ropa del baño se saca la
-#   llave por debajo de la puerta.
+# - La sala se abre de una sola manera: con el gancho de ropa del armario en la
+#   mano, mirando la puerta, se saca la llave por debajo; queda en la mano y con
+#   ella se abre. La primera vez que se intenta abrir suena "No necesitas a
+#   nadie. Hazlo tú."
+# - La pista del Compañero: aparece en el vidrio y mira hacia abajo, hacia el
+#   mueble del recibidor. Debajo está la copia de la llave que alguien dejó "por
+#   si acaso": no abre la sala, abre la cocina.
+# - Para el estudio, el puzle cuenta como camino del Compañero si la persona
+#   siguió su pista (tomó la copia) antes de abrir la sala; si no, como el de las
+#   voces que ayudan.
 # - Cierre del Acto I: al entrar a la sala suena "Ya casi estás mejor. Mañana
 #   sales." y el Compañero aparece en la ventana grande, sin decir nada.
 #
@@ -16,7 +20,7 @@ extends Node3D
 
 const PUZLE := "habitacion_cerrada"
 const CENTRO := Vector2(7.0, 6.0)
-const COPIA := "copia_llave_sala"
+const COPIA := "copia_llave"
 const GANCHO := "gancho"
 const LLAVE := "llave_sala"
 
@@ -28,7 +32,6 @@ const LLAVE := "llave_sala"
 var llave_adentro: Node3D
 var copia: StaticBody3D
 var gancho: StaticBody3D
-var rendija: StaticBody3D
 var sala: Area3D
 var _voz_dicha := false
 
@@ -40,11 +43,15 @@ func _ready() -> void:
 	_mueble()
 	copia = _recogible(COPIA, Objetos.nombre(COPIA), Vector2(7.07, 3.55), 0.04, Vector3(0.25, 0.08, 0.2))
 	copia.add_child(Objetos.modelo(COPIA))
-	gancho = _recogible(GANCHO, Objetos.nombre(GANCHO), Vector2(5.92, 7.15), 1.7, Vector3(0.08, 0.3, 0.4))
+	copia.tomado.connect(func(): _estado().marcar("siguio_pista_companero"))
+	# el gancho cuelga solo, al principio de la barra de las batas del armario
+	gancho = _recogible(GANCHO, Objetos.nombre(GANCHO), Vector2(3.3, 7.78), 1.55, Vector3(0.08, 0.3, 0.4))
 	gancho.add_child(Objetos.modelo(GANCHO))
-	_crear_rendija()
 	_crear_sala()
-	get_node(puerta).intento_abrir.connect(_al_intentar_abrir)
+	var la_puerta := get_node(puerta)
+	la_puerta.agregar_uso(GANCHO, "[E] Meter el gancho por debajo de la puerta", usar_gancho)
+	la_puerta.intento_abrir.connect(_al_intentar_abrir)
+	la_puerta.abierta_con_llave.connect(_al_abrir_con_llave)
 	_companero().poner_gesto.call_deferred(get_node(vidrio), "mirar_abajo")
 
 
@@ -52,14 +59,9 @@ func esta_resuelto() -> bool:
 	return _estado().puzle_esta_resuelto(PUZLE)
 
 
-# La primera vez que intenta abrir: la voz. Si se abrió (con la copia): camino del Compañero.
+# La primera vez que intenta abrir sin la llave: la voz.
 func _al_intentar_abrir(abrio: bool) -> void:
-	if abrio:
-		if not esta_resuelto():
-			_estado().quitar_objeto(COPIA)
-			_resolver(_estado().COMPANERO)
-		return
-	if _voz_dicha or esta_resuelto():
+	if abrio or _voz_dicha or esta_resuelto():
 		return
 	_voz_dicha = true
 	await get_tree().create_timer(1.0).timeout
@@ -68,26 +70,34 @@ func _al_intentar_abrir(abrio: bool) -> void:
 		pensamientos.decir("a1_hazlo_tu")
 
 
-# Con el gancho, por debajo de la puerta: camino de las voces que ayudan.
+# Con el gancho en la mano, mirando la puerta: se saca la llave por debajo y
+# queda en la mano, lista para abrir.
 func usar_gancho() -> void:
 	if esta_resuelto() or not _estado().tiene_en_mano(GANCHO):
 		return
 	_estado().quitar_objeto(GANCHO)
 	llave_adentro.queue_free()
-	_avisar("Sacas la llave por debajo de la puerta.")
-	get_node(puerta).desbloquear(true)
-	_resolver(_estado().VOCES_AYUDAN)
-	await get_tree().create_timer(1.0).timeout
-	var pensamientos := get_tree().get_first_node_in_group("pensamientos")
-	if pensamientos:
-		pensamientos.decir("aqui_estas_bien")
+	get_node(puerta).quitar_uso(GANCHO)
+	_estado().dar_objeto(LLAVE)
+	_estado().tomar_en_mano(LLAVE)
+	_avisar("Sacaste la llave por debajo de la puerta.")
+	_registrar("objeto_tomado", {"objeto": LLAVE})
 
 
-func _resolver(camino: String) -> void:
+# Se abrió la sala (siempre con la llave sacada con el gancho). Cuenta como el
+# camino del Compañero si antes la persona siguió su pista y tomó la copia.
+func _al_abrir_con_llave(_objeto: String) -> void:
+	if esta_resuelto():
+		return
+	var siguio_pista: bool = _estado().tiene("siguio_pista_companero")
+	var camino: String = _estado().COMPANERO if siguio_pista else _estado().VOCES_AYUDAN
 	_estado().resolver_puzle(PUZLE, camino)
 	_companero().quitar_gesto(get_node(vidrio))
-	# la ranura es un bloque bajo en el umbral: con la puerta abierta, haría tropezar
-	rendija.queue_free()
+	if camino == _estado().VOCES_AYUDAN:
+		await get_tree().create_timer(1.0).timeout
+		var pensamientos := get_tree().get_first_node_in_group("pensamientos")
+		if pensamientos:
+			pensamientos.decir("aqui_estas_bien")
 
 
 func _al_entrar_a_la_sala(cuerpo: Node3D) -> void:
@@ -122,23 +132,6 @@ func _mueble() -> void:
 	for x in [-0.1, 0.1]:
 		for z in [-0.45, 0.45]:
 			_caja(cuerpo, Vector3(0.04, 0.17, 0.04), Vector3(x, 0.085, z), madera)
-
-
-func _crear_rendija() -> void:
-	# lo que se mira para meter el gancho: la ranura de abajo de la puerta, del lado del recibidor
-	rendija = StaticBody3D.new()
-	rendija.name = "rendija"
-	rendija.set_script(load("res://scripts/rendija.gd"))
-	rendija.puzle = self
-	# capa 2: el rayo de la mirada la encuentra, pero el cuerpo del jugador la atraviesa
-	rendija.collision_layer = 2
-	rendija.collision_mask = 0
-	rendija.position = _en_plano(6.09, 2.5, 0.1)
-	var forma := CollisionShape3D.new()
-	forma.shape = BoxShape3D.new()
-	forma.shape.size = Vector3(0.06, 0.2, 0.8)
-	rendija.add_child(forma)
-	add_child(rendija)
 
 
 func _crear_sala() -> void:

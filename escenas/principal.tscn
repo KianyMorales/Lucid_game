@@ -13,6 +13,8 @@
 [ext_resource type="PackedScene" path="res://escenas/puzle_1.tscn" id="11_puzle_1"]
 [ext_resource type="PackedScene" path="res://escenas/puzle_2.tscn" id="12_puzle_2"]
 [ext_resource type="PackedScene" path="res://escenas/inventario.tscn" id="13_inventario"]
+[ext_resource type="Script" path="res://scripts/acto_1_objetos.gd" id="14_acto_1_objetos"]
+[ext_resource type="Script" path="res://scripts/recuerdo.gd" id="15_recuerdo"]
 
 [sub_resource type="Environment" id="ambiente"]
 background_mode = 1
@@ -333,18 +335,28 @@ aviso_cerrada = "Está cerrada. Al lado hay un teclado."
 
 [node name="sala" parent="puertas" unique_id=190260471 instance=ExtResource("9_puerta")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1, 0, 3.5)
-llave = "copia_llave_sala"
+llave = "llave_sala"
 con_llave = true
+
+[node name="bano" parent="puertas" instance=ExtResource("9_puerta")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1, 0, -0.25)
+
+[node name="armario" parent="puertas" instance=ExtResource("9_puerta")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1, 0, -2.25)
+ancho = 0.7
+
+[node name="estudio" parent="puertas" instance=ExtResource("9_puerta")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1, 0, -4.5)
 
 [node name="cocina" parent="puertas" unique_id=1206857018 instance=ExtResource("9_puerta")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.5, 0, 3.5)
-llave = "llave_cocina"
+llave = "copia_llave"
 con_llave = true
 
 [node name="puzle_1" parent="." unique_id=988338704 instance=ExtResource("11_puzle_1")]
 puerta = NodePath("../puertas/puzle_1")
 companero = NodePath("../companero")
-espejo = NodePath("../superficies/espejo_pasillo")
+superficies = NodePath("../superficies")
 
 [node name="puzle_2" parent="." unique_id=786421319 instance=ExtResource("12_puzle_2")]
 puerta = NodePath("../puertas/sala")
@@ -353,3 +365,12 @@ vidrio = NodePath("../superficies/vidrio_sala")
 ventana_cierre = NodePath("../superficies/ventana_sala")
 
 [node name="inventario" parent="." instance=ExtResource("13_inventario")]
+
+[node name="acto_1_objetos" type="Node3D" parent="."]
+script = ExtResource("14_acto_1_objetos")
+
+[node name="recuerdo" type="Node3D" parent="."]
+script = ExtResource("15_recuerdo")
+ambiente = NodePath("../ambiente")
+apartamento = NodePath("../apartamento")
+companero = NodePath("../companero")

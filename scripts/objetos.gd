@@ -6,10 +6,10 @@ extends RefCounted
 # Para agregar un objeto nuevo: su nombre en NOMBRES y su forma en modelo().
 
 const NOMBRES := {
-	"copia_llave_sala": "la copia de la llave",
+	"copia_llave": "la copia de la llave",
 	"gancho": "el gancho de ropa",
 	"llave_sala": "la llave de la sala",
-	"llave_cocina": "la llave de la cocina",
+	"recibo": "el recibo de la última compra",
 }
 
 
@@ -29,7 +29,19 @@ static func titulo(id: String) -> String:
 static func modelo(id: String) -> Node3D:
 	if id == "gancho":
 		return gancho()
-	return llave(Color(0.8, 0.66, 0.3) if id != "llave_cocina" else Color(0.62, 0.62, 0.66))
+	if id == "recibo":
+		return recibo()
+	return llave(Color(0.8, 0.66, 0.3) if id != "llave_sala" else Color(0.62, 0.62, 0.66))
+
+
+# Un papel angosto, como el de una caja registradora.
+static func recibo() -> Node3D:
+	var recibo_ := Node3D.new()
+	var papel := StandardMaterial3D.new()
+	papel.albedo_color = Color(0.96, 0.95, 0.9)
+	var hoja := _caja(recibo_, Vector3(0.07, 0.002, 0.16), Vector3(0, 0.001, 0), papel)
+	hoja.rotation.y = 0.25
+	return recibo_
 
 
 static func llave(color: Color) -> Node3D:
