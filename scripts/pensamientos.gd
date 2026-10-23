@@ -1,0 +1,199 @@
+extends Node
+
+# Los pensamientos del personaje (tarea 1.3): susurros que suenan a un lado u
+# otro de la cabeza, a veces varios a la vez. Solo se oyen: no aparecen como
+# texto en pantalla.
+#
+# - Suenan por el canal "Pensamientos", que la persona NO puede bajar: solo el
+#   juego lo mueve (la lucidez, tarea 1.6).
+# - De ambiente: cada tanto suena una frase del acto actual. En el Acto I casi
+#   no hablan; en el III, muchísimo y encimados.
+# - La historia (los puzles) puede pedir una frase con decir() o varias con coro().
+# - Cada pensamiento que suena se anota en la telemetría.
+# - Al empezar, en voz muy baja: "Todavía no es momento de salir." (Acto I).
+#
+# Mientras no haya grabaciones, cada frase suena como un susurro generado por
+# código (ver _susurro). Las grabaciones van en res://sonidos/pensamientos/<id>.ogg
+
+const VOCES := 6                     # cuántos pensamientos pueden sonar a la vez
+const CARPETA_GRABACIONES := "res://sonidos/pensamientos/"
+const PRIMERA_FRASE := "a1_no_es_momento"
+const SEGUNDOS_PRIMERA_FRASE := 3.0
+
+# por acto: volumen (dB), segundos entre frases de ambiente (mínimo, máximo) y
+# cuántas pueden sonar a la vez
+const VOLUMEN_POR_ACTO := {1: -12.0, 2: -7.0, 3: -2.0}
+const ESPERA_POR_ACTO := {1: Vector2(35, 60), 2: Vector2(15, 30), 3: Vector2(3, 7)}
+const A_LA_VEZ_POR_ACTO := {1: 1, 2: 2, 3: 4}
+
+var ambiente_activo := true
+var voces: Array[AudioStreamPlayer3D] = []
+
+var _espera := 0.0
+var _ultima_ambiente := ""
+var _primera_dicha := false
+var _tiempo := 0.0
+var _susurros := {}                  # id -> sonido ya generado
+
+
+func _ready() -> void:
+	add_to_group("pensamientos")
+	for i in VOCES:
+		var voz := AudioStreamPlayer3D.new()
+		voz.bus = &"Pensamientos"
+		voz.attenuation_model = AudioStreamPlayer3D.ATTENUATION_INVERSE_DISTANCE
+		voz.unit_size = 1.0
+		voz.doppler_tracking = AudioStreamPlayer3D.DOPPLER_TRACKING_DISABLED
+		voces.append(voz)
+		add_child(voz)
+	_reiniciar_espera()
+
+
+func _process(delta: float) -> void:
+	_seguir_a_la_cabeza()
+	_tiempo += delta
+	if not _primera_dicha and _tiempo >= SEGUNDOS_PRIMERA_FRASE and _acto() == 1:
+		_primera_dicha = true
+		decir(PRIMERA_FRASE, {"volumen_db": VOLUMEN_POR_ACTO[1] - 4.0})
+	if not ambiente_activo:
+		return
+	_espera -= delta
+	if _espera <= 0.0:
+		_reiniciar_espera()
+		if sonando() < A_LA_VEZ_POR_ACTO[_acto()]:
+			decir_ambiente()
+
+
+# ------------------------------------------------------------------
+# lo que usan la historia y los puzles
+# ------------------------------------------------------------------
+
+# Dice una frase. Opciones: "paneo" (-1 = izquierda, 1 = derecha; si no se da,
+# un lado al azar) y "volumen_db" (si no se da, el del acto).
+func decir(id: String, opciones := {}) -> AudioStreamPlayer3D:
+	if not PensamientosFrases.FRASES.has(id):
+		push_error("No existe el pensamiento %s" % id)
+		return null
+	var voz := _voz_libre()
+	var paneo: float = opciones.get("paneo", (1.0 if randf() < 0.5 else -1.0) * randf_range(0.4, 1.0))
+	voz.stream = _sonido(id)
+	voz.volume_db = opciones.get("volumen_db", VOLUMEN_POR_ACTO[_acto()])
+	voz.set_meta("frase", id)
+	voz.set_meta("paneo", paneo)
+	_seguir_a_la_cabeza()
+	voz.play()
+	_registrar("pensamiento", {"frase": id, "acto": _acto(), "paneo": snappedf(paneo, 0.01)})
+	return voz
+
+
+# Varias frases a la vez, repartidas de izquierda a derecha (el coro del Acto III).
+func coro(ids: Array) -> void:
+	for i in ids.size():
+		var paneo := -1.0 + 2.0 * (i + 0.5) / ids.size()
+		decir(ids[i], {"paneo": paneo})
+
+
+# Una frase de ambiente del acto actual, sin repetir la anterior.
+func decir_ambiente() -> void:
+	var opciones := PensamientosFrases.de(_acto(), "ambiente")
+	if _acto() == 3:
+		opciones += PensamientosFrases.de(3, "coro")
+	if opciones.size() > 1:
+		opciones.erase(_ultima_ambiente)
+	if opciones.is_empty():
+		return
+	_ultima_ambiente = opciones.pick_random()
+	decir(_ultima_ambiente)
+
+
+# cuántos pensamientos están sonando ahora
+func sonando() -> int:
+	return voces.filter(func(v): return v.playing).size()
+
+
+func callar() -> void:
+	for voz in voces:
+		voz.stop()
+
+
+# ------------------------------------------------------------------
+# ayudas
+# ------------------------------------------------------------------
+
+func _voz_libre() -> AudioStreamPlayer3D:
+	for voz in voces:
+		if not voz.playing:
+			return voz
+	# todas ocupadas: se reemplaza la que lleva más tiempo sonando
+	var mas_vieja := voces[0]
+	for voz in voces:
+		if voz.get_playback_position() > mas_vieja.get_playback_position():
+			mas_vieja = voz
+	return mas_vieja
+
+
+# Las voces van pegadas a la cabeza del personaje, a la izquierda o a la derecha.
+func _seguir_a_la_cabeza() -> void:
+	var camara := get_viewport().get_camera_3d()
+	if camara == null:
+		return
+	for voz in voces:
+		var paneo: float = voz.get_meta("paneo", 0.0)
+		voz.global_position = camara.global_transform * Vector3(paneo * 0.8, 0.05, -0.15)
+
+
+func _reiniciar_espera() -> void:
+	var rango: Vector2 = ESPERA_POR_ACTO[_acto()]
+	_espera = randf_range(rango.x, rango.y)
+
+
+func _acto() -> int:
+	var estado := get_node_or_null("/root/GameState")
+	return clampi(estado.acto, 1, 3) if estado else 1
+
+
+func _registrar(evento: String, datos := {}) -> void:
+	var telemetria := get_node_or_null("/root/Telemetria")
+	if telemetria:
+		telemetria.registrar(evento, datos)
+
+
+func _sonido(id: String) -> AudioStream:
+	for extension in ["ogg", "wav"]:
+		var ruta: String = CARPETA_GRABACIONES + id + "." + extension
+		if ResourceLoader.exists(ruta):
+			return load(ruta)
+	if not _susurros.has(id):
+		_susurros[id] = _susurro(PensamientosFrases.FRASES[id].texto)
+	return _susurros[id]
+
+
+# Susurro PROVISIONAL: ruido filtrado que sube y baja como sílabas, con un largo
+# parecido al que tendría la frase dicha en voz baja. Siempre suena igual para
+# la misma frase.
+func _susurro(texto: String) -> AudioStreamWAV:
+	var frecuencia := 22050
+	var duracion := clampf(texto.length() * 0.06, 0.8, 4.0)
+	var muestras := int(duracion * frecuencia)
+	var datos := PackedByteArray()
+	datos.resize(muestras * 2)
+	var azar := RandomNumberGenerator.new()
+	azar.seed = hash(texto)
+	var grave := 0.0
+	var suave := 0.0
+	var ritmo := azar.randf_range(4.0, 5.5)     # sílabas por segundo
+	for i in muestras:
+		var t := float(i) / frecuencia
+		var ruido := azar.randf_range(-1.0, 1.0)
+		grave += (ruido - grave) * 0.35          # lo grave del ruido...
+		suave += ((ruido - grave) - suave) * 0.5  # ...se quita: queda un siseo suave
+		var entrada := clampf(t / 0.08, 0.0, 1.0) * clampf((duracion - t) / 0.15, 0.0, 1.0)
+		var silaba := 0.3 + 0.7 * pow(absf(sin(t * PI * ritmo + sin(t * 1.7) * 1.5)), 1.5)
+		var valor := clampf(suave * entrada * silaba * 0.8, -1.0, 1.0)
+		datos.encode_s16(i * 2, int(valor * 32767.0))
+	var sonido := AudioStreamWAV.new()
+	sonido.format = AudioStreamWAV.FORMAT_16_BITS
+	sonido.mix_rate = frecuencia
+	sonido.stereo = false
+	sonido.data = datos
+	return sonido

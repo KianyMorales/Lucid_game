@@ -137,6 +137,15 @@ docs/                diseño del juego y capturas para este README
 - La figura es **provisional** (cabeza y torso de luz con una estela) hasta el modelo de la tarea 2.5. Todavía no aparece "[E] Hablar": llega con el chat (tarea 2.1).
 - Prueba automática: `herramientas/prueba_companero.gd` (42 comprobaciones), entre ellas que en cada habitación aparezca en la ventana o el espejo más cercano.
 
+### 11. Pensamientos (tarea 1.3)
+- `scripts/pensamientos.gd`: los pensamientos del personaje **solo se oyen** (no aparecen como texto en pantalla). Cada uno suena a un lado de la cabeza, a la izquierda o a la derecha, y pueden sonar varios a la vez; en el Acto III se encima un coro.
+- Suenan por el canal "Pensamientos", que la persona no puede bajar. Cada acto suena más fuerte y más seguido que el anterior. En la pausa se detienen.
+- Al empezar, en voz muy baja: "Todavía no es momento de salir."
+- La historia (los puzles) puede pedir una frase con `decir()` o varias con `coro()`. Cada pensamiento que suena se anota en la telemetría.
+- `scripts/pensamientos_frases.gd`: las 26 frases de la historia, sin cambios, por acto y por tipo (ambiente, voces que ayudan, voces que confunden, reacciones, coro), y un **BORRADOR** de 15 frases de ambiente nuevas que el juego no usa hasta que se aprueben. Ninguna tiene género.
+- **Voz provisional:** mientras no haya grabaciones, cada frase suena como un susurro generado por código (ruido con ritmo de sílabas). Las grabaciones irán en `sonidos/pensamientos/<id>.ogg` y el juego las usa solas. Se evaluará generarlas con IA, susurradas, para que no tengan género.
+- Prueba automática: `herramientas/prueba_pensamientos.gd` (23 comprobaciones).
+
 ---
 
 Desarrollado por [@KianyMorales](https://github.com/KianyMorales) con ayuda de Claude Code.

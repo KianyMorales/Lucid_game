@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://escenas/pausa.tscn" id="5_pausa"]
 [ext_resource type="PackedScene" path="res://escenas/superficie.tscn" id="6_superficie"]
 [ext_resource type="PackedScene" path="res://escenas/companero.tscn" id="7_companero"]
+[ext_resource type="PackedScene" path="res://escenas/pensamientos.tscn" id="8_pensamientos"]
 
 [sub_resource type="Environment" id="ambiente"]
 background_mode = 1
@@ -313,3 +314,5 @@ tipo = 1
 tamano = Vector2(1.2, 1.2)
 
 [node name="companero" parent="." instance=ExtResource("7_companero")]
+
+[node name="pensamientos" parent="." instance=ExtResource("8_pensamientos")]
