@@ -14,6 +14,8 @@ signal lucidez_cambio(valor: float)
 signal acto_cambio(numero: int)
 signal niebla_cambio(activa: bool)
 signal puzle_resuelto(puzle: String, camino: String)
+# cada vez que la persona termina un puzle por un camino, lo resuelva o no (lo escucha la telemetría)
+signal camino_elegido(puzle: String, camino: String, resuelto: bool)
 signal final_alcanzado
 
 # los tres caminos de cada puzle
@@ -104,6 +106,7 @@ func resolver_puzle(puzle: String, camino: String) -> bool:
 
 	# en el Acto III solo el Compañero lleva adelante
 	var resuelve := camino != VOCES_CONFUNDEN and (acto_del_puzle != 3 or camino == COMPANERO)
+	camino_elegido.emit(puzle, camino, resuelve)
 	if not resuelve:
 		return false
 

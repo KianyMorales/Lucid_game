@@ -16,7 +16,7 @@ Juego en primera persona sobre la soledad extrema y la salud mental, hecho en **
 
 ## Estado
 
-Semana 0 del plan. Ya se puede recorrer en primera persona (F5) el greybox del apartamento: un dúplex de dos pisos unidos por una escalera de caracol. También está el gestor de estado (lucidez y confianza). Todo tiene pruebas automáticas.
+Semana 1 del plan. Ya se puede recorrer en primera persona (F5) el greybox del apartamento: un dúplex de dos pisos unidos por una escalera de caracol, con un interruptor de luz en cada cuarto. También están el gestor de estado (lucidez y confianza) y la telemetría para el estudio. Todo tiene pruebas automáticas.
 
 ## Cómo abrirlo
 
@@ -102,6 +102,24 @@ docs/                diseño del juego y capturas para este README
 - `escenas/principal.tscn` tiene una luz por cada espacio, separadas en `luces/piso_1` y `luces/piso_2`. El jugador aparece en el dormitorio nuevo.
 - La prueba `herramientas/prueba_jugador.gd` ahora revisa también que el jugador suba y baje toda la escalera, que cruce todas las puertas de los dos pisos, que la baranda no lo deje caer por el hueco y que haya techo y piso entre los dos pisos (38 comprobaciones).
 - Para compensar el trabajo extra se recortaron el charco como superficie del Compañero, la expresión de alivio y dos de los cinco sentidos del puzle del celular.
+
+### 6. Cierre de la Semana 0 (tareas 0.1, 0.3 y 0.4)
+- La consulta con psicología (0.4) está hecha: no se pidieron cambios ni se sugirieron instrumentos.
+- Borradores en Word de **0.1 (documento de diseño)** y **0.3 (instrumentos de medición)**. Están en `Documents\Lucid` junto a la historia y el plan, **fuera de este repositorio**. Son borradores: falta revisarlos y darlos por terminados.
+- En el plan de trabajo se marcaron como hechas las tareas 0.4 a 0.8.
+
+### 7. Focos e interruptores de luz
+- Cada espacio tiene un **foco** (`escenas/foco.tscn`): la luz y un bombillo que se ve, colgando del techo. Todos empiezan encendidos (es el hospital blanco).
+- Cada cuarto tiene un **interruptor** junto a la puerta (`escenas/interruptor.tscn`, traído de campo-de-pruebas). Al mirarlo aparece "[E] Apagar la luz" o "[E] Encender la luz". La sala-comedor y el ático tienen dos focos en un solo interruptor, y la escalera tiene un interruptor abajo y otro arriba para el mismo foco.
+- Prueba automática: `herramientas/prueba_luces.gd` revisa que cada uno de los 18 interruptores se pueda alcanzar con la mirada, que apague y encienda solo los focos de su cuarto, que los dos de la escalera se pongan de acuerdo y que funcione con el jugador y la tecla E (28 comprobaciones).
+
+### 8. Telemetría (tarea 1.1)
+- `scripts/telemetria.gd` (autoload **Telemetria**) crea al empezar un **ID anónimo al azar** y guarda en un JSON local cada cosa que pasa, con los segundos desde el comienzo: el inicio y fin de la sesión, cada camino elegido en los puzles (también los intentos con las voces que confunden), los cambios de acto, el final y los interruptores de luz. Al final del archivo va el resumen de la confianza del GameState.
+- No guarda nombres, correos, el usuario de la computadora ni el texto del chat.
+- El archivo queda en `%APPDATA%\Godot\app_userdata\LUCID\telemetria\lucid_<id>.json`. Las pruebas automáticas no escriben ahí.
+- Por ahora está siempre activa; cuando exista la pantalla de consentimiento (tarea 3.6) solo se activará si la persona acepta.
+- El proyecto ahora tiene versión (0.1), que se anota en cada archivo.
+- Prueba automática: `herramientas/prueba_telemetria.gd` (14 comprobaciones).
 
 ---
 
