@@ -1,0 +1,177 @@
+extends CanvasLayer
+
+# Pausa segura (tarea 1.8). Con Esc el juego se detiene y aparece un menú con
+# "Continuar", el volumen general y "Salir del juego".
+#
+# - Salir no pide confirmación, para no ponerle obstáculos a quien quiere irse:
+#   muestra la pantalla de recursos de ayuda, y desde ahí se cierra el juego.
+#   Si la persona cierra la ventana (la X), pasa lo mismo; si la cierra otra vez
+#   estando en esa pantalla, el juego se cierra sin más.
+# - La persona NO puede cambiar el volumen de los pensamientos: es parte de la
+#   experiencia. El volumen general baja todo junto (ver ajustes.gd).
+
+const SEGUNDOS_AVISO := 6.0
+
+# qué hacer para cerrar el juego (las pruebas lo cambian para no cerrarse solas)
+var al_cerrar: Callable = func(): get_tree().quit()
+
+var menu: Control
+var boton_continuar: Button
+var boton_salir: Button
+var volumen: HSlider
+var recursos: Control
+var aviso: Label
+
+var _tiempo_aviso := 0.0
+
+
+func _ready() -> void:
+	# la pausa tiene que seguir funcionando con el juego detenido
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	layer = 10
+	get_tree().auto_accept_quit = false
+	_crear_menu()
+	_crear_aviso()
+	recursos = preload("res://escenas/pantalla_recursos.tscn").instantiate()
+	recursos.visible = false
+	recursos.cerrar.connect(_cerrar_juego)
+	add_child(recursos)
+
+
+func _process(delta: float) -> void:
+	# el aviso "Esc: pausa" se ve unos segundos al empezar y se desvanece
+	if _tiempo_aviso < SEGUNDOS_AVISO:
+		_tiempo_aviso += delta
+		aviso.modulate.a = clampf((SEGUNDOS_AVISO - _tiempo_aviso) / 1.5, 0.0, 1.0)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not event.is_action_pressed("quit") or recursos.visible:
+		return
+	if menu.visible:
+		continuar()
+	else:
+		pausar()
+	get_viewport().set_input_as_handled()
+
+
+func _notification(que: int) -> void:
+	if que == NOTIFICATION_WM_CLOSE_REQUEST:
+		if recursos.visible:
+			_cerrar_juego()
+		else:
+			salir()
+
+
+func pausar() -> void:
+	_quitar_aviso()
+	get_tree().paused = true
+	menu.visible = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	boton_continuar.grab_focus()
+	_registrar("pausa", {"abierta": true})
+
+
+func continuar() -> void:
+	get_tree().paused = false
+	menu.visible = false
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	_registrar("pausa", {"abierta": false, "volumen_general": snappedf(_ajustes().volumen_general, 0.01)})
+
+
+func salir() -> void:
+	_quitar_aviso()
+	get_tree().paused = true
+	menu.visible = false
+	recursos.visible = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	recursos.boton_cerrar.grab_focus()
+	var estado := get_node_or_null("/root/GameState")
+	_registrar("salida", {"acto": estado.acto if estado else 0,
+			"termino_el_juego": estado.tiene("final") if estado else false})
+
+
+func esta_en_pausa() -> bool:
+	return menu.visible
+
+
+# una vez que la persona ya encontró la pausa, el aviso no hace falta
+func _quitar_aviso() -> void:
+	_tiempo_aviso = SEGUNDOS_AVISO
+	aviso.visible = false
+
+
+func _cerrar_juego() -> void:
+	al_cerrar.call()
+
+
+func _registrar(evento: String, datos := {}) -> void:
+	var telemetria := get_node_or_null("/root/Telemetria")
+	if telemetria:
+		telemetria.registrar(evento, datos)
+
+
+func _ajustes() -> Node:
+	return get_node("/root/Ajustes")
+
+
+# ------------------------------------------------------------------
+# el menú y el aviso
+# ------------------------------------------------------------------
+
+func _crear_menu() -> void:
+	menu = Control.new()
+	menu.set_anchors_preset(Control.PRESET_FULL_RECT)
+	menu.visible = false
+	add_child(menu)
+	var fondo := ColorRect.new()
+	fondo.color = Color(0, 0, 0, 0.6)
+	fondo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	menu.add_child(fondo)
+	var centro := CenterContainer.new()
+	centro.set_anchors_preset(Control.PRESET_FULL_RECT)
+	menu.add_child(centro)
+	var columna := VBoxContainer.new()
+	columna.custom_minimum_size.x = 320
+	columna.add_theme_constant_override("separation", 16)
+	centro.add_child(columna)
+
+	var titulo := Label.new()
+	titulo.text = "Pausa"
+	titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	titulo.add_theme_font_size_override("font_size", 30)
+	columna.add_child(titulo)
+
+	boton_continuar = _boton(columna, "Continuar", continuar)
+
+	var etiqueta := Label.new()
+	etiqueta.text = "Volumen general"
+	columna.add_child(etiqueta)
+	volumen = HSlider.new()
+	volumen.min_value = 0
+	volumen.max_value = 100
+	volumen.step = 5
+	volumen.value = _ajustes().volumen_general * 100
+	volumen.value_changed.connect(func(valor): _ajustes().cambiar_volumen_general(valor / 100.0))
+	columna.add_child(volumen)
+
+	boton_salir = _boton(columna, "Salir del juego", salir)
+
+
+func _boton(padre: Control, texto: String, accion: Callable) -> Button:
+	var boton := Button.new()
+	boton.text = texto
+	boton.custom_minimum_size.y = 44
+	boton.pressed.connect(accion)
+	padre.add_child(boton)
+	return boton
+
+
+func _crear_aviso() -> void:
+	aviso = Label.new()
+	aviso.text = "Esc: pausa"
+	aviso.position = Vector2(20, 16)
+	aviso.add_theme_font_size_override("font_size", 16)
+	aviso.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+	aviso.add_theme_constant_override("outline_size", 4)
+	add_child(aviso)

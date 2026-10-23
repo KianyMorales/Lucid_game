@@ -28,7 +28,7 @@ Semana 1 del plan. Ya se puede recorrer en primera persona (F5) el greybox del a
 3. En Godot, elige **Importar**, busca la carpeta `Lucid_game` y abre `project.godot`.
 4. Presiona **F5** para correr la escena principal (`escenas/principal.tscn`).
 
-Controles: **mouse** para mirar, **WASD** para caminar, **E** para usar lo que tienes enfrente y **Esc** para soltar el mouse (un clic lo vuelve a capturar).
+Controles: **mouse** para mirar, **WASD** para caminar, **E** para usar lo que tienes enfrente y **Esc** para pausar o salir.
 
 ## Estructura del proyecto
 
@@ -76,7 +76,7 @@ docs/                diseño del juego y capturas para este README
 - `scripts/jugador.gd` y `escenas/jugador.tscn`: mirar con el mouse, caminar con WASD (despacio, sin correr ni saltar) y usar cosas con E. Se quitaron la energía, la linterna y el inventario del prototipo.
 - **Interacción por raycast:** un rayo invisible de 2 m sale del centro de la pantalla. Si toca algo con `scripts/interactuable.gd`, aparece su texto ("[E] Abrir") y con E se usa.
 - `bloqueado = true` congela al jugador (para cuando esté abierto el chat del Compañero).
-- Esc solo suelta el mouse; la pausa segura de verdad es la tarea 1.8.
+- Esc solo suelta el mouse; la pausa segura de verdad es la tarea 1.8 (ver paso 9).
 
 ### 4. Greybox del apartamento (tareas 0.2 y 0.7)
 - `herramientas/blender_apartamento.py` arma en Blender el plano aprobado (12 × 11 m, pasillo central, 6 espacios) solo con cajas grises, guarda `blender/apartamento.blend` y exporta `modelos/apartamento.glb`. Para volver a generarlo:
@@ -120,6 +120,14 @@ docs/                diseño del juego y capturas para este README
 - Por ahora está siempre activa; cuando exista la pantalla de consentimiento (tarea 3.6) solo se activará si la persona acepta.
 - El proyecto ahora tiene versión (0.1), que se anota en cada archivo.
 - Prueba automática: `herramientas/prueba_telemetria.gd` (14 comprobaciones).
+
+### 9. Pausa segura y líneas de ayuda (tarea 1.8)
+- Con **Esc** el juego se detiene y aparece un menú con **Continuar**, **Volumen general** y **Salir del juego** (`escenas/pausa.tscn`). Al empezar, el aviso "Esc: pausa" se ve unos segundos.
+- **Salir** no pide confirmación: muestra la **pantalla de recursos de ayuda** (`escenas/pantalla_recursos.tscn`) y desde ahí se cierra el juego. Si la persona cierra la ventana con la X, pasa lo mismo.
+- **La persona no puede cambiar el volumen de los pensamientos**: es parte de la experiencia. El volumen general baja todo junto y se guarda entre partidas (`scripts/ajustes.gd`). Los pensamientos tienen su propio canal de sonido ("Pensamientos") que solo mueve el juego (lo usará la lucidez, tarea 1.6).
+- **Líneas de ayuda** (`scripts/recursos_ayuda.gd`, verificadas el 23 de octubre de 2026): Emergencias **9-1-1** y Línea **Aquí Estoy** del Colegio de Profesionales en Psicología, **800-2737869**, con su horario. El 800-800-1010 que estaba en la historia no se pudo confirmar como línea de la CCSS y no se usa.
+- La telemetría anota cuándo se abre y se cierra la pausa y en qué acto sale la persona.
+- Prueba automática: `herramientas/prueba_pausa.gd` (25 comprobaciones), entre ellas que en todo el juego haya un solo control de volumen y que nunca toque el canal de los pensamientos.
 
 ---
 

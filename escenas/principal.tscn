@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://escenas/jugador.tscn" id="2_jugador"]
 [ext_resource type="PackedScene" path="res://escenas/foco.tscn" id="3_foco"]
 [ext_resource type="PackedScene" path="res://escenas/interruptor.tscn" id="4_interruptor"]
+[ext_resource type="PackedScene" path="res://escenas/pausa.tscn" id="5_pausa"]
 
 [sub_resource type="Environment" id="ambiente"]
 background_mode = 1
@@ -182,3 +183,5 @@ focos = Array[NodePath]([NodePath("../../../luces/piso_2/huespedes")])
 
 [node name="jugador" parent="." unique_id=1354337368 instance=ExtResource("2_jugador")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.75, 0.05, -4)
+
+[node name="pausa" parent="." instance=ExtResource("5_pausa")]

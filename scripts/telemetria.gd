@@ -38,8 +38,10 @@ func _ready() -> void:
 	iniciar()
 
 
-func _notification(que: int) -> void:
-	if que == NOTIFICATION_WM_CLOSE_REQUEST and id != "":
+# Cuando el juego se cierra de verdad. (Al tocar la X no se cierra enseguida:
+# antes aparece la pantalla de recursos de ayuda, ver pausa.gd.)
+func _exit_tree() -> void:
+	if id != "":
 		registrar("sesion_fin")
 
 

@@ -40,11 +40,9 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	# Esc suelta el mouse; un clic en la ventana lo vuelve a capturar.
-	# (La pausa segura de verdad es la tarea 1.8.)
-	if event.is_action_pressed("quit"):
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+	# Esc abre la pausa segura (pausa.gd). Si el mouse se soltó por otra razón
+	# (por ejemplo, al cambiar de ventana), un clic lo vuelve a capturar.
+	if event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if bloqueado:
 		return

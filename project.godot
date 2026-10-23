@@ -21,6 +21,7 @@ config/icon="res://icon.svg"
 
 GameState="*res://scripts/estado_juego.gd"
 Telemetria="*res://scripts/telemetria.gd"
+Ajustes="*res://scripts/ajustes.gd"
 
 [display]
 
