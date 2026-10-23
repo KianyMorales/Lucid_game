@@ -129,6 +129,14 @@ docs/                diseño del juego y capturas para este README
 - La telemetría anota cuándo se abre y se cierra la pausa y en qué acto sale la persona.
 - Prueba automática: `herramientas/prueba_pausa.gd` (25 comprobaciones), entre ellas que en todo el juego haya un solo control de volumen y que nunca toque el canal de los pensamientos.
 
+### 10. Superficies y el Compañero (tarea 1.2)
+- El Compañero aparece en **espejos, ventanas y pantallas** (`escenas/superficie.tscn`, traída de campo-de-pruebas sin el charco, que se recortó). Una superficie es un vidrio oscuro; cuando el Compañero está, muestra su imagen con un pequeño parpadeo, como una señal que falla.
+- Hay **25 superficies**: **todas las ventanas** del apartamento tienen vidrio y son superficies (21, contando el vidrio entre el recibidor y la sala del puzle 2 y el del dormitorio), más 3 espejos (pasillo, baño y baño con bañera) y el televisor del cuarto de TV. Así el Compañero puede aparecer en una ventana de cada habitación. El lavado y el armario no tienen ninguna: el lavado está en el centro de la casa, sin paredes hacia afuera, y el armario no se abre.
+- `scripts/companero.gd`: hay **un solo Compañero** y se ve en **una superficie a la vez**. En modo automático aparece en la superficie más cercana que la persona puede ver, y para cambiarse espera a que no lo estén mirando (como mucho 4 s). La historia lo puede mandar a una superficie (`ir_a()`) y limitar dónde aparece (`limitar()`; por ejemplo, solo ventanas grandes en el Acto II).
+- **Tiempo mirando al Compañero** (métrica del estudio): un rayo desde el centro de la cámara mide cuánto lo mira la persona; cada mirada se anota en la telemetría, junto con cada vez que aparece en una superficie.
+- La figura es **provisional** (cabeza y torso de luz con una estela) hasta el modelo de la tarea 2.5. Todavía no aparece "[E] Hablar": llega con el chat (tarea 2.1).
+- Prueba automática: `herramientas/prueba_companero.gd` (42 comprobaciones), entre ellas que en cada habitación aparezca en la ventana o el espejo más cercano.
+
 ---
 
 Desarrollado por [@KianyMorales](https://github.com/KianyMorales) con ayuda de Claude Code.
