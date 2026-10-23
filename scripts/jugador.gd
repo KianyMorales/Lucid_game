@@ -11,6 +11,9 @@ extends CharacterBody3D
 const VELOCIDAD := 2.4
 const FRENADO := 12.0
 const LIMITE_MIRAR_ARRIBA_ABAJO := 80.0   # grados
+# la rampa invisible de la escalera de caracol llega a unos 45° en el borde de
+# adentro; con el límite de Godot (45°) el jugador la tomaba por una pared
+const PENDIENTE_MAXIMA := 50.0             # grados
 
 @onready var camara_pivot: Node3D = $camara_pivot
 @onready var rayo: RayCast3D = $camara_pivot/camara/rayo
@@ -31,6 +34,7 @@ var _frame_desbloqueo := -1
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	floor_max_angle = deg_to_rad(PENDIENTE_MAXIMA)
 	rayo.add_exception(self)
 	add_to_group("jugador")
 

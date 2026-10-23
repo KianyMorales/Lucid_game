@@ -16,7 +16,7 @@ Juego en primera persona sobre la soledad extrema y la salud mental, hecho en **
 
 ## Estado
 
-Semana 0 del plan. Ya se puede recorrer el greybox del apartamento en primera persona (F5), y está el gestor de estado (lucidez y confianza). Todo tiene pruebas automáticas.
+Semana 0 del plan. Ya se puede recorrer en primera persona (F5) el greybox del apartamento: un dúplex de dos pisos unidos por una escalera de caracol. También está el gestor de estado (lucidez y confianza). Todo tiene pruebas automáticas.
 
 ## Cómo abrirlo
 
@@ -89,6 +89,19 @@ docs/                diseño del juego y capturas para este README
   ```bash
   godot --headless --path . --script res://herramientas/prueba_jugador.gd
   ```
+
+### 5. Segundo piso y escalera de caracol (tareas 0.2 y 0.7, segunda versión)
+- El apartamento pasó a ser un **dúplex de dos pisos de 14 × 12 m**, con 17 espacios. Cada uno es a la vez un cuarto del apartamento y uno del hospital:
+
+  ![Plano de los dos pisos](docs/imagenes/plano_dos_pisos.png)
+
+- **Piso 1:** dormitorio (inicio), pasillo y recibidor, sala-comedor, cocina, **cuarto de lavado** (nuevo), escalera, baño, armario y estudio. La entrada, la cocina y la sala siguen aquí, porque ahí pasan los golpes en la puerta y las cartas.
+- **Piso 2:** pasillo alto (puzle 4), rellano (cierre del Acto II), **ático**, **baño con bañera** y **cuarto de TV y libros** (los tres nuevos), y dos cuartos que no se abren (huéspedes y cuarto vacío).
+- **Escalera de caracol:** sube 3 m en tres cuartos de vuelta. Solo se llega desde la cocina, por la puerta del candado del puzle 3. Los escalones se ven, pero el jugador camina sobre una **rampa invisible** (`Rampa-colonly`) para no trabarse; tiene baranda afuera y en el hueco de arriba.
+- El jugador ahora puede subir pendientes de hasta 50° (antes 45°): la rampa llega a unos 45° en el borde de adentro y el jugador la tomaba por una pared.
+- `escenas/principal.tscn` tiene una luz por cada espacio, separadas en `luces/piso_1` y `luces/piso_2`. El jugador aparece en el dormitorio nuevo.
+- La prueba `herramientas/prueba_jugador.gd` ahora revisa también que el jugador suba y baje toda la escalera, que cruce todas las puertas de los dos pisos, que la baranda no lo deje caer por el hueco y que haya techo y piso entre los dos pisos (38 comprobaciones).
+- Para compensar el trabajo extra se recortaron el charco como superficie del Compañero, la expresión de alivio y dos de los cinco sentidos del puzle del celular.
 
 ---
 
