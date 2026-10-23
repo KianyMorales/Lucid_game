@@ -38,10 +38,10 @@ func _ready() -> void:
 	# un poco más grande que la copia: se tiene que ver desde el vidrio, junto al Compañero
 	llave_adentro.scale = Vector3.ONE * 1.6
 	_mueble()
-	copia = _recogible(COPIA, "la copia de la llave", Vector2(7.07, 3.55), 0.04, Vector3(0.25, 0.08, 0.2))
-	copia.add_child(_llave_malla())
-	gancho = _recogible(GANCHO, "el gancho de ropa", Vector2(5.92, 7.15), 1.7, Vector3(0.08, 0.3, 0.4))
-	gancho.add_child(_gancho_malla())
+	copia = _recogible(COPIA, Objetos.nombre(COPIA), Vector2(7.07, 3.55), 0.04, Vector3(0.25, 0.08, 0.2))
+	copia.add_child(Objetos.modelo(COPIA))
+	gancho = _recogible(GANCHO, Objetos.nombre(GANCHO), Vector2(5.92, 7.15), 1.7, Vector3(0.08, 0.3, 0.4))
+	gancho.add_child(Objetos.modelo(GANCHO))
 	_crear_rendija()
 	_crear_sala()
 	get_node(puerta).intento_abrir.connect(_al_intentar_abrir)
@@ -70,7 +70,7 @@ func _al_intentar_abrir(abrio: bool) -> void:
 
 # Con el gancho, por debajo de la puerta: camino de las voces que ayudan.
 func usar_gancho() -> void:
-	if esta_resuelto() or not _estado().tiene_objeto(GANCHO):
+	if esta_resuelto() or not _estado().tiene_en_mano(GANCHO):
 		return
 	_estado().quitar_objeto(GANCHO)
 	llave_adentro.queue_free()
@@ -169,43 +169,11 @@ func _recogible(objeto: String, nombre: String, en: Vector2, alto: float, tamano
 
 
 func _llave(en: Vector2, alto: float) -> Node3D:
-	var llave := _llave_malla()
+	var llave := Objetos.modelo(LLAVE)
 	llave.position = _en_plano(en.x, en.y, alto)
 	add_child(llave)
 	return llave
 
-
-func _llave_malla() -> Node3D:
-	var llave := Node3D.new()
-	var dorado := StandardMaterial3D.new()
-	dorado.albedo_color = Color(0.8, 0.66, 0.3)
-	dorado.metallic = 0.8
-	dorado.roughness = 0.35
-	var aro := MeshInstance3D.new()
-	aro.mesh = TorusMesh.new()
-	aro.mesh.inner_radius = 0.012
-	aro.mesh.outer_radius = 0.025
-	aro.mesh.material = dorado
-	aro.position = Vector3(-0.04, 0.005, 0)
-	llave.add_child(aro)
-	_caja(llave, Vector3(0.07, 0.006, 0.012), Vector3(0.02, 0.005, 0), dorado)
-	_caja(llave, Vector3(0.012, 0.006, 0.02), Vector3(0.05, 0.005, 0.01), dorado)
-	return llave
-
-
-func _gancho_malla() -> Node3D:
-	var gancho_ := Node3D.new()
-	var alambre := StandardMaterial3D.new()
-	alambre.albedo_color = Color(0.2, 0.2, 0.22)
-	alambre.metallic = 0.6
-	# el triángulo del gancho, en el plano de la pared (mira hacia -X del plano: al baño)
-	var base := _caja(gancho_, Vector3(0.012, 0.012, 0.36), Vector3(0, -0.1, 0), alambre)
-	base.name = "base"
-	for lado in [-1, 1]:
-		var brazo := _caja(gancho_, Vector3(0.012, 0.012, 0.21), Vector3(0, -0.035, lado * 0.09), alambre)
-		brazo.rotation.x = lado * 0.66
-	_caja(gancho_, Vector3(0.012, 0.07, 0.012), Vector3(0, 0.065, 0), alambre)
-	return gancho_
 
 
 func _caja(padre: Node3D, tamano: Vector3, en: Vector3, material: Material) -> MeshInstance3D:

@@ -1,0 +1,136 @@
+extends SceneTree
+
+# Prueba automática del inventario (Tab) y del objeto en la mano:
+#   godot --headless --path . --script res://herramientas/prueba_inventario.gd
+
+const CARPETA_TELEMETRIA := "user://prueba_inventario"
+
+var fallas := 0
+var total := 0
+var escena: Node
+var jugador: CharacterBody3D
+var inventario: CanvasLayer
+var estado: Node
+var telemetria: Node
+
+
+func _initialize() -> void:
+	escena = load("res://escenas/principal.tscn").instantiate()
+	root.add_child(escena)
+	jugador = escena.get_node("jugador")
+	inventario = escena.get_node("inventario")
+	_probar.call_deferred()
+
+
+func _probar() -> void:
+	estado = root.get_node("GameState")
+	estado.reiniciar()
+	telemetria = root.get_node("Telemetria")
+	telemetria.activa = true
+	telemetria.carpeta = CARPETA_TELEMETRIA
+	telemetria.iniciar()
+	escena.get_node("pensamientos").ambiente_activo = false
+	await _cuadros(10)
+
+	print("Abrir y cerrar con Tab")
+	await _tecla("inventario")
+	comprobar(inventario.esta_abierto and inventario.panel.visible, "Tab abre el inventario")
+	comprobar(jugador.bloqueado and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE, "el personaje se queda quieto y aparece el mouse")
+	comprobar(inventario.vacio.visible and inventario.grilla.get_child_count() == 0, "sin objetos dice \"No llevas nada.\"")
+	await _tecla("inventario")
+	comprobar(not inventario.esta_abierto and not jugador.bloqueado, "Tab otra vez lo cierra")
+
+	print("Elegir el objeto en la mano")
+	estado.dar_objeto("copia_llave_sala")
+	estado.dar_objeto("gancho")
+	await _tecla("inventario")
+	var casillas: Array = inventario.grilla.get_children()
+	comprobar(casillas.size() == 2, "hay una casilla por objeto (%d)" % casillas.size())
+	inventario.grilla.get_node("gancho").pressed.emit()
+	await _cuadros(2)
+	comprobar(estado.en_mano == "gancho" and inventario.grilla.get_node("gancho").button_pressed,
+			"con un clic se toma el gancho en la mano")
+	comprobar(jugador.mano.visible and jugador.objeto_en_mano != null, "el gancho se ve en la mano")
+	comprobar(inventario.en_mano.text == "En la mano: el gancho de ropa", "el panel dice \"%s\"" % inventario.en_mano.text)
+	inventario.grilla.get_node("copia_llave_sala").pressed.emit()
+	await _cuadros(2)
+	comprobar(estado.en_mano == "copia_llave_sala", "un clic en otro objeto lo cambia")
+	inventario.grilla.get_node("copia_llave_sala").pressed.emit()
+	await _cuadros(2)
+	comprobar(estado.en_mano == "" and not jugador.mano.visible, "otro clic en el mismo lo guarda: manos vacías")
+	inventario.grilla.get_node("gancho").pressed.emit()
+	await _cuadros(2)
+	inventario.boton_guardar.pressed.emit()
+	await _cuadros(2)
+	comprobar(estado.en_mano == "" and estado.tiene_objeto("gancho"), "\"Guardar\" lo vuelve al inventario sin perderlo")
+
+	print("No se puede tirar nada")
+	var botones: Array = inventario.panel.find_children("*", "Button", true, false)
+	var tirar: Array = botones.filter(func(b): return b.text.to_lower().contains("tirar") or b.text.to_lower().contains("soltar"))
+	comprobar(tirar.is_empty(), "no hay botón para tirar objetos")
+
+	print("Esc y la pausa")
+	await _tecla("quit")
+	comprobar(not inventario.esta_abierto and not paused, "con el inventario abierto, Esc lo cierra (y no abre la pausa)")
+	escena.get_node("pausa").pausar()
+	await _tecla("inventario")
+	comprobar(not inventario.esta_abierto, "en la pausa, Tab no abre el inventario")
+	escena.get_node("pausa").continuar()
+
+	print("El mensaje de la mano en pantalla")
+	estado.tomar_en_mano("copia_llave_sala")
+	await _cuadros(3)
+	var etiqueta: Label = escena.get_node("interfaz").en_mano
+	var pantalla := root.get_visible_rect()
+	var cabe := etiqueta.size.x >= etiqueta.get_minimum_size().x and etiqueta.get_global_rect().end.x <= pantalla.end.x
+	comprobar(etiqueta.text == "En la mano: la copia de la llave", "abajo dice \"%s\"" % etiqueta.text)
+	comprobar(cabe and etiqueta.size.x > 300, "el texto cabe completo, sin cortarse (ancho %d)" % etiqueta.size.x)
+	comprobar(etiqueta.get_global_rect().position.y > pantalla.size.y * 0.8, "está abajo, a la izquierda")
+	estado.quitar_objeto("copia_llave_sala")
+	await _cuadros(2)
+	comprobar(estado.en_mano == "" and etiqueta.text == "" and not jugador.mano.visible,
+			"si el objeto se gasta, la mano queda vacía")
+
+	print("Telemetría")
+	var eventos: Array = JSON.parse_string(FileAccess.get_file_as_string(telemetria.ruta)).eventos
+	var nombres := eventos.map(func(e): return e.evento)
+	comprobar(nombres.count("inventario") >= 4 and nombres.count("en_mano") >= 4, "anota cuándo se abre el inventario y qué se toma en la mano")
+
+	_terminar()
+
+
+func _tecla(accion: String) -> void:
+	var tecla := InputEventAction.new()
+	tecla.action = accion
+	tecla.pressed = true
+	Input.parse_input_event(tecla)
+	await _cuadros(2)
+	var soltar := InputEventAction.new()
+	soltar.action = accion
+	Input.parse_input_event(soltar)
+	await _cuadros(2)
+
+
+func _cuadros(n: int) -> void:
+	for i in n:
+		await process_frame
+
+
+func _terminar() -> void:
+	telemetria.activa = false
+	telemetria.id = ""
+	for archivo in DirAccess.get_files_at(CARPETA_TELEMETRIA):
+		DirAccess.remove_absolute(CARPETA_TELEMETRIA.path_join(archivo))
+	DirAccess.remove_absolute(CARPETA_TELEMETRIA)
+	print("")
+	print("%d de %d comprobaciones pasaron" % [total - fallas, total])
+	quit(1 if fallas > 0 else 0)
+
+
+func comprobar(condicion: bool, descripcion: String) -> void:
+	total += 1
+	if condicion:
+		print("  ok    ", descripcion)
+	else:
+		fallas += 1
+		print("  FALLA ", descripcion)

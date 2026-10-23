@@ -39,6 +39,8 @@ var texto_pista: String:
 	get:
 		if abierta:
 			return "[E] Cerrar"
+		if con_llave and _llave_en_la_mano():
+			return "[E] Usar " + Objetos.nombre(llave)
 		return "[E] Abrir"
 
 
@@ -92,9 +94,10 @@ func interactuar() -> void:
 		cerrar()
 		return
 	if con_llave:
-		var estado := get_node_or_null("/root/GameState")
-		if llave != "" and llave != "codigo" and estado and estado.tiene_objeto(llave):
+		# la llave tiene que estar en la mano (se elige en el inventario); al usarla se gasta
+		if _llave_en_la_mano():
 			con_llave = false
+			get_node("/root/GameState").quitar_objeto(llave)
 		else:
 			_avisar(aviso_cerrada)
 			intento_abrir.emit(false)
@@ -125,6 +128,11 @@ func desbloquear(abrir_ya := true) -> void:
 	con_llave = false
 	if abrir_ya:
 		abrir()
+
+
+func _llave_en_la_mano() -> bool:
+	var estado := get_node_or_null("/root/GameState")
+	return llave != "" and llave != "codigo" and estado != null and estado.tiene_en_mano(llave)
 
 
 func _girar(grados: float) -> void:

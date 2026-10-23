@@ -41,6 +41,9 @@ var _frame_desbloqueo := -1
 var muneca: Node3D
 var muneca_levantada := false
 var _tween_muneca: Tween
+# la mano derecha con el objeto elegido en el inventario (abajo a la derecha)
+var mano: Node3D
+var objeto_en_mano: Node3D
 
 
 func _ready() -> void:
@@ -51,6 +54,11 @@ func _ready() -> void:
 	rayo.set_collision_mask_value(2, true)
 	add_to_group("jugador")
 	_crear_muneca()
+	_crear_mano()
+	var estado := get_node_or_null("/root/GameState")
+	if estado:
+		estado.en_mano_cambio.connect(_mostrar_en_mano)
+		_mostrar_en_mano(estado.en_mano)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -118,7 +126,11 @@ func _levantar_muneca(arriba: bool) -> void:
 	_tween_muneca = create_tween()
 	_tween_muneca.tween_property(muneca, "position", MUNECA_ARRIBA if arriba else MUNECA_ABAJO, 0.25) \
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	if not arriba:
+		# abajo se esconde del todo (si no, se asoma la manga en la esquina)
+		_tween_muneca.tween_callback(func(): muneca.visible = false)
 	if arriba:
+		muneca.visible = true
 		var telemetria := get_node_or_null("/root/Telemetria")
 		if telemetria:
 			telemetria.registrar("pulsera")
@@ -128,6 +140,7 @@ func _levantar_muneca(arriba: bool) -> void:
 func _crear_muneca() -> void:
 	muneca = Node3D.new()
 	muneca.position = MUNECA_ABAJO
+	muneca.visible = false
 	muneca.rotation_degrees = Vector3(10, 0, 70)
 	$camara_pivot/camara.add_child(muneca)
 
@@ -170,3 +183,49 @@ func _crear_muneca() -> void:
 	etiqueta.position = Vector3(0.018, 0.06, 0.042)
 	etiqueta.rotation_degrees = Vector3(0, 0, -70)
 	muneca.add_child(etiqueta)
+
+
+# ------------------------------------------------------------------
+# el objeto en la mano (se elige en el inventario, con Tab)
+# ------------------------------------------------------------------
+
+const POSICION_MANO := Vector3(0.24, -0.22, -0.42)
+
+
+func _crear_mano() -> void:
+	mano = Node3D.new()
+	mano.name = "mano"
+	mano.position = POSICION_MANO
+	mano.visible = false
+	$camara_pivot/camara.add_child(mano)
+	var piel := StandardMaterial3D.new()
+	piel.albedo_color = Color(0.72, 0.6, 0.52)
+	var puno := MeshInstance3D.new()
+	puno.mesh = BoxMesh.new()
+	puno.mesh.size = Vector3(0.07, 0.05, 0.09)
+	puno.mesh.material = piel
+	puno.position = Vector3(0, -0.035, 0.02)
+	puno.rotation_degrees = Vector3(0, -15, 0)
+	mano.add_child(puno)
+
+
+func _mostrar_en_mano(objeto: String) -> void:
+	if objeto_en_mano:
+		objeto_en_mano.queue_free()
+		objeto_en_mano = null
+	mano.visible = objeto != ""
+	if objeto == "":
+		return
+	objeto_en_mano = Objetos.modelo(objeto)
+	objeto_en_mano.name = "objeto"
+	if objeto == "gancho":
+		# el gancho se ve de frente, colgando de la mano
+		objeto_en_mano.rotation_degrees = Vector3(0, 90, 0)
+		objeto_en_mano.position = Vector3(0, 0.035, -0.02)
+		objeto_en_mano.scale = Vector3.ONE * 0.5
+	else:
+		# la llave, de perfil, saliendo de entre los dedos hacia arriba
+		objeto_en_mano.rotation_degrees = Vector3(90, 0, 60)
+		objeto_en_mano.position = Vector3(-0.015, 0.02, -0.01)
+		objeto_en_mano.scale = Vector3.ONE * 0.9
+	mano.add_child(objeto_en_mano)

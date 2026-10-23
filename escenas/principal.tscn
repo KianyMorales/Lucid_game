@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" path="res://escenas/interfaz.tscn" id="10_interfaz"]
 [ext_resource type="PackedScene" path="res://escenas/puzle_1.tscn" id="11_puzle_1"]
 [ext_resource type="PackedScene" path="res://escenas/puzle_2.tscn" id="12_puzle_2"]
+[ext_resource type="PackedScene" path="res://escenas/inventario.tscn" id="13_inventario"]
 
 [sub_resource type="Environment" id="ambiente"]
 background_mode = 1
@@ -30,328 +31,325 @@ environment = SubResource("ambiente")
 
 [node name="luces" type="Node3D" parent="." unique_id=1542652048]
 
-[node name="piso_1" type="Node3D" parent="luces"]
+[node name="piso_1" type="Node3D" parent="luces" unique_id=324530515]
 
-[node name="dormitorio" parent="luces/piso_1" instance=ExtResource("3_foco")]
+[node name="dormitorio" parent="luces/piso_1" unique_id=1241611757 instance=ExtResource("3_foco")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.75, 2.55, -4)
-alcance = 5
 
-[node name="pasillo" parent="luces/piso_1" instance=ExtResource("3_foco")]
+[node name="pasillo" parent="luces/piso_1" unique_id=1919284174 instance=ExtResource("3_foco")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 2.55, -2.5)
-alcance = 5
 
-[node name="recibidor" parent="luces/piso_1" instance=ExtResource("3_foco")]
+[node name="recibidor" parent="luces/piso_1" unique_id=431324113 instance=ExtResource("3_foco")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 2.55, 3.5)
 alcance = 4
 
-[node name="sala" parent="luces/piso_1" instance=ExtResource("3_foco")]
+[node name="sala" parent="luces/piso_1" unique_id=1040525097 instance=ExtResource("3_foco")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 2.55, 3.5)
 alcance = 6
 
-[node name="comedor" parent="luces/piso_1" instance=ExtResource("3_foco")]
+[node name="comedor" parent="luces/piso_1" unique_id=738992113 instance=ExtResource("3_foco")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 2.55, -1)
 alcance = 4
 
-[node name="cocina" parent="luces/piso_1" instance=ExtResource("3_foco")]
+[node name="cocina" parent="luces/piso_1" unique_id=688016649 instance=ExtResource("3_foco")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.75, 2.55, 3.5)
 alcance = 6
 
-[node name="lavado" parent="luces/piso_1" instance=ExtResource("3_foco")]
+[node name="lavado" parent="luces/piso_1" unique_id=852196048 instance=ExtResource("3_foco")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 2.55, -0.5)
 alcance = 3.5
 
-[node name="escalera" parent="luces/piso_1" instance=ExtResource("3_foco")]
+[node name="escalera" parent="luces/piso_1" unique_id=1964832457 instance=ExtResource("3_foco")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.25, 5.55, -0.5)
 alcance = 7
 
-[node name="bano" parent="luces/piso_1" instance=ExtResource("3_foco")]
+[node name="bano" parent="luces/piso_1" unique_id=1543967619 instance=ExtResource("3_foco")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 2.55, -0.25)
 alcance = 3.5
 
-[node name="armario" parent="luces/piso_1" instance=ExtResource("3_foco")]
+[node name="armario" parent="luces/piso_1" unique_id=247145594 instance=ExtResource("3_foco")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 2.55, -2.25)
 alcance = 2.5
 
-[node name="estudio" parent="luces/piso_1" instance=ExtResource("3_foco")]
+[node name="estudio" parent="luces/piso_1" unique_id=1908110551 instance=ExtResource("3_foco")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 2.55, -4.5)
-alcance = 5
 
-[node name="piso_2" type="Node3D" parent="luces"]
+[node name="piso_2" type="Node3D" parent="luces" unique_id=95745531]
 
-[node name="pasillo_alto" parent="luces/piso_2" instance=ExtResource("3_foco")]
+[node name="pasillo_alto" parent="luces/piso_2" unique_id=1709787321 instance=ExtResource("3_foco")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 5.55, 0)
 alcance = 7
 
-[node name="rellano" parent="luces/piso_2" instance=ExtResource("3_foco")]
+[node name="rellano" parent="luces/piso_2" unique_id=363556968 instance=ExtResource("3_foco")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 5.55, -0.5)
 alcance = 4
 
-[node name="atico" parent="luces/piso_2" instance=ExtResource("3_foco")]
+[node name="atico" parent="luces/piso_2" unique_id=1960886197 instance=ExtResource("3_foco")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 5.55, 3.5)
 alcance = 6
 
-[node name="atico_fondo" parent="luces/piso_2" instance=ExtResource("3_foco")]
+[node name="atico_fondo" parent="luces/piso_2" unique_id=1209204502 instance=ExtResource("3_foco")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 5.55, -1)
 alcance = 4
 
-[node name="bano_banera" parent="luces/piso_2" instance=ExtResource("3_foco")]
+[node name="bano_banera" parent="luces/piso_2" unique_id=1683729607 instance=ExtResource("3_foco")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 5.55, -1)
 alcance = 4
 
-[node name="tv_libros" parent="luces/piso_2" instance=ExtResource("3_foco")]
+[node name="tv_libros" parent="luces/piso_2" unique_id=1793970506 instance=ExtResource("3_foco")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 5.55, -4.5)
-alcance = 5
 
-[node name="cuarto_vacio" parent="luces/piso_2" instance=ExtResource("3_foco")]
+[node name="cuarto_vacio" parent="luces/piso_2" unique_id=405214123 instance=ExtResource("3_foco")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.75, 5.55, 3.5)
 alcance = 6
 
-[node name="huespedes" parent="luces/piso_2" instance=ExtResource("3_foco")]
+[node name="huespedes" parent="luces/piso_2" unique_id=67238955 instance=ExtResource("3_foco")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.75, 5.55, -4)
-alcance = 5
 
-[node name="interruptores" type="Node3D" parent="."]
+[node name="interruptores" type="Node3D" parent="." unique_id=2057282025]
 
-[node name="piso_1" type="Node3D" parent="interruptores"]
+[node name="piso_1" type="Node3D" parent="interruptores" unique_id=1237600738]
 
-[node name="dormitorio" parent="interruptores/piso_1" instance=ExtResource("4_interruptor")]
+[node name="dormitorio" parent="interruptores/piso_1" unique_id=400062842 instance=ExtResource("4_interruptor")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.57, 1.2, -2.8)
 focos = Array[NodePath]([NodePath("../../../luces/piso_1/dormitorio")])
 
-[node name="pasillo" parent="interruptores/piso_1" instance=ExtResource("4_interruptor")]
+[node name="pasillo" parent="interruptores/piso_1" unique_id=961972749 instance=ExtResource("4_interruptor")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0.43, 1.2, 0.5)
 focos = Array[NodePath]([NodePath("../../../luces/piso_1/pasillo")])
 
-[node name="recibidor" parent="interruptores/piso_1" instance=ExtResource("4_interruptor")]
+[node name="recibidor" parent="interruptores/piso_1" unique_id=331297958 instance=ExtResource("4_interruptor")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0.43, 1.2, 5.4)
 focos = Array[NodePath]([NodePath("../../../luces/piso_1/recibidor")])
 
-[node name="sala" parent="interruptores/piso_1" instance=ExtResource("4_interruptor")]
+[node name="sala" parent="interruptores/piso_1" unique_id=1923109605 instance=ExtResource("4_interruptor")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1.07, 1.2, 4.25)
 focos = Array[NodePath]([NodePath("../../../luces/piso_1/sala"), NodePath("../../../luces/piso_1/comedor")])
 
-[node name="cocina" parent="interruptores/piso_1" instance=ExtResource("4_interruptor")]
+[node name="cocina" parent="interruptores/piso_1" unique_id=182616905 instance=ExtResource("4_interruptor")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.57, 1.2, 4.25)
 focos = Array[NodePath]([NodePath("../../../luces/piso_1/cocina")])
 
-[node name="lavado" parent="interruptores/piso_1" instance=ExtResource("4_interruptor")]
+[node name="lavado" parent="interruptores/piso_1" unique_id=1919101718 instance=ExtResource("4_interruptor")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.2, 1.2, 0.93)
 focos = Array[NodePath]([NodePath("../../../luces/piso_1/lavado")])
 
-[node name="escalera_abajo" parent="interruptores/piso_1" instance=ExtResource("4_interruptor")]
+[node name="escalera_abajo" parent="interruptores/piso_1" unique_id=225552574 instance=ExtResource("4_interruptor")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3.66, 1.2, 0.93)
 focos = Array[NodePath]([NodePath("../../../luces/piso_1/escalera")])
 
-[node name="bano" parent="interruptores/piso_1" instance=ExtResource("4_interruptor")]
+[node name="bano" parent="interruptores/piso_1" unique_id=2120481045 instance=ExtResource("4_interruptor")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1.07, 1.2, 0.5)
 focos = Array[NodePath]([NodePath("../../../luces/piso_1/bano")])
 
-[node name="armario" parent="interruptores/piso_1" instance=ExtResource("4_interruptor")]
+[node name="armario" parent="interruptores/piso_1" unique_id=1997155878 instance=ExtResource("4_interruptor")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1.07, 1.2, -1.7)
 focos = Array[NodePath]([NodePath("../../../luces/piso_1/armario")])
 
-[node name="estudio" parent="interruptores/piso_1" instance=ExtResource("4_interruptor")]
+[node name="estudio" parent="interruptores/piso_1" unique_id=823947623 instance=ExtResource("4_interruptor")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1.07, 1.2, -3.6)
 focos = Array[NodePath]([NodePath("../../../luces/piso_1/estudio")])
 
-[node name="piso_2" type="Node3D" parent="interruptores"]
+[node name="piso_2" type="Node3D" parent="interruptores" unique_id=1510132045]
 
-[node name="pasillo_alto" parent="interruptores/piso_2" instance=ExtResource("4_interruptor")]
+[node name="pasillo_alto" parent="interruptores/piso_2" unique_id=2020231007 instance=ExtResource("4_interruptor")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0.43, 4.2, 0.8)
 focos = Array[NodePath]([NodePath("../../../luces/piso_2/pasillo_alto")])
 
-[node name="escalera_arriba" parent="interruptores/piso_2" instance=ExtResource("4_interruptor")]
+[node name="escalera_arriba" parent="interruptores/piso_2" unique_id=1583755129 instance=ExtResource("4_interruptor")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2, 4.2, 0.93)
 focos = Array[NodePath]([NodePath("../../../luces/piso_1/escalera")])
 
-[node name="rellano" parent="interruptores/piso_2" instance=ExtResource("4_interruptor")]
+[node name="rellano" parent="interruptores/piso_2" unique_id=1556887957 instance=ExtResource("4_interruptor")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 4.2, -1.93)
 focos = Array[NodePath]([NodePath("../../../luces/piso_2/rellano")])
 
-[node name="atico" parent="interruptores/piso_2" instance=ExtResource("4_interruptor")]
+[node name="atico" parent="interruptores/piso_2" unique_id=1545310781 instance=ExtResource("4_interruptor")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1.07, 4.2, 4.25)
 focos = Array[NodePath]([NodePath("../../../luces/piso_2/atico"), NodePath("../../../luces/piso_2/atico_fondo")])
 
-[node name="bano_banera" parent="interruptores/piso_2" instance=ExtResource("4_interruptor")]
+[node name="bano_banera" parent="interruptores/piso_2" unique_id=70649179 instance=ExtResource("4_interruptor")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1.07, 4.2, -0.2)
 focos = Array[NodePath]([NodePath("../../../luces/piso_2/bano_banera")])
 
-[node name="tv_libros" parent="interruptores/piso_2" instance=ExtResource("4_interruptor")]
+[node name="tv_libros" parent="interruptores/piso_2" unique_id=327359511 instance=ExtResource("4_interruptor")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1.07, 4.2, -3.6)
 focos = Array[NodePath]([NodePath("../../../luces/piso_2/tv_libros")])
 
-[node name="cuarto_vacio" parent="interruptores/piso_2" instance=ExtResource("4_interruptor")]
+[node name="cuarto_vacio" parent="interruptores/piso_2" unique_id=811639293 instance=ExtResource("4_interruptor")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.57, 4.2, 4.25)
 focos = Array[NodePath]([NodePath("../../../luces/piso_2/cuarto_vacio")])
 
-[node name="huespedes" parent="interruptores/piso_2" instance=ExtResource("4_interruptor")]
+[node name="huespedes" parent="interruptores/piso_2" unique_id=485521213 instance=ExtResource("4_interruptor")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.57, 4.2, -3.2)
 focos = Array[NodePath]([NodePath("../../../luces/piso_2/huespedes")])
 
 [node name="jugador" parent="." unique_id=1354337368 instance=ExtResource("2_jugador")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.75, 0.05, -4)
 
-[node name="pausa" parent="." instance=ExtResource("5_pausa")]
+[node name="pausa" parent="." unique_id=1006115206 instance=ExtResource("5_pausa")]
 
-[node name="superficies" type="Node3D" parent="."]
+[node name="superficies" type="Node3D" parent="." unique_id=1949589975]
 
-[node name="espejo_pasillo" parent="superficies" instance=ExtResource("6_superficie")]
+[node name="espejo_pasillo" parent="superficies" unique_id=235743525 instance=ExtResource("6_superficie")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.93, 1.5, -3.3)
 tamano = Vector2(0.6, 1)
 
-[node name="espejo_bano" parent="superficies" instance=ExtResource("6_superficie")]
+[node name="espejo_bano" parent="superficies" unique_id=111543554 instance=ExtResource("6_superficie")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3.93, 1.5, -0.25)
 tamano = Vector2(0.7, 0.9)
 
-[node name="vidrio_sala" parent="superficies" instance=ExtResource("6_superficie")]
+[node name="vidrio_sala" parent="superficies" unique_id=2138053895 instance=ExtResource("6_superficie")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1, 1.4, 2.2)
 tipo = 1
 tamano = Vector2(0.6, 0.8)
 
-[node name="vidrio_dormitorio" parent="superficies" instance=ExtResource("6_superficie")]
+[node name="vidrio_dormitorio" parent="superficies" unique_id=917130403 instance=ExtResource("6_superficie")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.5, 1.4, -4.7)
 tipo = 1
 tamano = Vector2(0.6, 0.8)
 
-[node name="ventana_sala" parent="superficies" instance=ExtResource("6_superficie")]
+[node name="ventana_sala" parent="superficies" unique_id=571187053 instance=ExtResource("6_superficie")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4, 1.5, 6)
 tipo = 1
 tamano = Vector2(2, 1.2)
 
-[node name="ventana_sala_oeste" parent="superficies" instance=ExtResource("6_superficie")]
+[node name="ventana_sala_oeste" parent="superficies" unique_id=1288026182 instance=ExtResource("6_superficie")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7, 1.5, 3.5)
 tipo = 1
 tamano = Vector2(1.4, 1.2)
 
-[node name="ventana_comedor" parent="superficies" instance=ExtResource("6_superficie")]
+[node name="ventana_comedor" parent="superficies" unique_id=754695104 instance=ExtResource("6_superficie")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7, 1.5, -1)
 tipo = 1
 tamano = Vector2(1.2, 1.2)
 
-[node name="ventana_cocina" parent="superficies" instance=ExtResource("6_superficie")]
+[node name="ventana_cocina" parent="superficies" unique_id=633206933 instance=ExtResource("6_superficie")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3.75, 1.5, 6)
 tipo = 1
 tamano = Vector2(1.2, 1.2)
 
-[node name="ventana_cocina_este" parent="superficies" instance=ExtResource("6_superficie")]
+[node name="ventana_cocina_este" parent="superficies" unique_id=905734597 instance=ExtResource("6_superficie")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7, 1.5, 3.5)
 tipo = 1
 tamano = Vector2(1.2, 1.2)
 
-[node name="ventana_escalera" parent="superficies" instance=ExtResource("6_superficie")]
+[node name="ventana_escalera" parent="superficies" unique_id=464570981 instance=ExtResource("6_superficie")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7, 1.5, -0.5)
 tipo = 1
 tamano = Vector2(0.8, 1.2)
 
-[node name="ventana_dormitorio" parent="superficies" instance=ExtResource("6_superficie")]
+[node name="ventana_dormitorio" parent="superficies" unique_id=147904112 instance=ExtResource("6_superficie")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7, 1.5, -4)
 tipo = 1
 tamano = Vector2(1.4, 1.2)
 
-[node name="ventana_estudio_norte" parent="superficies" instance=ExtResource("6_superficie")]
+[node name="ventana_estudio_norte" parent="superficies" unique_id=406831194 instance=ExtResource("6_superficie")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 1.5, -6)
 tipo = 1
 tamano = Vector2(1.2, 1.2)
 
-[node name="ventana_estudio_oeste" parent="superficies" instance=ExtResource("6_superficie")]
+[node name="ventana_estudio_oeste" parent="superficies" unique_id=1105214844 instance=ExtResource("6_superficie")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7, 1.5, -4.5)
 tipo = 1
 tamano = Vector2(1, 1.2)
 
-[node name="ventana_pasillo_alto" parent="superficies" instance=ExtResource("6_superficie")]
+[node name="ventana_pasillo_alto" parent="superficies" unique_id=365820856 instance=ExtResource("6_superficie")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 4.5, -6)
 tipo = 1
 tamano = Vector2(1, 1.2)
 
-[node name="ventana_rellano" parent="superficies" instance=ExtResource("6_superficie")]
+[node name="ventana_rellano" parent="superficies" unique_id=1007950225 instance=ExtResource("6_superficie")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7, 4.45, -0.5)
 tipo = 1
 tamano = Vector2(2, 1.7)
 
-[node name="ventana_atico_sur" parent="superficies" instance=ExtResource("6_superficie")]
+[node name="ventana_atico_sur" parent="superficies" unique_id=584600198 instance=ExtResource("6_superficie")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4, 4.5, 6)
 tipo = 1
 tamano = Vector2(1.2, 1.2)
 
-[node name="ventana_atico_oeste" parent="superficies" instance=ExtResource("6_superficie")]
+[node name="ventana_atico_oeste" parent="superficies" unique_id=247250718 instance=ExtResource("6_superficie")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7, 4.5, 3.5)
 tipo = 1
 tamano = Vector2(1, 1.2)
 
-[node name="espejo_banera" parent="superficies" instance=ExtResource("6_superficie")]
+[node name="espejo_banera" parent="superficies" unique_id=2036453962 instance=ExtResource("6_superficie")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3.93, 4.5, -1)
 tamano = Vector2(0.7, 0.9)
 
-[node name="ventana_tv_norte" parent="superficies" instance=ExtResource("6_superficie")]
+[node name="ventana_tv_norte" parent="superficies" unique_id=1539185415 instance=ExtResource("6_superficie")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 4.5, -6)
 tipo = 1
 tamano = Vector2(1.4, 1.2)
 
-[node name="ventana_tv_oeste" parent="superficies" instance=ExtResource("6_superficie")]
+[node name="ventana_tv_oeste" parent="superficies" unique_id=1608876554 instance=ExtResource("6_superficie")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7, 4.5, -4.5)
 tipo = 1
 tamano = Vector2(1.2, 1.2)
 
-[node name="pantalla_tv" parent="superficies" instance=ExtResource("6_superficie")]
+[node name="pantalla_tv" parent="superficies" unique_id=687371089 instance=ExtResource("6_superficie")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4, 4.2, -3.07)
 tipo = 2
 tamano = Vector2(1, 0.6)
 
-[node name="ventana_vacio_sur" parent="superficies" instance=ExtResource("6_superficie")]
+[node name="ventana_vacio_sur" parent="superficies" unique_id=1672340443 instance=ExtResource("6_superficie")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3.75, 4.5, 6)
 tipo = 1
 tamano = Vector2(1.2, 1.2)
 
-[node name="ventana_vacio_este" parent="superficies" instance=ExtResource("6_superficie")]
+[node name="ventana_vacio_este" parent="superficies" unique_id=1090363859 instance=ExtResource("6_superficie")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7, 4.5, 3.5)
 tipo = 1
 tamano = Vector2(1.2, 1.2)
 
-[node name="ventana_huespedes_este" parent="superficies" instance=ExtResource("6_superficie")]
+[node name="ventana_huespedes_este" parent="superficies" unique_id=308389311 instance=ExtResource("6_superficie")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7, 4.5, -4)
 tipo = 1
 tamano = Vector2(1.4, 1.2)
 
-[node name="ventana_huespedes_norte" parent="superficies" instance=ExtResource("6_superficie")]
+[node name="ventana_huespedes_norte" parent="superficies" unique_id=1317663831 instance=ExtResource("6_superficie")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.75, 4.5, -6)
 tipo = 1
 tamano = Vector2(1.2, 1.2)
 
-[node name="companero" parent="." instance=ExtResource("7_companero")]
+[node name="companero" parent="." unique_id=352682774 instance=ExtResource("7_companero")]
 
-[node name="pensamientos" parent="." instance=ExtResource("8_pensamientos")]
+[node name="pensamientos" parent="." unique_id=1430579397 instance=ExtResource("8_pensamientos")]
 
-[node name="interfaz" parent="." instance=ExtResource("10_interfaz")]
+[node name="interfaz" parent="." unique_id=473224602 instance=ExtResource("10_interfaz")]
 
-[node name="puertas" type="Node3D" parent="."]
+[node name="puertas" type="Node3D" parent="." unique_id=2099287477]
 
-[node name="dormitorio" parent="puertas" instance=ExtResource("9_puerta")]
+[node name="dormitorio" parent="puertas" unique_id=1859106788 instance=ExtResource("9_puerta")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.5, 0, -3.5)
 
-[node name="puzle_1" parent="puertas" instance=ExtResource("9_puerta")]
+[node name="puzle_1" parent="puertas" unique_id=269697006 instance=ExtResource("9_puerta")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 0, 1)
 ancho = 1.0
 llave = "codigo"
 con_llave = true
 aviso_cerrada = "Está cerrada. Al lado hay un teclado."
 
-[node name="sala" parent="puertas" instance=ExtResource("9_puerta")]
+[node name="sala" parent="puertas" unique_id=190260471 instance=ExtResource("9_puerta")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1, 0, 3.5)
 llave = "copia_llave_sala"
 con_llave = true
 
-[node name="cocina" parent="puertas" instance=ExtResource("9_puerta")]
+[node name="cocina" parent="puertas" unique_id=1206857018 instance=ExtResource("9_puerta")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.5, 0, 3.5)
 llave = "llave_cocina"
 con_llave = true
 
-[node name="puzle_1" parent="." instance=ExtResource("11_puzle_1")]
+[node name="puzle_1" parent="." unique_id=988338704 instance=ExtResource("11_puzle_1")]
 puerta = NodePath("../puertas/puzle_1")
 companero = NodePath("../companero")
 espejo = NodePath("../superficies/espejo_pasillo")
 
-[node name="puzle_2" parent="." instance=ExtResource("12_puzle_2")]
+[node name="puzle_2" parent="." unique_id=786421319 instance=ExtResource("12_puzle_2")]
 puerta = NodePath("../puertas/sala")
 companero = NodePath("../companero")
 vidrio = NodePath("../superficies/vidrio_sala")
 ventana_cierre = NodePath("../superficies/ventana_sala")
+
+[node name="inventario" parent="." instance=ExtResource("13_inventario")]

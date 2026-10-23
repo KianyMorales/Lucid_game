@@ -21,7 +21,12 @@ func interactuar() -> void:
 		estado.dar_objeto(objeto)
 	var interfaz := get_tree().get_first_node_in_group("interfaz")
 	if interfaz:
-		interfaz.avisar("Tomaste " + nombre + ".")
+		var texto := "Tomaste " + nombre + "."
+		# la primera vez, cómo se abre el inventario
+		if estado and not estado.tiene("aviso_inventario"):
+			estado.marcar("aviso_inventario")
+			texto += "  Tab: inventario"
+		interfaz.avisar(texto)
 	var telemetria := get_node_or_null("/root/Telemetria")
 	if telemetria:
 		telemetria.registrar("objeto_tomado", {"objeto": objeto})

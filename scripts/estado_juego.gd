@@ -18,6 +18,7 @@ signal puzle_resuelto(puzle: String, camino: String)
 signal camino_elegido(puzle: String, camino: String, resuelto: bool)
 signal final_alcanzado
 signal objetos_cambio
+signal en_mano_cambio(objeto: String)
 
 # los tres caminos de cada puzle
 const COMPANERO := "companero"
@@ -53,6 +54,8 @@ var lucidez := 0.0
 var banderas := {}
 # lo que lleva el personaje (ids como "copia_llave_sala" o "gancho")
 var objetos: Array[String] = []
+# el objeto que tiene en la mano ("" = manos vacías)
+var en_mano := ""
 var conteo_confianza := {COMPANERO: 0, VOCES_AYUDAN: 0, VOCES_CONFUNDEN: 0}
 # cada decisión, en orden, para la telemetría
 var historial: Array[Dictionary] = []
@@ -74,6 +77,7 @@ func reiniciar() -> void:
 	lucidez = 0.0
 	banderas.clear()
 	objetos.clear()
+	en_mano = ""
 	historial.clear()
 	for camino in conteo_confianza:
 		conteo_confianza[camino] = 0
@@ -215,7 +219,30 @@ func tiene_objeto(id: String) -> bool:
 func quitar_objeto(id: String) -> void:
 	if id in objetos:
 		objetos.erase(id)
+		if en_mano == id:
+			guardar_en_mano()
 		objetos_cambio.emit()
+
+
+# Toma en la mano un objeto que lleva (lo elige en el inventario).
+# Las puertas y los puzles solo reaccionan al objeto que está en la mano.
+func tomar_en_mano(id: String) -> void:
+	if not id in objetos or en_mano == id:
+		return
+	en_mano = id
+	en_mano_cambio.emit(en_mano)
+
+
+# Guarda lo que tiene en la mano: queda con las manos vacías.
+func guardar_en_mano() -> void:
+	if en_mano == "":
+		return
+	en_mano = ""
+	en_mano_cambio.emit(en_mano)
+
+
+func tiene_en_mano(id: String) -> bool:
+	return en_mano == id
 
 
 # +1 por cada vez que siguió al Compañero, -1 por cada vez que siguió a las voces.

@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/inventario.gd" id="1_inventario"]
+
+[node name="inventario" type="CanvasLayer"]
+script = ExtResource("1_inventario")

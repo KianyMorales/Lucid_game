@@ -105,13 +105,20 @@ func _camino_del_companero() -> void:
 	await _ir_a(Vector2(6.6, 3.55), NORTE)
 	var copia: Node3D = escena.get_node("puzle_2/copia_llave_sala")
 	await _mirar_y_usar(copia)
-	comprobar(estado.tiene_objeto("copia_llave_sala") and _llevas().contains("copia"),
-			"bajo el mueble está la copia de la llave (%s)" % _llevas())
+	comprobar(estado.tiene_objeto("copia_llave_sala") and _aviso().contains("Tab: inventario"),
+			"bajo el mueble está la copia de la llave: \"%s\"" % _aviso())
 	await _ir_a(Vector2(6.7, 2.5), OESTE)
 	await _mirar_y_usar(sala.hoja)
+	comprobar(not sala.abierta, "llevarla no alcanza: sin la copia en la mano, la puerta no abre")
+	await _elegir_en_inventario("copia_llave_sala")
+	comprobar(_en_mano().contains("copia"), "en el inventario se toma la copia en la mano (\"%s\")" % _en_mano())
+	await _mirar_a(sala.hoja.global_position)
+	comprobar(jugador.get_node("hud/pista").text == "[E] Usar la copia de la llave",
+			"mirando la puerta: \"%s\"" % jugador.get_node("hud/pista").text)
+	await _usar()
 	comprobar(sala.abierta and estado.puzle_esta_resuelto("habitacion_cerrada") and estado.historial[-1].camino == "companero",
-			"con la copia se abre: camino del Compañero")
-	comprobar(not estado.tiene_objeto("copia_llave_sala"), "la copia se usó y ya no se lleva")
+			"con la copia en la mano se abre: camino del Compañero")
+	comprobar(not estado.tiene_objeto("copia_llave_sala") and _en_mano() == "", "la copia se usó: ya no se lleva y la mano queda vacía")
 	comprobar(estado.acto == 2 and estado.lucidez == 30.0, "empieza el Acto II con lucidez 30 (acto %d, %s)" % [estado.acto, estado.lucidez])
 	comprobar(estado.indice_confianza() == 2, "índice de confianza +2")
 
@@ -129,7 +136,10 @@ func _camino_del_companero() -> void:
 	comprobar(not cocina.abierta, "en el Acto II la cocina sigue cerrada sin su llave")
 	estado.dar_objeto("llave_cocina")
 	await _mirar_y_usar(cocina.hoja)
-	comprobar(cocina.abierta, "con la llave de la cocina se abre")
+	comprobar(not cocina.abierta, "llevar la llave de la cocina no alcanza: tiene que estar en la mano")
+	await _elegir_en_inventario("llave_cocina")
+	await _mirar_y_usar(cocina.hoja)
+	comprobar(cocina.abierta, "con la llave de la cocina en la mano se abre")
 
 	print("Telemetría")
 	var eventos := _eventos()
@@ -162,7 +172,10 @@ func _camino_de_las_voces() -> void:
 	comprobar(rendija.texto_pista == "", "sin el gancho, la ranura de la puerta no se puede usar")
 	await _ir_a(Vector2(5.0, 7.0), NORTE)
 	await _mirar_y_usar(escena.get_node("puzle_2/gancho"))
-	comprobar(estado.tiene_objeto("gancho") and _llevas().contains("gancho"), "en el baño está el gancho de ropa")
+	comprobar(estado.tiene_objeto("gancho"), "en el baño está el gancho de ropa")
+	comprobar(rendija.texto_pista == "", "llevarlo no alcanza: sin el gancho en la mano, la ranura no se puede usar")
+	await _elegir_en_inventario("gancho")
+	comprobar(_en_mano().contains("gancho"), "en el inventario se toma el gancho en la mano")
 	await _ir_a(Vector2(6.75, 2.5), OESTE)
 	await _mirar_a(rendija.global_position)
 	await _segundos(0.1)
@@ -210,8 +223,29 @@ func _aviso() -> String:
 	return escena.get_node("interfaz").aviso.text
 
 
-func _llevas() -> String:
-	return escena.get_node("interfaz").llevas.text
+func _en_mano() -> String:
+	return escena.get_node("interfaz").en_mano.text
+
+
+# Abre el inventario con Tab, hace clic en la casilla del objeto y lo cierra.
+func _elegir_en_inventario(objeto: String) -> void:
+	await _tecla("inventario")
+	var inventario: Node = escena.get_node("inventario")
+	inventario.grilla.get_node(objeto).pressed.emit()
+	await _tecla("inventario")
+
+
+func _tecla(accion: String) -> void:
+	var tecla := InputEventAction.new()
+	tecla.action = accion
+	tecla.pressed = true
+	Input.parse_input_event(tecla)
+	await process_frame
+	await process_frame
+	var soltar := InputEventAction.new()
+	soltar.action = accion
+	Input.parse_input_event(soltar)
+	await process_frame
 
 
 func _teclear(teclado: Node, codigo: String) -> void:

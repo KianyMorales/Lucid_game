@@ -28,7 +28,7 @@ Semana 1 del plan. Ya se puede recorrer en primera persona (F5) el greybox del a
 3. En Godot, elige **Importar**, busca la carpeta `Lucid_game` y abre `project.godot`.
 4. Presiona **F5** para correr la escena principal (`escenas/principal.tscn`).
 
-Controles: **mouse** para mirar, **WASD** para caminar, **E** para usar lo que tienes enfrente, **Q** para mirar la pulsera y **Esc** para pausar o salir.
+Controles: **mouse** para mirar, **WASD** para caminar, **E** para usar lo que tienes enfrente, **Q** para mirar la pulsera, **Tab** para el inventario y **Esc** para pausar o salir.
 
 ## Estructura del proyecto
 
@@ -162,6 +162,16 @@ docs/                diseño del juego y capturas para este README
 - La telemetría anota los códigos probados, los objetos tomados, cada vez que se mira la pulsera y el cierre del acto.
 - Prueba automática: `herramientas/prueba_puzles.gd` juega el Acto I dos veces, una por cada camino (41 comprobaciones).
 - Las pistas por chat del Compañero ("Mira lo que ya está frente a ti.") llegan con el chat (tarea 2.1).
+
+### 13. Inventario y objeto en la mano
+- **Tab** abre el inventario (`escenas/inventario.tscn`): una casilla por cada objeto que lleva el personaje, con un dibujo y su nombre. Con un clic se toma en la mano; otro clic, o "Guardar lo que tengo en la mano", lo vuelve a guardar. Mientras está abierto el personaje no se mueve; Esc o Tab lo cierran.
+- **Los objetos no se pueden tirar**: así ningún puzle puede quedar sin solución.
+- **El objeto elegido se ve en la mano** (abajo a la derecha) y abajo a la izquierda dice "En la mano: ...". Reemplaza la línea "Llevas: ..." del paso 12, que se veía cortada.
+- **Las puertas y la ranura solo funcionan con el objeto en la mano**: llevar la copia de la llave no alcanza, hay que elegirla en el inventario. Al mirar la puerta con la llave en la mano aparece "[E] Usar la copia de la llave". La llave se gasta al abrir.
+- La primera vez que se toma un objeto aparece el aviso "Tab: inventario".
+- `scripts/objetos.gd`: los nombres y los modelos de todos los objetos, en un solo lugar.
+- La telemetría anota cuándo se abre el inventario y qué objeto se toma en la mano.
+- Pruebas: `herramientas/prueba_inventario.gd` (19 comprobaciones, entre ellas que el texto de la mano se vea completo) y la de los puzles ahora elige los objetos en el inventario (47 comprobaciones).
 
 ---
 
