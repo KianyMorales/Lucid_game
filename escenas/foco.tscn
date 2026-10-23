@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/foco.gd" id="1_foco"]
+
+[sub_resource type="StandardMaterial3D" id="material_bombillo"]
+albedo_color = Color(1, 0.97, 0.9, 1)
+emission_enabled = true
+emission = Color(1, 0.95, 0.85, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="SphereMesh" id="forma_bombillo"]
+material = SubResource("material_bombillo")
+radius = 0.07
+height = 0.14
+
+[sub_resource type="StandardMaterial3D" id="material_cable"]
+albedo_color = Color(0.15, 0.15, 0.15, 1)
+
+[sub_resource type="CylinderMesh" id="forma_cable"]
+material = SubResource("material_cable")
+top_radius = 0.006
+bottom_radius = 0.006
+height = 0.15
+
+[node name="foco" type="Node3D"]
+script = ExtResource("1_foco")
+
+[node name="luz" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12, 0)
+light_color = Color(1, 0.97, 0.92, 1)
+
+[node name="bombillo" type="MeshInstance3D" parent="."]
+mesh = SubResource("forma_bombillo")
+
+[node name="cable" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+mesh = SubResource("forma_cable")

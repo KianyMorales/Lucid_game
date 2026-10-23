@@ -2,6 +2,8 @@
 
 [ext_resource type="PackedScene" uid="uid://bxrdjy1q73ntx" path="res://modelos/apartamento.glb" id="1_apartamento"]
 [ext_resource type="PackedScene" path="res://escenas/jugador.tscn" id="2_jugador"]
+[ext_resource type="PackedScene" path="res://escenas/foco.tscn" id="3_foco"]
+[ext_resource type="PackedScene" path="res://escenas/interruptor.tscn" id="4_interruptor"]
 
 [sub_resource type="Environment" id="ambiente"]
 background_mode = 1
@@ -22,83 +24,161 @@ environment = SubResource("ambiente")
 
 [node name="piso_1" type="Node3D" parent="luces"]
 
-[node name="dormitorio" type="OmniLight3D" parent="luces/piso_1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.75, 2.4, -4)
-omni_range = 5.0
+[node name="dormitorio" parent="luces/piso_1" instance=ExtResource("3_foco")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.75, 2.55, -4)
+alcance = 5
 
-[node name="pasillo" type="OmniLight3D" parent="luces/piso_1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 2.4, -2.5)
-omni_range = 5.0
+[node name="pasillo" parent="luces/piso_1" instance=ExtResource("3_foco")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 2.55, -2.5)
+alcance = 5
 
-[node name="recibidor" type="OmniLight3D" parent="luces/piso_1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 2.4, 3.5)
-omni_range = 4.0
+[node name="recibidor" parent="luces/piso_1" instance=ExtResource("3_foco")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 2.55, 3.5)
+alcance = 4
 
-[node name="sala" type="OmniLight3D" parent="luces/piso_1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 2.4, 3.5)
-omni_range = 6.0
+[node name="sala" parent="luces/piso_1" instance=ExtResource("3_foco")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 2.55, 3.5)
+alcance = 6
 
-[node name="comedor" type="OmniLight3D" parent="luces/piso_1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 2.4, -1)
-omni_range = 4.0
+[node name="comedor" parent="luces/piso_1" instance=ExtResource("3_foco")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 2.55, -1)
+alcance = 4
 
-[node name="cocina" type="OmniLight3D" parent="luces/piso_1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.75, 2.4, 3.5)
-omni_range = 6.0
+[node name="cocina" parent="luces/piso_1" instance=ExtResource("3_foco")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.75, 2.55, 3.5)
+alcance = 6
 
-[node name="lavado" type="OmniLight3D" parent="luces/piso_1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 2.4, -0.5)
-omni_range = 3.5
+[node name="lavado" parent="luces/piso_1" instance=ExtResource("3_foco")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 2.55, -0.5)
+alcance = 3.5
 
-[node name="escalera" type="OmniLight3D" parent="luces/piso_1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.25, 4.2, -0.5)
-omni_range = 5.0
+[node name="escalera" parent="luces/piso_1" instance=ExtResource("3_foco")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.25, 5.55, -0.5)
+alcance = 7
 
-[node name="bano" type="OmniLight3D" parent="luces/piso_1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 2.4, -0.25)
-omni_range = 3.5
+[node name="bano" parent="luces/piso_1" instance=ExtResource("3_foco")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 2.55, -0.25)
+alcance = 3.5
 
-[node name="armario" type="OmniLight3D" parent="luces/piso_1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 2.4, -2.25)
-omni_range = 2.5
+[node name="armario" parent="luces/piso_1" instance=ExtResource("3_foco")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 2.55, -2.25)
+alcance = 2.5
 
-[node name="estudio" type="OmniLight3D" parent="luces/piso_1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 2.4, -4.5)
-omni_range = 5.0
+[node name="estudio" parent="luces/piso_1" instance=ExtResource("3_foco")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 2.55, -4.5)
+alcance = 5
 
 [node name="piso_2" type="Node3D" parent="luces"]
 
-[node name="pasillo_alto" type="OmniLight3D" parent="luces/piso_2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 5.4, 0)
-omni_range = 7.0
+[node name="pasillo_alto" parent="luces/piso_2" instance=ExtResource("3_foco")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 5.55, 0)
+alcance = 7
 
-[node name="rellano" type="OmniLight3D" parent="luces/piso_2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 5.4, -0.5)
-omni_range = 4.0
+[node name="rellano" parent="luces/piso_2" instance=ExtResource("3_foco")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 5.55, -0.5)
+alcance = 4
 
-[node name="atico" type="OmniLight3D" parent="luces/piso_2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 5.4, 3.5)
-omni_range = 6.0
+[node name="atico" parent="luces/piso_2" instance=ExtResource("3_foco")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 5.55, 3.5)
+alcance = 6
 
-[node name="atico_fondo" type="OmniLight3D" parent="luces/piso_2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 5.4, -1)
-omni_range = 4.0
+[node name="atico_fondo" parent="luces/piso_2" instance=ExtResource("3_foco")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 5.55, -1)
+alcance = 4
 
-[node name="bano_banera" type="OmniLight3D" parent="luces/piso_2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 5.4, -1)
-omni_range = 4.0
+[node name="bano_banera" parent="luces/piso_2" instance=ExtResource("3_foco")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 5.55, -1)
+alcance = 4
 
-[node name="tv_libros" type="OmniLight3D" parent="luces/piso_2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 5.4, -4.5)
-omni_range = 5.0
+[node name="tv_libros" parent="luces/piso_2" instance=ExtResource("3_foco")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 5.55, -4.5)
+alcance = 5
 
-[node name="cuarto_vacio" type="OmniLight3D" parent="luces/piso_2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.75, 5.4, 3.5)
-omni_range = 6.0
+[node name="cuarto_vacio" parent="luces/piso_2" instance=ExtResource("3_foco")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.75, 5.55, 3.5)
+alcance = 6
 
-[node name="huespedes" type="OmniLight3D" parent="luces/piso_2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.75, 5.4, -4)
-omni_range = 5.0
+[node name="huespedes" parent="luces/piso_2" instance=ExtResource("3_foco")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.75, 5.55, -4)
+alcance = 5
+
+[node name="interruptores" type="Node3D" parent="."]
+
+[node name="piso_1" type="Node3D" parent="interruptores"]
+
+[node name="dormitorio" parent="interruptores/piso_1" instance=ExtResource("4_interruptor")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.57, 1.2, -2.8)
+focos = Array[NodePath]([NodePath("../../../luces/piso_1/dormitorio")])
+
+[node name="pasillo" parent="interruptores/piso_1" instance=ExtResource("4_interruptor")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0.43, 1.2, 0.5)
+focos = Array[NodePath]([NodePath("../../../luces/piso_1/pasillo")])
+
+[node name="recibidor" parent="interruptores/piso_1" instance=ExtResource("4_interruptor")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0.43, 1.2, 5.4)
+focos = Array[NodePath]([NodePath("../../../luces/piso_1/recibidor")])
+
+[node name="sala" parent="interruptores/piso_1" instance=ExtResource("4_interruptor")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1.07, 1.2, 4.25)
+focos = Array[NodePath]([NodePath("../../../luces/piso_1/sala"), NodePath("../../../luces/piso_1/comedor")])
+
+[node name="cocina" parent="interruptores/piso_1" instance=ExtResource("4_interruptor")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.57, 1.2, 4.25)
+focos = Array[NodePath]([NodePath("../../../luces/piso_1/cocina")])
+
+[node name="lavado" parent="interruptores/piso_1" instance=ExtResource("4_interruptor")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.2, 1.2, 0.93)
+focos = Array[NodePath]([NodePath("../../../luces/piso_1/lavado")])
+
+[node name="escalera_abajo" parent="interruptores/piso_1" instance=ExtResource("4_interruptor")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3.66, 1.2, 0.93)
+focos = Array[NodePath]([NodePath("../../../luces/piso_1/escalera")])
+
+[node name="bano" parent="interruptores/piso_1" instance=ExtResource("4_interruptor")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1.07, 1.2, 0.5)
+focos = Array[NodePath]([NodePath("../../../luces/piso_1/bano")])
+
+[node name="armario" parent="interruptores/piso_1" instance=ExtResource("4_interruptor")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1.07, 1.2, -1.7)
+focos = Array[NodePath]([NodePath("../../../luces/piso_1/armario")])
+
+[node name="estudio" parent="interruptores/piso_1" instance=ExtResource("4_interruptor")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1.07, 1.2, -3.6)
+focos = Array[NodePath]([NodePath("../../../luces/piso_1/estudio")])
+
+[node name="piso_2" type="Node3D" parent="interruptores"]
+
+[node name="pasillo_alto" parent="interruptores/piso_2" instance=ExtResource("4_interruptor")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0.43, 4.2, 0.8)
+focos = Array[NodePath]([NodePath("../../../luces/piso_2/pasillo_alto")])
+
+[node name="escalera_arriba" parent="interruptores/piso_2" instance=ExtResource("4_interruptor")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2, 4.2, 0.93)
+focos = Array[NodePath]([NodePath("../../../luces/piso_1/escalera")])
+
+[node name="rellano" parent="interruptores/piso_2" instance=ExtResource("4_interruptor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 4.2, -1.93)
+focos = Array[NodePath]([NodePath("../../../luces/piso_2/rellano")])
+
+[node name="atico" parent="interruptores/piso_2" instance=ExtResource("4_interruptor")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1.07, 4.2, 4.25)
+focos = Array[NodePath]([NodePath("../../../luces/piso_2/atico"), NodePath("../../../luces/piso_2/atico_fondo")])
+
+[node name="bano_banera" parent="interruptores/piso_2" instance=ExtResource("4_interruptor")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1.07, 4.2, -0.2)
+focos = Array[NodePath]([NodePath("../../../luces/piso_2/bano_banera")])
+
+[node name="tv_libros" parent="interruptores/piso_2" instance=ExtResource("4_interruptor")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1.07, 4.2, -3.6)
+focos = Array[NodePath]([NodePath("../../../luces/piso_2/tv_libros")])
+
+[node name="cuarto_vacio" parent="interruptores/piso_2" instance=ExtResource("4_interruptor")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.57, 4.2, 4.25)
+focos = Array[NodePath]([NodePath("../../../luces/piso_2/cuarto_vacio")])
+
+[node name="huespedes" parent="interruptores/piso_2" instance=ExtResource("4_interruptor")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.57, 4.2, -3.2)
+focos = Array[NodePath]([NodePath("../../../luces/piso_2/huespedes")])
 
 [node name="jugador" parent="." unique_id=1354337368 instance=ExtResource("2_jugador")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.75, 0.05, -4)
