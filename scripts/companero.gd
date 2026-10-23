@@ -17,7 +17,7 @@ signal cambio_superficie(superficie: Node3D)
 
 const Superficie := preload("res://scripts/superficie.gd")
 
-const HISTERESIS := 1.0            # metros: la otra superficie debe estar claramente más cerca
+const HISTERESIS := 0.5            # metros: la otra superficie debe estar claramente más cerca
 const ESPERA_MAX_MIRADO := 4.0     # si no dejan de mirarlo, se cambia igual tras este tiempo
 const DISTANCIA_VISTA := 20.0
 const ANGULO_VISTA := 0.9          # coseno: unos 25 grados desde el centro de la vista
@@ -38,6 +38,9 @@ var figura: Node3D
 
 var _t := 0.0
 var _espera := 0.0
+var _gestos := {}                   # superficie -> gesto que hace ahí
+var _gesto := "ninguno"
+var _tween_gesto: Tween
 var _mirando := false
 var _segundos_mirada := 0.0    # lo que dura la mirada actual
 var _tiempo := 0.0
@@ -107,6 +110,25 @@ func es_permitida(superficie: Node3D) -> bool:
 # true si la persona está mirando directo al Compañero en este momento
 func lo_estan_mirando() -> bool:
 	return _mirando
+
+
+# Gestos para dar pistas sin señalar (los usan los puzles): cuando aparezca en
+# esa superficie hará ese gesto. "mirar_derecha" / "mirar_izquierda" son hacia
+# ese lado de la imagen; "mirar_abajo" inclina la cabeza; "ninguno", de frente.
+func poner_gesto(superficie: Node3D, gesto: String) -> void:
+	_gestos[superficie] = gesto
+	if superficie == actual:
+		_hacer_gesto(gesto)
+
+
+func quitar_gesto(superficie: Node3D) -> void:
+	_gestos.erase(superficie)
+	if superficie == actual:
+		_hacer_gesto("ninguno")
+
+
+func gesto_actual() -> String:
+	return _gesto
 
 
 # ------------------------------------------------------------------
@@ -182,9 +204,26 @@ func _mostrar_en(superficie: Node3D) -> void:
 	actual = superficie
 	_espera = 0.0
 	mundo.size = Vector2i(int(ALTO_IMAGEN * superficie.proporcion()), ALTO_IMAGEN)
+	_hacer_gesto(_gestos.get(superficie, "ninguno"))
 	superficie.mostrar_companero(true, 0.6)
 	cambio_superficie.emit(superficie)
 	_registrar("companero_aparece", {"superficie": String(superficie.name)})
+
+
+func _hacer_gesto(gesto: String) -> void:
+	_gesto = gesto
+	var giro := Vector3.ZERO
+	match gesto:
+		"mirar_derecha":
+			giro.y = 0.7
+		"mirar_izquierda":
+			giro.y = -0.7
+		"mirar_abajo":
+			giro.x = 0.45
+	if _tween_gesto and _tween_gesto.is_valid():
+		_tween_gesto.kill()
+	_tween_gesto = create_tween()
+	_tween_gesto.tween_property(figura, "rotation", giro, 0.8).set_trans(Tween.TRANS_SINE)
 
 
 # ------------------------------------------------------------------
@@ -243,14 +282,15 @@ func _registrar(evento: String, datos := {}) -> void:
 func _crear_mundo() -> void:
 	mundo = SubViewport.new()
 	mundo.own_world_3d = true
+	# fondo transparente: en el vidrio solo se dibuja la figura
+	mundo.transparent_bg = true
 	mundo.size = Vector2i(ALTO_IMAGEN, ALTO_IMAGEN)
 	mundo.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(mundo)
 
 	var ambiente := WorldEnvironment.new()
 	ambiente.environment = Environment.new()
-	ambiente.environment.background_mode = Environment.BG_COLOR
-	ambiente.environment.background_color = Color(0.02, 0.03, 0.06)
+	ambiente.environment.background_mode = Environment.BG_CLEAR_COLOR
 	mundo.add_child(ambiente)
 
 	var camara := Camera3D.new()

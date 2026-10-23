@@ -7,6 +7,9 @@ extends CharacterBody3D
 # Interacción por raycast: un rayo invisible sale del centro de la pantalla.
 # Si toca algo que tiene la función interactuar() (ver interactuable.gd),
 # aparece su texto de pista ("[E] Abrir") y con E se usa.
+#
+# Con Q (mientras se mantiene presionada) el personaje levanta la muñeca y se
+# lee su pulsera de paciente: sin nombre, solo la fecha de nacimiento (puzle 1).
 
 const VELOCIDAD := 2.4
 const FRENADO := 12.0
@@ -14,6 +17,10 @@ const LIMITE_MIRAR_ARRIBA_ABAJO := 80.0   # grados
 # la rampa invisible de la escalera de caracol llega a unos 45° en el borde de
 # adentro; con el límite de Godot (45°) el jugador la tomaba por una pared
 const PENDIENTE_MAXIMA := 50.0             # grados
+# la pulsera: lo que dice y dónde queda la muñeca (abajo, fuera de la vista, o levantada)
+const TEXTO_PULSERA := "PACIENTE\nNac.: 20/06"
+const MUNECA_ABAJO := Vector3(0.05, -0.75, -0.45)
+const MUNECA_ARRIBA := Vector3(0.05, -0.2, -0.42)
 
 @onready var camara_pivot: Node3D = $camara_pivot
 @onready var rayo: RayCast3D = $camara_pivot/camara/rayo
@@ -31,12 +38,19 @@ var bloqueado := false:
 # tecla fue la que cerró el chat o la nota (si no, se vuelve a abrir)
 var _frame_desbloqueo := -1
 
+var muneca: Node3D
+var muneca_levantada := false
+var _tween_muneca: Tween
+
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	floor_max_angle = deg_to_rad(PENDIENTE_MAXIMA)
 	rayo.add_exception(self)
+	# capa 2: cosas que se miran y se usan pero que el cuerpo atraviesa (la ranura de una puerta)
+	rayo.set_collision_mask_value(2, true)
 	add_to_group("jugador")
+	_crear_muneca()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -54,6 +68,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(_delta: float) -> void:
+	_levantar_muneca(Input.is_action_pressed("pulsera") and not bloqueado)
 	var objeto := objeto_mirado()
 	if bloqueado or Engine.get_process_frames() == _frame_desbloqueo or objeto == null:
 		pista.visible = false
@@ -88,3 +103,70 @@ func _physics_process(delta: float) -> void:
 		velocity.z = move_toward(velocity.z, 0, FRENADO * delta)
 
 	move_and_slide()
+
+
+# ------------------------------------------------------------------
+# la muñeca con la pulsera (tecla Q)
+# ------------------------------------------------------------------
+
+func _levantar_muneca(arriba: bool) -> void:
+	if arriba == muneca_levantada:
+		return
+	muneca_levantada = arriba
+	if _tween_muneca and _tween_muneca.is_valid():
+		_tween_muneca.kill()
+	_tween_muneca = create_tween()
+	_tween_muneca.tween_property(muneca, "position", MUNECA_ARRIBA if arriba else MUNECA_ABAJO, 0.25) \
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	if arriba:
+		var telemetria := get_node_or_null("/root/Telemetria")
+		if telemetria:
+			telemetria.registrar("pulsera")
+
+
+# El antebrazo con la manga de la bata y la pulsera blanca. Va pegado a la cámara.
+func _crear_muneca() -> void:
+	muneca = Node3D.new()
+	muneca.position = MUNECA_ABAJO
+	muneca.rotation_degrees = Vector3(10, 0, 70)
+	$camara_pivot/camara.add_child(muneca)
+
+	var piel := StandardMaterial3D.new()
+	piel.albedo_color = Color(0.72, 0.6, 0.52)
+	var bata := StandardMaterial3D.new()
+	bata.albedo_color = Color(0.78, 0.84, 0.88)
+	var blanco := StandardMaterial3D.new()
+	blanco.albedo_color = Color(0.97, 0.97, 0.95)
+
+	var brazo := MeshInstance3D.new()
+	brazo.mesh = CapsuleMesh.new()
+	brazo.mesh.radius = 0.035
+	brazo.mesh.height = 0.34
+	brazo.mesh.material = piel
+	muneca.add_child(brazo)
+	var manga := MeshInstance3D.new()
+	manga.mesh = CylinderMesh.new()
+	manga.mesh.top_radius = 0.05
+	manga.mesh.bottom_radius = 0.055
+	manga.mesh.height = 0.14
+	manga.mesh.material = bata
+	manga.position.y = -0.14
+	muneca.add_child(manga)
+	var pulsera := MeshInstance3D.new()
+	pulsera.mesh = CylinderMesh.new()
+	pulsera.mesh.top_radius = 0.04
+	pulsera.mesh.bottom_radius = 0.04
+	pulsera.mesh.height = 0.035
+	pulsera.mesh.material = blanco
+	pulsera.position.y = 0.06
+	muneca.add_child(pulsera)
+	var etiqueta := Label3D.new()
+	etiqueta.name = "texto_pulsera"
+	etiqueta.text = TEXTO_PULSERA
+	etiqueta.pixel_size = 0.0004
+	etiqueta.font_size = 32
+	etiqueta.modulate = Color(0.1, 0.12, 0.2)
+	etiqueta.outline_size = 0
+	etiqueta.position = Vector3(0.018, 0.06, 0.042)
+	etiqueta.rotation_degrees = Vector3(0, 0, -70)
+	muneca.add_child(etiqueta)

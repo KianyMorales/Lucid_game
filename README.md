@@ -28,7 +28,7 @@ Semana 1 del plan. Ya se puede recorrer en primera persona (F5) el greybox del a
 3. En Godot, elige **Importar**, busca la carpeta `Lucid_game` y abre `project.godot`.
 4. Presiona **F5** para correr la escena principal (`escenas/principal.tscn`).
 
-Controles: **mouse** para mirar, **WASD** para caminar, **E** para usar lo que tienes enfrente y **Esc** para pausar o salir.
+Controles: **mouse** para mirar, **WASD** para caminar, **E** para usar lo que tienes enfrente, **Q** para mirar la pulsera y **Esc** para pausar o salir.
 
 ## Estructura del proyecto
 
@@ -145,6 +145,23 @@ docs/                diseño del juego y capturas para este README
 - `scripts/pensamientos_frases.gd`: las 26 frases de la historia, sin cambios, por acto y por tipo (ambiente, voces que ayudan, voces que confunden, reacciones, coro), y 15 frases de ambiente nuevas (5 por acto) redactadas por Claude y aprobadas el 23 de octubre. Ninguna tiene género. Las frases nuevas que se propongan van primero a la lista BORRADOR, que el juego no usa.
 - **Voz provisional:** mientras no haya grabaciones, cada frase suena como un susurro generado por código (ruido con ritmo de sílabas). Las grabaciones irán en `sonidos/pensamientos/<id>.ogg` y el juego las usa solas. Se evaluará generarlas con IA, susurradas, para que no tengan género.
 - Prueba automática: `herramientas/prueba_pensamientos.gd` (24 comprobaciones).
+
+### 12. Puzles 1 y 2: el Acto I (tareas 1.4 y 1.5)
+- **Piezas nuevas que usarán todos los puzles:** puertas que se abren y se cierran con E y pueden estar cerradas con llave (`escenas/puerta.tscn`), objetos que se toman con E (`scripts/objeto_recogible.gd`), lo que lleva el personaje (en el GameState), y avisos cortos y la línea "Llevas: ..." en pantalla (`escenas/interfaz.tscn`). La puerta del dormitorio empieza cerrada pero se abre; la de la cocina queda **cerrada con llave hasta que se encuentre la llave de la cocina** en el Acto II (dónde está se decide con los puzles del Acto II).
+- **La pulsera (tecla Q):** mientras se mantiene presionada, el personaje levanta la muñeca y se lee "PACIENTE / Nac.: 20/06", sin nombre.
+- **Puzle 1, la puerta con código** (`scripts/puzle_1.gd`), entre el pasillo y el recibidor:
+  - Camino del Compañero: cuatro números pintados en las paredes del pasillo, cada uno con un dibujo (sol 3, luna 8, hoja 1, gota 5), y un calendario detenido en septiembre con esos dibujos marcados el 4, 11, 19 y 26. En ese orden: **3158**. El Compañero, en el espejo del pasillo, mira hacia el calendario.
+  - Camino de las voces que ayudan: al usar el teclado por primera vez suena "Siempre usas la misma clave. Tu cumpleaños." La pulsera dice 20/06: **2006**.
+  - La puerta acepta las dos claves, y la que se usó dice qué camino siguió la persona.
+- **Puzle 2, la habitación cerrada** (`scripts/puzle_2.gd`): la sala está cerrada y la llave se ve en el piso por el vidrio.
+  - Camino del Compañero: aparece en ese vidrio y mira hacia abajo; debajo del mueble del recibidor está la copia de la llave.
+  - Camino de las voces que ayudan: al intentar abrir suena "No necesitas a nadie. Hazlo tú."; con el gancho de ropa del baño se saca la llave por debajo de la puerta.
+  - Cierre del Acto I: al entrar a la sala suena "Ya casi estás mejor. Mañana sales." y el Compañero aparece en la ventana grande. Empieza el Acto II.
+- Cuando se siguen las voces, ellas felicitan: "¿Ves? Aquí estás bien."
+- **Cambios en el Compañero:** hace gestos para dar pistas sin señalar (mirar hacia un lado o hacia abajo). En las ventanas solo se dibuja su figura y el resto del vidrio sigue transparente, así se ve lo que hay detrás (la llave del puzle 2). Se cambia a una superficie que esté al menos 0,5 m más cerca (antes 1 m), para que siempre sea la más cercana.
+- La telemetría anota los códigos probados, los objetos tomados, cada vez que se mira la pulsera y el cierre del acto.
+- Prueba automática: `herramientas/prueba_puzles.gd` juega el Acto I dos veces, una por cada camino (41 comprobaciones).
+- Las pistas por chat del Compañero ("Mira lo que ya está frente a ti.") llegan con el chat (tarea 2.1).
 
 ---
 

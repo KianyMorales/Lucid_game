@@ -41,6 +41,11 @@ func _probar() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	await _aparece_en_el_dormitorio()
 	await _interaccion()
+	# esta prueba es de caminar y de paredes: se abren todas las puertas
+	# (los puzles que las cierran se prueban en prueba_puzles.gd)
+	for puerta in get_nodes_in_group("puertas"):
+		puerta.desbloquear(true)
+	await _esperar(45)
 	await _paredes_y_pasillo()
 	await _puertas_nuevas_del_piso_1()
 	await _subir_escalera()

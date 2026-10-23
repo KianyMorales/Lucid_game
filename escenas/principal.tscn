@@ -8,6 +8,10 @@
 [ext_resource type="PackedScene" path="res://escenas/superficie.tscn" id="6_superficie"]
 [ext_resource type="PackedScene" path="res://escenas/companero.tscn" id="7_companero"]
 [ext_resource type="PackedScene" path="res://escenas/pensamientos.tscn" id="8_pensamientos"]
+[ext_resource type="PackedScene" path="res://escenas/puerta.tscn" id="9_puerta"]
+[ext_resource type="PackedScene" path="res://escenas/interfaz.tscn" id="10_interfaz"]
+[ext_resource type="PackedScene" path="res://escenas/puzle_1.tscn" id="11_puzle_1"]
+[ext_resource type="PackedScene" path="res://escenas/puzle_2.tscn" id="12_puzle_2"]
 
 [sub_resource type="Environment" id="ambiente"]
 background_mode = 1
@@ -316,3 +320,38 @@ tamano = Vector2(1.2, 1.2)
 [node name="companero" parent="." instance=ExtResource("7_companero")]
 
 [node name="pensamientos" parent="." instance=ExtResource("8_pensamientos")]
+
+[node name="interfaz" parent="." instance=ExtResource("10_interfaz")]
+
+[node name="puertas" type="Node3D" parent="."]
+
+[node name="dormitorio" parent="puertas" instance=ExtResource("9_puerta")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.5, 0, -3.5)
+
+[node name="puzle_1" parent="puertas" instance=ExtResource("9_puerta")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 0, 1)
+ancho = 1.0
+llave = "codigo"
+con_llave = true
+aviso_cerrada = "Está cerrada. Al lado hay un teclado."
+
+[node name="sala" parent="puertas" instance=ExtResource("9_puerta")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1, 0, 3.5)
+llave = "copia_llave_sala"
+con_llave = true
+
+[node name="cocina" parent="puertas" instance=ExtResource("9_puerta")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.5, 0, 3.5)
+llave = "llave_cocina"
+con_llave = true
+
+[node name="puzle_1" parent="." instance=ExtResource("11_puzle_1")]
+puerta = NodePath("../puertas/puzle_1")
+companero = NodePath("../companero")
+espejo = NodePath("../superficies/espejo_pasillo")
+
+[node name="puzle_2" parent="." instance=ExtResource("12_puzle_2")]
+puerta = NodePath("../puertas/sala")
+companero = NodePath("../companero")
+vidrio = NodePath("../superficies/vidrio_sala")
+ventana_cierre = NodePath("../superficies/ventana_sala")

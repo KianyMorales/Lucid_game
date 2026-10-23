@@ -4,7 +4,9 @@ render_mode cull_disabled, depth_draw_opaque;
 // Superficie donde aparece el Compañero (espejo, ventana o pantalla).
 // Viene del superficie.gdshader de campo-de-pruebas, sin lo del charco.
 // Sin el Compañero se ve como vidrio oscuro. Con el Compañero muestra la imagen
-// de su mundo (un SubViewport) con un leve brillo.
+// de su mundo (un SubViewport) con un leve brillo. Esa imagen tiene el fondo
+// transparente: solo se dibuja la figura, así en las ventanas se sigue viendo lo
+// que hay detrás (por ejemplo, la llave del puzle 2).
 
 uniform sampler2D imagen_companero : source_color, filter_linear;
 uniform float presencia : hint_range(0.0, 1.0) = 0.0;   // 0 = no está, 1 = se ve
@@ -17,7 +19,7 @@ float ruido(vec2 p) {
 
 void fragment() {
 	vec2 uv = UV;
-	vec3 companero = texture(imagen_companero, uv).rgb;
+	vec4 companero = texture(imagen_companero, uv);
 
 	// al aparecer y desaparecer la imagen "parpadea" con líneas, como una señal que falla
 	float lineas = step(0.5, ruido(vec2(floor(uv.y * 60.0), floor(TIME * 24.0))));
@@ -26,13 +28,15 @@ void fragment() {
 		p *= mix(0.2, 1.4, lineas);
 	}
 	p = clamp(p, 0.0, 1.0);
+	// dónde está la figura: fuera de ella queda el vidrio de siempre
+	float figura = p * companero.a;
 
-	// con el Compañero presente la imagen es pura emisión: así no la cambian las
-	// luces del apartamento y se ve con sus colores reales
-	ALBEDO = mix(color_vidrio.rgb, vec3(0.0), p);
-	EMISSION = companero * p;
-	METALLIC = mix(0.85, 0.0, p);
-	ROUGHNESS = mix(0.06, 1.0, p);
-	SPECULAR = mix(0.8, 0.0, p);
-	ALPHA = mix(opacidad_vidrio, 1.0, p);
+	// la figura es pura emisión: así no la cambian las luces del apartamento
+	// y se ve con sus colores reales
+	ALBEDO = mix(color_vidrio.rgb, vec3(0.0), figura);
+	EMISSION = companero.rgb * figura;
+	METALLIC = mix(0.85, 0.0, figura);
+	ROUGHNESS = mix(0.06, 1.0, figura);
+	SPECULAR = mix(0.8, 0.0, figura);
+	ALPHA = mix(opacidad_vidrio, 1.0, figura);
 }

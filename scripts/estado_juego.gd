@@ -17,6 +17,7 @@ signal puzle_resuelto(puzle: String, camino: String)
 # cada vez que la persona termina un puzle por un camino, lo resuelva o no (lo escucha la telemetría)
 signal camino_elegido(puzle: String, camino: String, resuelto: bool)
 signal final_alcanzado
+signal objetos_cambio
 
 # los tres caminos de cada puzle
 const COMPANERO := "companero"
@@ -50,6 +51,8 @@ const DESVANECER_NIEBLA := 3.0
 var acto := 1
 var lucidez := 0.0
 var banderas := {}
+# lo que lleva el personaje (ids como "copia_llave_sala" o "gancho")
+var objetos: Array[String] = []
 var conteo_confianza := {COMPANERO: 0, VOCES_AYUDAN: 0, VOCES_CONFUNDEN: 0}
 # cada decisión, en orden, para la telemetría
 var historial: Array[Dictionary] = []
@@ -70,6 +73,7 @@ func reiniciar() -> void:
 	acto = 1
 	lucidez = 0.0
 	banderas.clear()
+	objetos.clear()
 	historial.clear()
 	for camino in conteo_confianza:
 		conteo_confianza[camino] = 0
@@ -192,6 +196,26 @@ func marcar(bandera: String) -> void:
 
 func tiene(bandera: String) -> bool:
 	return banderas.get(bandera, false)
+
+
+# ------------------------------------------------------------------
+# lo que lleva el personaje (la copia de la llave, el gancho...)
+# ------------------------------------------------------------------
+
+func dar_objeto(id: String) -> void:
+	if not id in objetos:
+		objetos.append(id)
+		objetos_cambio.emit()
+
+
+func tiene_objeto(id: String) -> bool:
+	return id in objetos
+
+
+func quitar_objeto(id: String) -> void:
+	if id in objetos:
+		objetos.erase(id)
+		objetos_cambio.emit()
 
 
 # +1 por cada vez que siguió al Compañero, -1 por cada vez que siguió a las voces.
