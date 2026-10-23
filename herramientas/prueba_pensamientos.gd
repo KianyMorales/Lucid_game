@@ -35,7 +35,7 @@ func _probar() -> void:
 	print("Las frases")
 	var frases: Dictionary = PensamientosFrases.FRASES
 	var borrador: Dictionary = PensamientosFrases.BORRADOR
-	comprobar(frases.size() == 26, "hay 26 frases de la historia (%d)" % frases.size())
+	comprobar(frases.size() == 41, "hay 41 frases: 26 de la historia y 15 nuevas aprobadas (%d)" % frases.size())
 	comprobar(frases.keys().all(func(id): return not borrador.has(id)), "los borradores tienen sus propios nombres")
 	var con_genero := []
 	for id in frases.keys() + borrador.keys():
@@ -44,8 +44,10 @@ func _probar() -> void:
 			if palabra.strip_edges().trim_suffix(".").trim_suffix(",").trim_suffix("?") in CON_GENERO:
 				con_genero.append(id)
 	comprobar(con_genero.is_empty(), "ninguna frase tiene género %s" % [con_genero])
-	comprobar(PensamientosFrases.de(1, "ambiente").all(func(id): return not borrador.has(id)),
-			"el juego no usa las frases del borrador hasta que se aprueben")
+	comprobar(["b1_manana_si", "b2_explicar", "b3_tarde"].all(func(id): return id in PensamientosFrases.de(frases[id].acto, "ambiente")),
+			"las frases nuevas suenan de ambiente en su acto")
+	comprobar(borrador.keys().all(func(id): return not id in PensamientosFrases.de(borrador[id].acto, "ambiente")),
+			"el juego no usa lo que quede en el borrador")
 
 	print("Al empezar")
 	await _segundos(3.3)

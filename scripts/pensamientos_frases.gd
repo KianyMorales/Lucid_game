@@ -52,12 +52,10 @@ const FRASES := {
 	"a3_nadie_esta": {"acto": 3, "tipo": "reaccion", "texto": "¿Ves? No está aquí de verdad. Nadie está."},
 	# cualquier acto: cuando la persona sigue a las voces (párrafo "La lucidez")
 	"aqui_estas_bien": {"acto": 0, "tipo": "reaccion", "texto": "¿Ves? Aquí estás bien."},
-}
 
-# ---- BORRADOR: frases de ambiente nuevas, para revisar ----
-# Las redactó Claude a partir de los temas del plan (miedo a molestar, autocrítica,
-# postergación). El juego NO las usa hasta que se aprueben y se pasen a FRASES.
-const BORRADOR := {
+	# ---- frases de ambiente nuevas ----
+	# Las redactó Claude a partir de los temas del plan (miedo a molestar, autocrítica,
+	# postergación) y se aprobaron el 23 de octubre de 2026.
 	# Acto I: todo parece tranquilo; postergar
 	"b1_manana_si": {"acto": 1, "tipo": "ambiente", "texto": "Mañana. Mañana sí."},
 	"b1_no_molestas": {"acto": 1, "tipo": "ambiente", "texto": "Aquí no molestas a nadie."},
@@ -77,6 +75,10 @@ const BORRADOR := {
 	"b3_nadie_va_a_venir": {"acto": 3, "tipo": "ambiente", "texto": "Nadie vino antes. Nadie va a venir."},
 	"b3_apaga_todo": {"acto": 3, "tipo": "ambiente", "texto": "Apágalo. Apaga todo."},
 }
+
+# ---- BORRADOR: frases nuevas para revisar ----
+# El juego NO usa las frases de aquí hasta que se aprueben y se pasen a FRASES.
+const BORRADOR := {}
 
 
 # Las frases de un acto y un tipo (incluye las de "cualquier acto").

@@ -142,9 +142,9 @@ docs/                diseño del juego y capturas para este README
 - Suenan por el canal "Pensamientos", que la persona no puede bajar. Cada acto suena más fuerte y más seguido que el anterior. En la pausa se detienen.
 - Al empezar, en voz muy baja: "Todavía no es momento de salir."
 - La historia (los puzles) puede pedir una frase con `decir()` o varias con `coro()`. Cada pensamiento que suena se anota en la telemetría.
-- `scripts/pensamientos_frases.gd`: las 26 frases de la historia, sin cambios, por acto y por tipo (ambiente, voces que ayudan, voces que confunden, reacciones, coro), y un **BORRADOR** de 15 frases de ambiente nuevas que el juego no usa hasta que se aprueben. Ninguna tiene género.
+- `scripts/pensamientos_frases.gd`: las 26 frases de la historia, sin cambios, por acto y por tipo (ambiente, voces que ayudan, voces que confunden, reacciones, coro), y 15 frases de ambiente nuevas (5 por acto) redactadas por Claude y aprobadas el 23 de octubre. Ninguna tiene género. Las frases nuevas que se propongan van primero a la lista BORRADOR, que el juego no usa.
 - **Voz provisional:** mientras no haya grabaciones, cada frase suena como un susurro generado por código (ruido con ritmo de sílabas). Las grabaciones irán en `sonidos/pensamientos/<id>.ogg` y el juego las usa solas. Se evaluará generarlas con IA, susurradas, para que no tengan género.
-- Prueba automática: `herramientas/prueba_pensamientos.gd` (23 comprobaciones).
+- Prueba automática: `herramientas/prueba_pensamientos.gd` (24 comprobaciones).
 
 ---
 
