@@ -105,7 +105,8 @@ func _probar() -> void:
 	comprobar(not _voces_sonando()[0].can_process(), "en la pausa los pensamientos se detienen")
 	escena.get_node("pausa").continuar()
 	comprobar(_voces_sonando()[0].can_process(), "y siguen al continuar")
-	var controles := escena.find_children("*", "Range", true, false)
+	# las barras de desplazamiento (del chat, por ejemplo) no son controles de volumen
+	var controles := escena.find_children("*", "Range", true, false).filter(func(c): return not c is ScrollBar)
 	comprobar(controles.size() == 1, "sigue habiendo un solo control de volumen (el general)")
 
 	print("Solo se oyen")

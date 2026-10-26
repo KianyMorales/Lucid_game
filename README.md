@@ -235,6 +235,32 @@ docs/                diseño del juego y capturas para este README
 - **Penumbra:** si el foco del cuarto donde está el personaje está apagado, la vista se oscurece a la mitad y la bruma alumbra menos. Se distingue el camino, pero nunca queda negro. El juego reconoce el cuarto buscando el foco más cercano del mismo piso que no tenga una pared en el medio. La luz general bajó de 0,35 a 0,2.
 - La prueba `herramientas/prueba_capa_real.gd` tiene 23 comprobaciones, y se actualizó la de la lucidez con los detalles nuevos. Las 12 pruebas pasan.
 - **No se pudo probar** con una prueba automática cómo se ven las manchas, el papel tapiz y la penumbra; se revisaron con capturas.
+- Arreglo posterior: los platos quedaron derechos y dentro de la mesa, y el café está dentro de la taza vieja.
+
+### 19. El chat con el Compañero (tarea 2.1)
+- **Cómo se abre** (`scripts/chat.gd`): al mirar el vidrio donde está el Compañero aparece "[E] Hablar", y con E se abre el chat a la derecha de la pantalla, como en una app de mensajería. Solo el vidrio donde está el Compañero dice "[E] Hablar"; si se va, deja de decirlo.
+- **Cómo funciona:**
+  - Los mensajes del Compañero van a la izquierda y los de la persona a la derecha, en burbujas.
+  - Enter envía y Esc cierra, sin abrir la pausa.
+  - Cada mensaje puede tener hasta 200 letras, con un contador.
+  - Mientras el Compañero contesta se ve «escribiendo…», con puntitos que cambian despacio. Tarda más cuanto más larga es la respuesta, hasta 4 segundos.
+- **Mientras se chatea** el personaje no camina, pero el mundo sigue: los pensamientos pueden sonar y el holograma puede fallar.
+- **Un solo hilo:** al cerrar y volver a abrir, la conversación sigue ahí.
+- **Respuestas provisionales** (`scripts/companero_respuestas.gd`):
+  - Si la persona resolvió un puzle, el Compañero dice primero la frase de recuerdo de ese puzle.
+  - Si no, contesta con una frase cálida corta. Estas frases están aprobadas, pero son provisionales hasta la 2.2 y la 2.4.
+  - La tarea 2.2 cambia solo `responder()` para preguntarle al modelo de lenguaje.
+- **Telemetría sin el texto:** nunca se guarda lo que escribe la persona. Solo se guarda:
+  - cuándo se abre y se cierra el chat;
+  - cuántas letras tiene cada mensaje;
+  - cuánto tardó la persona en escribir;
+  - de dónde salió cada respuesta del Compañero.
+- La prueba `herramientas/prueba_chat.gd` tiene 25 comprobaciones. También se ajustaron otras pruebas:
+  - la del Compañero ahora espera "[E] Hablar";
+  - las de la pausa y los pensamientos ya no cuentan las barras de desplazamiento del chat como controles de volumen.
+
+  Las 13 pruebas pasan.
+- **No se pudo probar** escribir con el teclado de verdad, porque la prueba manda el texto directo al campo. Se revisó con una captura.
 
 ## Créditos
 

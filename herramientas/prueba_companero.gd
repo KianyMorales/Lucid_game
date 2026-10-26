@@ -67,8 +67,8 @@ func _probar() -> void:
 	await _segundos(1.0)
 	var mirado: float = companero.tiempo_mirando_total - antes
 	comprobar(companero.lo_estan_mirando() and abs(mirado - 1.1) < 0.1, "mirándolo 1,1 s, mide %.2f s" % mirado)
-	comprobar(jugador.objeto_mirado() == null and not jugador.get_node("hud/pista").visible,
-			"no aparece \"[E] Hablar\" (todavía no hay chat)")
+	comprobar(jugador.objeto_mirado() == companero.actual.cristal and jugador.get_node("hud/pista").text == "[E] Hablar",
+			"aparece \"[E] Hablar\" en su vidrio")
 	await _ir_a(Vector2(6.75, 9.3), NORTE)
 	await _segundos(0.2)
 	mirado = companero.tiempo_mirando_total - antes

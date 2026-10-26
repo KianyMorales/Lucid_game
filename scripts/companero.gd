@@ -14,6 +14,7 @@ extends Node3D
 # La figura es PROVISIONAL hasta el modelo de la tarea 2.5.
 
 signal cambio_superficie(superficie: Node3D)
+signal hablar   # la persona presionó E en su vidrio: se abre el chat (chat.gd)
 
 const Superficie := preload("res://scripts/superficie.gd")
 
@@ -24,6 +25,7 @@ const ANGULO_VISTA := 0.9          # coseno: unos 25 grados desde el centro de l
 const CADA := 0.25                 # segundos entre una decisión y otra
 const MIRADA_MINIMA := 0.25        # miradas más cortas no se anotan
 const ALTO_IMAGEN := 512
+const TEXTO_HABLAR := "[E] Hablar"
 # qué tan lejos se ve la figura (la cámara de su mundo): con poca lucidez lejos, con mucha cerca
 const DISTANCIA_LEJOS := 3.6
 const DISTANCIA_CERCA := 2.0
@@ -71,6 +73,7 @@ func _ready() -> void:
 	superficies = get_tree().get_nodes_in_group("superficies")
 	for superficie in superficies:
 		superficie.poner_imagen(mundo.get_texture())
+		superficie.presionado.connect(_al_presionar.bind(superficie))
 	# cuando suena un pensamiento, el holograma falla un momento (las voces interfieren)
 	var pensamientos := get_tree().get_first_node_in_group("pensamientos")
 	if pensamientos:
@@ -133,6 +136,7 @@ func volver_al_modo_automatico() -> void:
 func ocultar() -> void:
 	if actual:
 		actual.mostrar_companero(false)
+		actual.cristal.texto_pista = ""
 		_terminar_mirada()
 	actual = null
 	cambio_superficie.emit(null)
@@ -172,6 +176,12 @@ func quitar_gesto(superficie: Node3D) -> void:
 
 func gesto_actual() -> String:
 	return _gesto
+
+
+# Solo se habla con el Compañero en el vidrio donde está ahora.
+func _al_presionar(superficie: Node3D) -> void:
+	if superficie == actual and actual.presencia > 0.5:
+		hablar.emit()
 
 
 # ------------------------------------------------------------------
@@ -243,12 +253,14 @@ func _mostrar_en(superficie: Node3D) -> void:
 		return
 	if actual:
 		actual.mostrar_companero(false, 0.4)
+		actual.cristal.texto_pista = ""
 		_terminar_mirada()
 	actual = superficie
 	_espera = 0.0
 	mundo.size = Vector2i(int(ALTO_IMAGEN * superficie.proporcion()), ALTO_IMAGEN)
 	_hacer_gesto(_gestos.get(superficie, "ninguno"))
 	superficie.mostrar_companero(true, 0.6)
+	superficie.cristal.texto_pista = TEXTO_HABLAR
 	cambio_superficie.emit(superficie)
 	_registrar("companero_aparece", {"superficie": String(superficie.name)})
 

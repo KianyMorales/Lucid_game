@@ -58,7 +58,8 @@ func _probar() -> void:
 	comprobar(not paused and not pausa.esta_en_pausa(), "el botón Continuar también reanuda")
 
 	print("Volumen: solo el general, nunca el de los pensamientos")
-	var controles := escena.find_children("*", "Range", true, false)
+	# las barras de desplazamiento (del chat, por ejemplo) no son controles de volumen
+	var controles := escena.find_children("*", "Range", true, false).filter(func(c): return not c is ScrollBar)
 	comprobar(controles.size() == 1 and controles[0] == pausa.volumen,
 			"en todo el juego hay un solo control de volumen (%d)" % controles.size())
 	var master := AudioServer.get_bus_index("Master")
