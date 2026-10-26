@@ -284,7 +284,41 @@ docs/                diseño del juego y capturas para este README
   7. la despedida.
 - **Telemetría:** se guarda qué conversación salió, qué opción se eligió, su **actitud** (se acerca, duda o se aleja) y cuánto tardó la persona en elegir. Son frases del equipo: no se guarda nada personal.
 - Se actualizaron la historia, el plan de trabajo y el borrador 0.1: las tareas 2.2 a 2.4, la métrica del chat y la lista de recortes (respaldos en `Documents\Lucid\respaldos\`).
-- la prueba `herramientas/prueba_chat.gd` ahora tiene 41 comprobaciones. También revisa todas las conversaciones: que ningún paso falte o quede suelto, que cada pregunta tenga 2 o 3 opciones, que ninguna frase marque género y que estén las frases de la historia. Las 13 pruebas pasan.
+- La prueba `herramientas/prueba_chat.gd` ahora tiene 41 comprobaciones. También revisa todas las conversaciones: que ningún paso falte o quede suelto, que cada pregunta tenga 2 o 3 opciones, que ninguna frase marque género y que estén las frases de la historia. Las 13 pruebas pasan.
+
+### 21. El modelo del Compañero (tarea 2.5)
+- **El modelo** se arma con código en Blender: `herramientas/blender_companero.py` guarda `blender/companero.blend` y exporta `modelos/companero.glb`. Para volver a generarlo:
+  ```
+  blender -b --python herramientas/blender_companero.py
+  ```
+- **La figura**, con estilo de figura de juguete según la imagen de referencia aprobada:
+  - cabeza grande y redonda, con orejas grandes;
+  - pelo negro con flequillo de lado;
+  - ojos negros con brillo, cejas gruesas, nariz pequeña y una sonrisa;
+  - piel clara y camiseta blanca de manga corta, con brazos y manos.
+
+  De la cintura para abajo, en lugar de piernas, tiene una estela de luz celeste que se adelgaza y se retuerce, como en la historia. No lleva la base de juguete de la imagen. Los colores van pintados en los vértices del modelo.
+- **Las cuatro caras** (*shape keys*), bien marcadas para que se reconozcan:
+  - **neutral:** sonrisa;
+  - **preocupado:** cejas inclinadas hacia arriba por dentro, ojos un poco más abiertos y boca hacia abajo;
+  - **llanto:** ojos cerrados, cejas tensas, boca temblorosa y lágrimas por los cachetes;
+  - **boca:** la boca bien abierta, para que se mueva sin sonido.
+
+  Cada cara se arma con la misma función y otros parámetros. Así, si se cambia algo de la figura, las caras siguen coincidiendo.
+- **El esqueleto simple** tiene 12 huesos: cadera, pecho, cuello, cabeza, y hombros, brazos, antebrazos y manos de cada lado. Queda listo para tocar el vidrio (3.3) y extender la mano (Acto III).
+- **En el juego** (`scripts/companero.gd`):
+  - el modelo reemplaza la figura provisional y lleva el material de holograma;
+  - `poner_cara("llanto")` cambia la cara de a poco y `quitar_cara()` vuelve a la automática: preocupado en el Acto II y con la niebla, y neutral en lo demás;
+  - la cámara de su mundo ahora encuadra la cabeza y el pecho, y quedó un poco más cerca;
+  - los gestos de las pistas siguen funcionando.
+- **El holograma** (`scripts/holograma.gdshader`) ahora:
+  - usa los colores del modelo, con un tinte celeste que no aclara lo oscuro;
+  - tiene un borde de luz celeste, líneas finas y suaves y una sombra suave que da volumen a la cara;
+  - se ve casi opaco, para que el pelo no deje ver sus piezas por dentro.
+
+  Las fallas del vidrio siguen igual.
+- La prueba `herramientas/prueba_modelo_companero.gd` tiene 15 comprobaciones, y se ajustó la del holograma. Las 14 pruebas pasan.
+- Si un artista hace un modelo mejor, basta con reemplazar `modelos/companero.glb`, con los mismos nombres de caras y huesos.
 
 ## Créditos
 

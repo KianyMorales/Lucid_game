@@ -40,10 +40,10 @@ func _probar() -> void:
 	var mallas: Array = companero.figura.find_children("*", "MeshInstance3D", true, false)
 	var con_holograma := 0
 	for malla in mallas:
-		var material: Material = malla.mesh.material
+		var material: Material = malla.material_override
 		if material is ShaderMaterial and material.shader.resource_path == "res://scripts/holograma.gdshader":
 			con_holograma += 1
-	comprobar(mallas.size() > 0 and con_holograma == mallas.size(), "cabeza, torso y estela usan holograma.gdshader (%d de %d)" % [con_holograma, mallas.size()])
+	comprobar(mallas.size() > 0 and con_holograma == mallas.size(), "el modelo del Compañero usa holograma.gdshader (%d de %d)" % [con_holograma, mallas.size()])
 	var vidrio: Node3D = escena.get_node("superficies/ventana_sala")
 	comprobar(vidrio.material.shader.code.contains("global uniform float falla"), "el vidrio usa la falla global")
 

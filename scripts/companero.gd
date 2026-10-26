@@ -11,7 +11,8 @@ extends Node3D
 # - Mide cuánto tiempo lo mira la persona (métrica del estudio) y lo anota en la telemetría.
 #
 # La idea de cómo elige superficie viene del eco.gd de campo-de-pruebas.
-# La figura es PROVISIONAL hasta el modelo de la tarea 2.5.
+# La figura es el modelo de la tarea 2.5 (modelos/companero.glb, hecho con
+# herramientas/blender_companero.py), con el material de holograma y cuatro caras.
 
 signal cambio_superficie(superficie: Node3D)
 signal hablar   # la persona presionó E en su vidrio: se abre el chat (chat.gd)
@@ -27,8 +28,15 @@ const MIRADA_MINIMA := 0.25        # miradas más cortas no se anotan
 const ALTO_IMAGEN := 512
 const TEXTO_HABLAR := "[E] Hablar"
 # qué tan lejos se ve la figura (la cámara de su mundo): con poca lucidez lejos, con mucha cerca
-const DISTANCIA_LEJOS := 3.6
-const DISTANCIA_CERCA := 2.0
+const DISTANCIA_LEJOS := 3.2
+const DISTANCIA_CERCA := 1.6
+# el modelo: qué tan grande se ve en su mundo y dónde queda la cintura
+const ESCALA_MODELO := 1.3
+const ALTO_CINTURA := -0.3
+const ALTO_CAMARA := 0.2         # la cámara de su mundo mira a la altura del pecho y la cara
+# las caras del modelo (shape keys); "neutral" es la forma de base
+const CARAS := ["neutral", "preocupado", "llanto", "boca"]
+const CAMBIO_DE_CARA := 0.8       # segundos
 # las fallas del holograma (tarea 1.7), de 0 a 1: con estabilidad 0 y con estabilidad 1
 const FALLA_SIN_ESTABILIDAD := 0.7
 const FALLA_CON_ESTABILIDAD := 0.04
@@ -46,6 +54,7 @@ var tiempo_mirando_total := 0.0
 
 var mundo: SubViewport
 var figura: Node3D
+var malla_figura: MeshInstance3D
 var camara_mundo: Camera3D
 
 # Las pone lucidez_mundo.gd (tarea 1.6), de 0 a 1.
@@ -58,6 +67,9 @@ var _t := 0.0
 var _espera := 0.0
 var _gestos := {}                   # superficie -> gesto que hace ahí
 var _gesto := "ninguno"
+var _cara := "neutral"
+var _cara_de_la_historia := ""     # la que pidió la historia ("" = la automática)
+var _tween_cara: Tween
 var _tween_gesto: Tween
 var _mirando := false
 var _segundos_mirada := 0.0    # lo que dura la mirada actual
@@ -84,6 +96,9 @@ func _process(delta: float) -> void:
 	# la figura flota un poquito
 	_tiempo += delta
 	figura.position.y = sin(_tiempo * 1.3) * 0.04
+	var buscada := _cara_de_la_historia if _cara_de_la_historia != "" else _cara_automatica()
+	if buscada != _cara:
+		_cambiar_cara(buscada)
 	camara_mundo.position.z = distancia_figura()
 	_sacudida = maxf(_sacudida - delta * SACUDIDA_PENSAMIENTO / SACUDIDA_DURA, 0.0)
 	RenderingServer.global_shader_parameter_set("falla", falla())
@@ -176,6 +191,49 @@ func quitar_gesto(superficie: Node3D) -> void:
 
 func gesto_actual() -> String:
 	return _gesto
+
+
+# Las caras (tarea 2.5): "neutral", "preocupado", "llanto" o "boca" (la boca
+# abierta, para que se mueva sin sonido). La historia la fija con poner_cara();
+# quitar_cara() vuelve a la automática: preocupado en el Acto II y con la niebla.
+func poner_cara(nombre: String) -> void:
+	if not nombre in CARAS:
+		push_error("No existe la cara %s" % nombre)
+		return
+	_cara_de_la_historia = nombre
+	_cambiar_cara(nombre)
+
+
+func quitar_cara() -> void:
+	_cara_de_la_historia = ""
+
+
+func cara_actual() -> String:
+	return _cara
+
+
+# Cuánto se ve esa cara ahora (0 a 1). "neutral" no tiene peso propio.
+func peso_de_cara(nombre: String) -> float:
+	var indice := malla_figura.find_blend_shape_by_name(nombre)
+	return malla_figura.get_blend_shape_value(indice) if indice >= 0 else 0.0
+
+
+func _cara_automatica() -> String:
+	var estado := get_node_or_null("/root/GameState")
+	if estado and (estado.acto == 2 or estado.niebla_activa()):
+		return "preocupado"
+	return "neutral"
+
+
+func _cambiar_cara(nombre: String) -> void:
+	_cara = nombre
+	if _tween_cara and _tween_cara.is_valid():
+		_tween_cara.kill()
+	_tween_cara = create_tween().set_parallel()
+	for otra in CARAS.slice(1):
+		var indice := malla_figura.find_blend_shape_by_name(otra)
+		_tween_cara.tween_method(func(valor: float): malla_figura.set_blend_shape_value(indice, valor), peso_de_cara(otra),
+				1.0 if otra == nombre else 0.0, CAMBIO_DE_CARA)
 
 
 # Solo se habla con el Compañero en el vidrio donde está ahora.
@@ -332,8 +390,8 @@ func _registrar(evento: String, datos := {}) -> void:
 
 
 # El mundo del Compañero: un SubViewport con su propia escena, que se ve en la superficie.
-# La figura es provisional: cabeza y torso de luz que terminan en una estela, como un
-# genio que sale de una tetera. Sin cara: eso llega con el modelo de la tarea 2.5.
+# La figura: el modelo de la tarea 2.5, de la cintura para arriba y con una estela
+# de luz en lugar de piernas, como un genio que sale de una tetera.
 func _crear_mundo() -> void:
 	mundo = SubViewport.new()
 	mundo.own_world_3d = true
@@ -349,38 +407,20 @@ func _crear_mundo() -> void:
 	mundo.add_child(ambiente)
 
 	camara_mundo = Camera3D.new()
-	camara_mundo.position = Vector3(0, 0.15, distancia_figura())
+	camara_mundo.position = Vector3(0, ALTO_CAMARA, distancia_figura())
 	camara_mundo.fov = 42.0
 	mundo.add_child(camara_mundo)
 
 	figura = Node3D.new()
 	mundo.add_child(figura)
-	# el mismo material de holograma para todo; la estela se borra sola hacia abajo
+	var modelo: Node3D = load("res://modelos/companero.glb").instantiate()
+	modelo.scale = Vector3.ONE * ESCALA_MODELO
+	modelo.position.y = ALTO_CINTURA
+	figura.add_child(modelo)
+	malla_figura = modelo.find_children("*", "MeshInstance3D", true, false)[0]
+	# el material de holograma; la estela se borra sola hacia abajo
 	var luz := ShaderMaterial.new()
 	luz.shader = load("res://scripts/holograma.gdshader")
-
-	var cabeza := MeshInstance3D.new()
-	cabeza.mesh = SphereMesh.new()
-	cabeza.mesh.radius = 0.2
-	cabeza.mesh.height = 0.44
-	cabeza.mesh.material = luz
-	cabeza.position.y = 0.62
-	figura.add_child(cabeza)
-
-	var torso := MeshInstance3D.new()
-	torso.mesh = CapsuleMesh.new()
-	torso.mesh.radius = 0.27
-	torso.mesh.height = 0.8
-	torso.mesh.material = luz
-	torso.position.y = 0.05
-	figura.add_child(torso)
-
-	var cola := MeshInstance3D.new()
-	cola.mesh = CylinderMesh.new()
-	cola.mesh.top_radius = 0.24
-	cola.mesh.bottom_radius = 0.01
-	cola.mesh.height = 1.0
-	cola.mesh.cap_top = false   # sin tapa: la estela sale del torso sin un borde
-	cola.mesh.material = luz
-	cola.position.y = -0.75
-	figura.add_child(cola)
+	luz.set_shader_parameter("estela_arriba", ALTO_CINTURA - 0.05)
+	luz.set_shader_parameter("estela_abajo", ALTO_CINTURA - 0.88 * ESCALA_MODELO)
+	malla_figura.material_override = luz
