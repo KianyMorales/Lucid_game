@@ -116,20 +116,21 @@ func _poner_materiales() -> void:
 func _platos() -> void:
 	var platos := Node3D.new()
 	platos.name = "platos"
-	platos.position = _en_plano(11.15, 2.55, 0.76)
+	# en el centro de la mesa (1,2 x 0,8 m); todo queda en la mitad oeste, lejos del borde
+	platos.position = _en_plano(11.5, 2.5, 0.76)
 	add_child(platos)
 	objetos.append(platos)
 	var blanco := Color(0.88, 0.86, 0.8)
-	var pilas := [Vector3(-0.15, 0, -0.15), Vector3(0.1, 0, -0.2), Vector3(-0.05, 0, 0.18)]
+	var pilas := [Vector3(-0.38, 0, -0.18), Vector3(-0.12, 0, -0.2), Vector3(-0.35, 0, 0.15)]
 	for p in pilas.size():
-		for i in 4 + p * 2:
-			var plato := _cilindro(platos, 0.11, 0.08, 0.016, pilas[p] + Vector3(0.006 * (i % 2), 0.008 + i * 0.018, 0), blanco)
-			plato.rotation.z = 0.04 * ((i % 3) - 1)
+		var cuantos: int = 4 + p * 2
+		for i in cuantos:
+			_cilindro(platos, 0.11, 0.08, 0.016, pilas[p] + Vector3(0.004 * (i % 2), 0.008 + i * 0.018, 0), blanco)
 		# restos de comida seca en el de arriba
-		_cilindro(platos, 0.06, 0.06, 0.003, pilas[p] + Vector3(0.02, 0.018 * (4 + p * 2) + 0.004, 0.01), Color(0.45, 0.35, 0.22))
-	for taza in [Vector3(0.22, 0.045, 0.05), Vector3(0.05, 0.045, 0.32)]:
+		_cilindro(platos, 0.06, 0.06, 0.003, pilas[p] + Vector3(0.02, 0.018 * cuantos - 0.0005, 0.01), Color(0.45, 0.35, 0.22))
+	for taza in [Vector3(0.05, 0.045, -0.22), Vector3(-0.2, 0.045, 0.0)]:
 		_cilindro(platos, 0.04, 0.035, 0.09, taza, Color(0.7, 0.68, 0.62))
-	var olla := _cilindro(platos, 0.13, 0.12, 0.14, Vector3(-0.32, 0.07, 0.2), Color(0.42, 0.43, 0.45))
+	var olla := _cilindro(platos, 0.13, 0.12, 0.14, Vector3(-0.08, 0.07, 0.2), Color(0.42, 0.43, 0.45))
 	olla.name = "olla"
 
 

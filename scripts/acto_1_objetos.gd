@@ -139,15 +139,14 @@ func _crear(nombre: String, en: Vector2, grados: float, tamano: Vector3, descrip
 			_caja(cuerpo, Vector3(0.03, 0.03, 0.95), Vector3(-0.1, 1.75, 0), Color(0.5, 0.5, 0.5))  # barra
 			for i in 4:
 				_caja(cuerpo, Vector3(0.12, 0.95, 0.2), Vector3(0, 1.22, -0.33 + i * 0.22), Color(0.78, 0.84, 0.88))
-		"taza_vieja":   # una mesita con la taza y una marca redonda de café seco
+		"taza_vieja":   # una mesita con la taza de café viejo
 			_caja(cuerpo, Vector3(0.6, 0.03, 0.4), Vector3(0, 0.585, 0), Color(0.5, 0.42, 0.34))
 			for x in [-0.27, 0.27]:
 				for z in [-0.17, 0.17]:
 					_caja(cuerpo, Vector3(0.03, 0.57, 0.03), Vector3(x, 0.285, z), Color(0.45, 0.38, 0.3))
 			_cilindro(cuerpo, 0.045, 0.04, 0.1, Vector3(0.05, 0.65, 0.02), Color(0.86, 0.84, 0.78))
 			_caja(cuerpo, Vector3(0.012, 0.05, 0.02), Vector3(0.1, 0.655, 0.02), Color(0.86, 0.84, 0.78))   # el asa
-			_cilindro(cuerpo, 0.035, 0.035, 0.002, Vector3(0.05, 0.696, 0.02), Color(0.25, 0.16, 0.1))     # café viejo
-			_cilindro(cuerpo, 0.05, 0.05, 0.002, Vector3(-0.15, 0.601, -0.05), Color(0.42, 0.32, 0.24))    # la marca
+			_cilindro(cuerpo, 0.041, 0.041, 0.002, Vector3(0.05, 0.701, 0.02), Color(0.25, 0.16, 0.1))     # el café, adentro de la taza
 		"planta_marchita":
 			_cilindro(cuerpo, 0.16, 0.12, 0.32, Vector3(0, 0.16, 0), Color(0.55, 0.35, 0.26))   # maceta
 			_cilindro(cuerpo, 0.15, 0.15, 0.01, Vector3(0, 0.3, 0), Color(0.5, 0.42, 0.33))     # tierra seca
