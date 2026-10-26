@@ -40,6 +40,7 @@ var _luces_antes := {}
 
 
 func _ready() -> void:
+	add_to_group("recuerdo")
 	_crear_disparador()
 	_crear_escena_del_recuerdo()
 	portazo = AudioStreamPlayer3D.new()

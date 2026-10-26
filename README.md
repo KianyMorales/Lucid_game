@@ -189,6 +189,20 @@ docs/                diseño del juego y capturas para este README
 - La telemetría anota cada vez que se lee la nota.
 - La prueba del Acto I ahora también lee la nota (75 comprobaciones).
 
+### 16. Cómo responde el mundo a la lucidez (tarea 1.6)
+- `scripts/lucidez_mundo.gd` muestra la lucidez escondida. Todos los cambios llegan suaves, en unos segundos:
+  - **El hospital:** con poca lucidez todo se ve más blanco, con colores lavados y una bruma blanca. Al subir la lucidez, la bruma baja y aparecen los colores.
+  - **Los pensamientos:** su volumen depende de la lucidez ganada **dentro de cada acto**. Cada acto empieza a su volumen (el Acto III es el más fuerte) y baja hasta 10 dB al llegar al piso del acto siguiente. La persona nunca puede cambiar este volumen.
+  - **El Compañero:** con más lucidez se ve más cerca dentro de su vidrio. También recibe una "estabilidad" que usará la tarea 1.7 (parpadeos del holograma).
+  - **La niebla** (unos 20 s después de seguir a las voces): todo más blanco y cerrado, los pensamientos más fuertes y el Compañero más lejos. Después todo vuelve a la lucidez guardada, que nunca baja.
+  - Durante el recuerdo del comedor todo se ve nítido y con color.
+- **Detalles de casa** (`scripts/detalles_hogar.gd`): con la lucidez van apareciendo poco a poco una manta en la cama (5), una taza en la cocina (12), una planta (20), una alfombra (30) y un cuadro (40) en la sala. Solo decoran: no se tocan ni se miran con E, para no confundirse con los puzles. Con la niebla se borran un poco.
+- **Frases del Compañero** (`scripts/companero_frases.gd`): lo que el Compañero recuerda de cada puzle resuelto, para el chat de la tarea 2.1. Hay una por puzle y camino. Están **aprobadas**; solo "Viste los números. Sabía que podías." viene de la historia.
+- La variable `lucidez` (de 0 a 1) queda disponible para todos los shaders (`project.godot`, `[shader_globals]`), para la tarea 1.7 y los materiales.
+- La telemetría anota cuándo empieza y termina la niebla.
+- La prueba `herramientas/prueba_lucidez.gd` tiene 34 comprobaciones, y las otras 9 pruebas siguen pasando.
+- **No se pudo probar:** cómo se oye de verdad el volumen de los pensamientos, porque las pruebas corren sin sonido. Los valores (bruma y 10 dB) son un primer ajuste y hay que probarlos jugando.
+
 ## Créditos
 
 - Letra de la nota: **Caveat**, de The Caveat Project Authors, con licencia SIL Open Font License 1.1 (`ui/fuentes/caveat_licencia_OFL.txt`).

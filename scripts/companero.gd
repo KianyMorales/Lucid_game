@@ -24,6 +24,9 @@ const ANGULO_VISTA := 0.9          # coseno: unos 25 grados desde el centro de l
 const CADA := 0.25                 # segundos entre una decisión y otra
 const MIRADA_MINIMA := 0.25        # miradas más cortas no se anotan
 const ALTO_IMAGEN := 512
+# qué tan lejos se ve la figura (la cámara de su mundo): con poca lucidez lejos, con mucha cerca
+const DISTANCIA_LEJOS := 3.6
+const DISTANCIA_CERCA := 2.0
 
 var modo_automatico := true
 var tipos_permitidos: Array = [Superficie.Tipo.ESPEJO, Superficie.Tipo.VENTANA, Superficie.Tipo.PANTALLA]
@@ -35,6 +38,13 @@ var tiempo_mirando_total := 0.0
 
 var mundo: SubViewport
 var figura: Node3D
+var camara_mundo: Camera3D
+
+# Las pone lucidez_mundo.gd (tarea 1.6), de 0 a 1.
+# cercania: 0 = se ve lejos, 1 = se ve cerca.
+# estabilidad: 0 = poca lucidez; la usará la tarea 1.7 (parpadeos y fallas del holograma).
+var cercania := 0.0
+var estabilidad := 0.0
 
 var _t := 0.0
 var _espera := 0.0
@@ -60,6 +70,11 @@ func _process(delta: float) -> void:
 	# la figura flota un poquito
 	_tiempo += delta
 	figura.position.y = sin(_tiempo * 1.3) * 0.04
+	camara_mundo.position.z = distancia_figura()
+
+
+func distancia_figura() -> float:
+	return lerpf(DISTANCIA_LEJOS, DISTANCIA_CERCA, clampf(cercania, 0.0, 1.0))
 
 
 func _physics_process(delta: float) -> void:
@@ -293,10 +308,10 @@ func _crear_mundo() -> void:
 	ambiente.environment.background_mode = Environment.BG_CLEAR_COLOR
 	mundo.add_child(ambiente)
 
-	var camara := Camera3D.new()
-	camara.position = Vector3(0, 0.15, 2.4)
-	camara.fov = 42.0
-	mundo.add_child(camara)
+	camara_mundo = Camera3D.new()
+	camara_mundo.position = Vector3(0, 0.15, distancia_figura())
+	camara_mundo.fov = 42.0
+	mundo.add_child(camara_mundo)
 
 	figura = Node3D.new()
 	mundo.add_child(figura)

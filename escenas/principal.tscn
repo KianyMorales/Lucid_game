@@ -15,6 +15,8 @@
 [ext_resource type="PackedScene" path="res://escenas/inventario.tscn" id="13_inventario"]
 [ext_resource type="Script" uid="uid://b6tws5n73gc7a" path="res://scripts/acto_1_objetos.gd" id="14_acto_1_objetos"]
 [ext_resource type="Script" uid="uid://htl33xlnfk24" path="res://scripts/recuerdo.gd" id="15_recuerdo"]
+[ext_resource type="Script" path="res://scripts/lucidez_mundo.gd" id="16_lucidez_mundo"]
+[ext_resource type="Script" path="res://scripts/detalles_hogar.gd" id="17_detalles_hogar"]
 
 [sub_resource type="Environment" id="ambiente"]
 background_mode = 1
@@ -374,3 +376,11 @@ script = ExtResource("15_recuerdo")
 ambiente = NodePath("../ambiente")
 apartamento = NodePath("../apartamento")
 companero = NodePath("../companero")
+
+[node name="lucidez_mundo" type="Node" parent="."]
+script = ExtResource("16_lucidez_mundo")
+ambiente = NodePath("../ambiente")
+companero = NodePath("../companero")
+
+[node name="detalles_hogar" type="Node3D" parent="."]
+script = ExtResource("17_detalles_hogar")
