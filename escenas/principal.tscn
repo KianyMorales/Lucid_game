@@ -17,13 +17,14 @@
 [ext_resource type="Script" uid="uid://htl33xlnfk24" path="res://scripts/recuerdo.gd" id="15_recuerdo"]
 [ext_resource type="Script" path="res://scripts/lucidez_mundo.gd" id="16_lucidez_mundo"]
 [ext_resource type="Script" path="res://scripts/detalles_hogar.gd" id="17_detalles_hogar"]
+[ext_resource type="Script" path="res://scripts/capa_real.gd" id="18_capa_real"]
 
 [sub_resource type="Environment" id="ambiente"]
 background_mode = 1
 background_color = Color(0.55, 0.57, 0.6, 1)
 ambient_light_source = 2
 ambient_light_color = Color(1, 1, 1, 1)
-ambient_light_energy = 0.35
+ambient_light_energy = 0.2
 tonemap_mode = 2
 
 [node name="principal" type="Node3D" unique_id=1764548073]
@@ -384,3 +385,7 @@ companero = NodePath("../companero")
 
 [node name="detalles_hogar" type="Node3D" parent="."]
 script = ExtResource("17_detalles_hogar")
+
+[node name="capa_real" type="Node3D" parent="."]
+script = ExtResource("18_capa_real")
+apartamento = NodePath("../apartamento")

@@ -89,3 +89,7 @@ reducir_parpadeos={
 "type": "float",
 "value": 0.0
 }
+capa_real={
+"type": "float",
+"value": 0.0
+}

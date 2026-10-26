@@ -216,6 +216,26 @@ docs/                diseño del juego y capturas para este README
 - La prueba `herramientas/prueba_holograma.gd` tiene 16 comprobaciones y usa su propio archivo de ajustes. Las otras 10 pruebas siguen pasando.
 - **No se pudo probar** con una prueba automática cómo se ven las fallas, porque las pruebas corren sin pantalla. Se revisó con capturas.
 
+### 18. La capa real del apartamento y la penumbra (tarea 1.9)
+- **La sala, como dice la historia:** desde el principio tiene una taza de café vieja sobre una mesita, una planta marchita y una foto con varias personas a las que no se les distinguen las caras. Las tres se miran con E (`scripts/acto_1_objetos.gd`). La planta y la foto vuelven en el Acto III.
+- **Los detalles que aparecen con la lucidez (cambio de la tarea 16):** ahora son una manta (5), una lámpara de pie (12), una alfombra (20) y unas cortinas (30). Se quitaron la planta verde y el paisaje, porque chocaban con la historia.
+- **La capa real** (`scripts/capa_real.gd` y `scripts/apartamento.gdshader`): las paredes, el piso y el techo muestran el apartamento abandonado debajo del hospital blanco:
+  - manchas de humedad que suben desde el piso;
+  - papel tapiz con flores donde la pintura se descascara;
+  - polvo en el piso;
+  - manchas en el techo.
+
+  Todo se dibuja con código hasta que haya texturas de un artista.
+- **Cuándo se ve** (variable global `capa_real`, de 0 a 1):
+  - Acto I: nada.
+  - Acto II: empieza leve (0,25) y crece con la lucidez del acto, hasta 0,5.
+  - Acto III: queda en 0,5, y el puzle de las dos capas la podrá mover con `forzar()` y `soltar()`.
+  - Con la niebla de las voces se esconde, y en el recuerdo no se ve.
+- **Platos y cartas:** con la capa real aparecen platos acumulados, tazas y una olla en la mesa de la cocina (sin tapar el recibo), y **8 cartas sin abrir** en el piso de la entrada, listas para el Acto III. Por ahora solo se ven.
+- **Penumbra:** si el foco del cuarto donde está el personaje está apagado, la vista se oscurece a la mitad y la bruma alumbra menos. Se distingue el camino, pero nunca queda negro. El juego reconoce el cuarto buscando el foco más cercano del mismo piso que no tenga una pared en el medio. La luz general bajó de 0,35 a 0,2.
+- La prueba `herramientas/prueba_capa_real.gd` tiene 23 comprobaciones, y se actualizó la de la lucidez con los detalles nuevos. Las 12 pruebas pasan.
+- **No se pudo probar** con una prueba automática cómo se ven las manchas, el papel tapiz y la penumbra; se revisaron con capturas.
+
 ## Créditos
 
 - Letra de la nota: **Caveat**, de The Caveat Project Authors, con licencia SIL Open Font License 1.1 (`ui/fuentes/caveat_licencia_OFL.txt`).

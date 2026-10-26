@@ -16,6 +16,14 @@ const OBJETOS := [
 		"Mensajes sin contestar. Todos del mismo contacto, sin nombre.", "b1_responderas"],
 	["batas", Vector2(3.35, 8.4), 0.0, Vector3(0.3, 1.1, 1.0),
 		"Batas de hospital, todas iguales.", ""],
+	# la sala (historia, Acto I): cosas que no tienen sentido en un hospital.
+	# La planta (tocar la tierra) y la foto (la fecha de atrás) vuelven en el Acto III.
+	["taza_vieja", Vector2(5.2, 0.4), 0.0, Vector3(0.6, 0.6, 0.4),
+		"Una taza de café vieja. Hace mucho que nadie la lava.", ""],
+	["planta_marchita", Vector2(0.5, 0.5), 0.0, Vector3(0.5, 0.8, 0.5),
+		"Una planta marchita. La tierra está seca.", ""],
+	["foto", Vector2(4.0, 4.92), 0.0, Vector3(0.62, 0.46, 0.06),
+		"Una foto con varias personas. No se distinguen las caras.", ""],
 ]
 
 
@@ -131,6 +139,49 @@ func _crear(nombre: String, en: Vector2, grados: float, tamano: Vector3, descrip
 			_caja(cuerpo, Vector3(0.03, 0.03, 0.95), Vector3(-0.1, 1.75, 0), Color(0.5, 0.5, 0.5))  # barra
 			for i in 4:
 				_caja(cuerpo, Vector3(0.12, 0.95, 0.2), Vector3(0, 1.22, -0.33 + i * 0.22), Color(0.78, 0.84, 0.88))
+		"taza_vieja":   # una mesita con la taza y una marca redonda de café seco
+			_caja(cuerpo, Vector3(0.6, 0.03, 0.4), Vector3(0, 0.585, 0), Color(0.5, 0.42, 0.34))
+			for x in [-0.27, 0.27]:
+				for z in [-0.17, 0.17]:
+					_caja(cuerpo, Vector3(0.03, 0.57, 0.03), Vector3(x, 0.285, z), Color(0.45, 0.38, 0.3))
+			_cilindro(cuerpo, 0.045, 0.04, 0.1, Vector3(0.05, 0.65, 0.02), Color(0.86, 0.84, 0.78))
+			_caja(cuerpo, Vector3(0.012, 0.05, 0.02), Vector3(0.1, 0.655, 0.02), Color(0.86, 0.84, 0.78))   # el asa
+			_cilindro(cuerpo, 0.035, 0.035, 0.002, Vector3(0.05, 0.696, 0.02), Color(0.25, 0.16, 0.1))     # café viejo
+			_cilindro(cuerpo, 0.05, 0.05, 0.002, Vector3(-0.15, 0.601, -0.05), Color(0.42, 0.32, 0.24))    # la marca
+		"planta_marchita":
+			_cilindro(cuerpo, 0.16, 0.12, 0.32, Vector3(0, 0.16, 0), Color(0.55, 0.35, 0.26))   # maceta
+			_cilindro(cuerpo, 0.15, 0.15, 0.01, Vector3(0, 0.3, 0), Color(0.5, 0.42, 0.33))     # tierra seca
+			for i in 6:   # hojas secas, caídas hacia afuera
+				var hoja := _caja(cuerpo, Vector3(0.06, 0.3, 0.015), Vector3.ZERO, Color(0.55, 0.45, 0.25))
+				var giro := i * TAU / 6.0
+				hoja.rotation = Vector3(1.0 + 0.15 * (i % 2), giro, 0)
+				hoja.position = Vector3(sin(giro) * 0.1, 0.38, cos(giro) * 0.1)
+			_caja(cuerpo, Vector3(0.02, 0.25, 0.02), Vector3(0, 0.42, 0), Color(0.45, 0.38, 0.22))   # el tallo
+			var caida := _caja(cuerpo, Vector3(0.06, 0.004, 0.12), Vector3(0.28, 0.003, 0.1), Color(0.55, 0.45, 0.25))
+			caida.rotation.y = 0.7   # una hoja en el piso
+		"foto":   # personas que no se distinguen: manchas de colores suaves, sin caras
+			cuerpo.position.y = 1.32
+			_caja(cuerpo, Vector3(0.62, 0.46, 0.025), Vector3(0, 0.23, 0), Color(0.22, 0.2, 0.18))
+			_caja(cuerpo, Vector3(0.54, 0.38, 0.005), Vector3(0, 0.23, 0.014), Color(0.78, 0.74, 0.66))
+			var colores := [Color(0.6, 0.5, 0.48), Color(0.52, 0.56, 0.62), Color(0.62, 0.58, 0.46), Color(0.5, 0.58, 0.5), Color(0.6, 0.52, 0.56)]
+			for i in 5:
+				var x := -0.2 + i * 0.1
+				_caja(cuerpo, Vector3(0.075, 0.13, 0.004), Vector3(x, 0.12, 0.018), colores[i])            # cuerpo
+				_cilindro(cuerpo, 0.025, 0.025, 0.004, Vector3(x, 0.215, 0.018), Color(0.72, 0.64, 0.58)).rotation.x = PI / 2   # cabeza sin cara
+
+
+func _cilindro(padre: Node3D, arriba: float, abajo: float, alto: float, en: Vector3, color: Color) -> MeshInstance3D:
+	var malla := MeshInstance3D.new()
+	malla.mesh = CylinderMesh.new()
+	malla.mesh.top_radius = arriba
+	malla.mesh.bottom_radius = abajo
+	malla.mesh.height = alto
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	malla.mesh.material = material
+	malla.position = en
+	padre.add_child(malla)
+	return malla
 
 
 func _caja(padre: Node3D, tamano: Vector3, en: Vector3, color: Color) -> MeshInstance3D:

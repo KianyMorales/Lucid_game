@@ -13,8 +13,16 @@ extends Node
 #
 # Los cambios son suaves. Además publica la variable global de shaders
 # "lucidez" (0 a 1) para los materiales y la superposición de tareas futuras.
+#
+# La penumbra (tarea 1.9): si el foco del cuarto donde está el personaje está
+# apagado, la vista se oscurece (como los ojos en un cuarto sin luz) y la bruma
+# alumbra menos. Se distingue el camino: nunca queda negro.
 
 const SUAVIDAD := 1.5                # qué tan rápido sigue a la lucidez (más = más rápido)
+const SUAVIDAD_PENUMBRA := 3.0       # los ojos se acostumbran más rápido
+# con el cuarto apagado: cuánta luz llega a la vista y cuánto alumbra la bruma
+const PENUMBRA_EXPOSICION := 0.5
+const PENUMBRA_BRUMA := 0.35
 # la bruma blanca del hospital: densidad con lucidez 0 y con lucidez 100
 const BRUMA_SIN_LUCIDEZ := 0.06
 const BRUMA_CON_LUCIDEZ := 0.0
@@ -35,6 +43,7 @@ const LUCIDEZ_DEL_ACTO := {1: Vector2(0, 30), 2: Vector2(30, 60), 3: Vector2(60,
 # 0 = hospital blanco, 1 = todo claro (lo que se ve ahora, ya suavizado)
 var claridad := 0.0
 var niebla := 0.0
+var penumbra := 0.0   # 0 = cuarto con luz, 1 = cuarto apagado
 
 var _entorno: Environment
 
@@ -63,6 +72,7 @@ func _process(delta: float) -> void:
 	var paso := 1.0 - exp(-delta * SUAVIDAD)
 	claridad = lerpf(claridad, _claridad_buscada(), paso)
 	niebla = lerpf(niebla, _niebla_buscada(), paso)
+	penumbra = lerpf(penumbra, _penumbra_buscada(), 1.0 - exp(-delta * SUAVIDAD_PENUMBRA))
 	_aplicar()
 
 
@@ -70,6 +80,7 @@ func _process(delta: float) -> void:
 func aplicar_ya() -> void:
 	claridad = _claridad_buscada()
 	niebla = _niebla_buscada()
+	penumbra = _penumbra_buscada()
 	_aplicar()
 
 
@@ -91,6 +102,8 @@ func _aplicar() -> void:
 	_entorno.fog_density = lerpf(BRUMA_SIN_LUCIDEZ, BRUMA_CON_LUCIDEZ, claridad) + BRUMA_EXTRA_NIEBLA * niebla
 	_entorno.adjustment_saturation = lerpf(SATURACION.x, SATURACION.y, claridad) * (1.0 - 0.4 * niebla)
 	_entorno.adjustment_brightness = lerpf(BRILLO.x, BRILLO.y, claridad) + BRILLO_EXTRA_NIEBLA * niebla
+	_entorno.tonemap_exposure = lerpf(1.0, PENUMBRA_EXPOSICION, penumbra)
+	_entorno.fog_light_energy = lerpf(1.0, PENUMBRA_BRUMA, penumbra)
 	var canal := AudioServer.get_bus_index("Pensamientos")
 	if canal >= 0:
 		AudioServer.set_bus_volume_db(canal, volumen_pensamientos_db())
@@ -115,6 +128,31 @@ func progreso_en_el_acto() -> float:
 		return 0.0
 	var tramo: Vector2 = LUCIDEZ_DEL_ACTO.get(clampi(estado.acto, 1, 3))
 	return clampf((estado.lucidez - tramo.x) / (tramo.y - tramo.x), 0.0, 1.0)
+
+
+# 1 si el foco del cuarto del personaje está apagado: el foco más cercano de su
+# piso que alumbra hasta donde está (sin una pared en el medio).
+func _penumbra_buscada() -> float:
+	var jugador: Node3D = get_tree().get_first_node_in_group("jugador")
+	if jugador == null or _recuerdo_activo():
+		return 0.0
+	var cabeza := jugador.global_position + Vector3.UP * 1.5
+	var espacio := jugador.get_world_3d().direct_space_state
+	var cercano: Node3D = null
+	var distancia_menor := INF
+	for foco: Node3D in get_tree().get_nodes_in_group("focos"):
+		var arriba := foco.global_position.y - jugador.global_position.y
+		if arriba < 0.0 or arriba > 3.0:   # solo los focos del techo de su piso
+			continue
+		var distancia := foco.global_position.distance_to(cabeza)
+		if distancia >= distancia_menor:
+			continue
+		var rayo := PhysicsRayQueryParameters3D.create(foco.global_position + Vector3.DOWN * 0.2, cabeza)
+		rayo.exclude = [jugador.get_rid()]
+		if espacio.intersect_ray(rayo).is_empty():
+			cercano = foco
+			distancia_menor = distancia
+	return 0.0 if cercano == null or cercano.encendido else 1.0
 
 
 func _recuerdo_activo() -> bool:

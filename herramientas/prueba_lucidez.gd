@@ -44,7 +44,7 @@ func _probar() -> void:
 	var lejos: float = companero.distancia_figura()
 	comprobar(is_equal_approx(lejos, companero.DISTANCIA_LEJOS), "el Compañero se ve lejos (%.2f)" % lejos)
 	comprobar(is_equal_approx(_volumen(), 0.0), "pensamientos al volumen de inicio del acto (%.1f dB)" % _volumen())
-	comprobar(not detalles.get_node("manta").visible and not detalles.get_node("cuadro").visible, "no hay detalles de casa")
+	comprobar(not detalles.get_node("manta").visible and not detalles.get_node("cortinas").visible, "no hay detalles de casa")
 
 	print("Sube la lucidez en el Acto I")
 	estado.resolver_puzle("puerta_codigo", "companero")   # +10
@@ -57,7 +57,7 @@ func _probar() -> void:
 	comprobar(is_equal_approx(companero.estabilidad, mundo.claridad), "el Compañero recibe la estabilidad para la 1.7")
 	comprobar(absf(_volumen() - (-10.0 / 3.0)) < 0.2, "los pensamientos bajan un tercio en el acto (%.1f dB)" % _volumen())
 	comprobar(detalles.cuanto_se_ve("manta") > 0.4 and detalles.get_node("manta").visible, "aparece la manta (%.2f)" % detalles.cuanto_se_ve("manta"))
-	comprobar(detalles.cuanto_se_ve("taza") == 0.0, "la taza todavía no")
+	comprobar(detalles.cuanto_se_ve("lampara") == 0.0, "la lámpara todavía no")
 
 	print("Cada acto empieza con su volumen")
 	estado.lucidez = 29.9
@@ -69,8 +69,8 @@ func _probar() -> void:
 	estado.lucidez = 45.0
 	mundo.aplicar_ya()
 	comprobar(absf(_volumen() - (-5.0)) < 0.01, "a la mitad del Acto II, -5 dB (%.1f dB)" % _volumen())
-	comprobar(detalles.cuanto_se_ve("planta") == 1.0 and detalles.cuanto_se_ve("alfombra") == 1.0, "ya se ven la planta y la alfombra")
-	comprobar(detalles.cuanto_se_ve("cuadro") > 0.0 and detalles.cuanto_se_ve("cuadro") < 1.0, "el cuadro va apareciendo (%.2f)" % detalles.cuanto_se_ve("cuadro"))
+	comprobar(detalles.cuanto_se_ve("lampara") == 1.0 and detalles.cuanto_se_ve("alfombra") == 1.0, "ya se ven la lámpara y la alfombra")
+	comprobar(detalles.cuanto_se_ve("cortinas") == 1.0, "y las cortinas")
 	var volumen_voz: float = escena.get_node("pensamientos").VOLUMEN_POR_ACTO[2]
 	comprobar(volumen_voz > escena.get_node("pensamientos").VOLUMEN_POR_ACTO[1], "y cada acto sigue sonando más fuerte que el anterior")
 
@@ -86,7 +86,7 @@ func _probar() -> void:
 	comprobar(entorno.adjustment_brightness > antes.brillo, "más blanco")
 	comprobar(_volumen() > antes.volumen + 3.0, "pensamientos más fuertes (%.1f -> %.1f dB)" % [antes.volumen, _volumen()])
 	comprobar(companero.distancia_figura() > antes.distancia, "el Compañero más lejos")
-	comprobar(detalles.cuanto_se_ve("cuadro") == 0.0, "los detalles se borran un poco")
+	comprobar(detalles.cuanto_se_ve("cortinas") == 0.0, "los detalles se borran un poco")
 	comprobar(estado.lucidez == 50.0, "la lucidez guardada no baja (%.0f)" % estado.lucidez)
 	estado._process(estado.DURACION_NIEBLA)   # adelantar el reloj de la niebla
 	await _segundos(4.0)
