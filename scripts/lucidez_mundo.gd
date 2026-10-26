@@ -97,7 +97,7 @@ func _aplicar() -> void:
 	var el_companero := get_node_or_null(companero)
 	if el_companero:
 		el_companero.cercania = clampf(claridad * (1.0 - 0.7 * niebla), 0.0, 1.0)
-		el_companero.estabilidad = claridad
+		el_companero.estabilidad = claridad * (1.0 - 0.8 * niebla)   # con la niebla falla mucho
 	RenderingServer.global_shader_parameter_set("lucidez", claridad)
 	RenderingServer.global_shader_parameter_set("niebla", niebla)
 

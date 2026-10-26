@@ -1,7 +1,7 @@
 extends CanvasLayer
 
 # Pausa segura (tarea 1.8). Con Esc el juego se detiene y aparece un menú con
-# "Continuar", el volumen general y "Salir del juego".
+# "Continuar", el volumen general, "Reducir parpadeos" (tarea 1.7) y "Salir del juego".
 #
 # - Salir no pide confirmación, para no ponerle obstáculos a quien quiere irse:
 #   muestra la pantalla de recursos de ayuda, y desde ahí se cierra el juego.
@@ -19,6 +19,7 @@ var menu: Control
 var boton_continuar: Button
 var boton_salir: Button
 var volumen: HSlider
+var parpadeos: CheckButton
 var recursos: Control
 var aviso: Label
 
@@ -76,7 +77,8 @@ func continuar() -> void:
 	get_tree().paused = false
 	menu.visible = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	_registrar("pausa", {"abierta": false, "volumen_general": snappedf(_ajustes().volumen_general, 0.01)})
+	_registrar("pausa", {"abierta": false, "volumen_general": snappedf(_ajustes().volumen_general, 0.01),
+			"reducir_parpadeos": _ajustes().reducir_parpadeos})
 
 
 func salir() -> void:
@@ -154,6 +156,12 @@ func _crear_menu() -> void:
 	volumen.value = _ajustes().volumen_general * 100
 	volumen.value_changed.connect(func(valor): _ajustes().cambiar_volumen_general(valor / 100.0))
 	columna.add_child(volumen)
+
+	parpadeos = CheckButton.new()
+	parpadeos.text = "Reducir parpadeos"
+	parpadeos.button_pressed = _ajustes().reducir_parpadeos
+	parpadeos.toggled.connect(func(si): _ajustes().cambiar_reducir_parpadeos(si))
+	columna.add_child(parpadeos)
 
 	boton_salir = _boton(columna, "Salir del juego", salir)
 

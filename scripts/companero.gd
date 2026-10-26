@@ -27,6 +27,12 @@ const ALTO_IMAGEN := 512
 # qué tan lejos se ve la figura (la cámara de su mundo): con poca lucidez lejos, con mucha cerca
 const DISTANCIA_LEJOS := 3.6
 const DISTANCIA_CERCA := 2.0
+# las fallas del holograma (tarea 1.7), de 0 a 1: con estabilidad 0 y con estabilidad 1
+const FALLA_SIN_ESTABILIDAD := 0.7
+const FALLA_CON_ESTABILIDAD := 0.04
+const SACUDIDA_PENSAMIENTO := 0.5  # cuánto falla de más cuando suena un pensamiento
+const SACUDIDA_DURA := 0.8         # segundos que tarda en calmarse
+const FALLA_REDUCIDA := 0.15       # con "Reducir parpadeos" falla así de poco
 
 var modo_automatico := true
 var tipos_permitidos: Array = [Superficie.Tipo.ESPEJO, Superficie.Tipo.VENTANA, Superficie.Tipo.PANTALLA]
@@ -42,7 +48,7 @@ var camara_mundo: Camera3D
 
 # Las pone lucidez_mundo.gd (tarea 1.6), de 0 a 1.
 # cercania: 0 = se ve lejos, 1 = se ve cerca.
-# estabilidad: 0 = poca lucidez; la usará la tarea 1.7 (parpadeos y fallas del holograma).
+# estabilidad: 0 = poca lucidez (o niebla): el holograma falla mucho (tarea 1.7).
 var cercania := 0.0
 var estabilidad := 0.0
 
@@ -54,6 +60,7 @@ var _tween_gesto: Tween
 var _mirando := false
 var _segundos_mirada := 0.0    # lo que dura la mirada actual
 var _tiempo := 0.0
+var _sacudida := 0.0
 
 
 func _ready() -> void:
@@ -64,6 +71,10 @@ func _ready() -> void:
 	superficies = get_tree().get_nodes_in_group("superficies")
 	for superficie in superficies:
 		superficie.poner_imagen(mundo.get_texture())
+	# cuando suena un pensamiento, el holograma falla un momento (las voces interfieren)
+	var pensamientos := get_tree().get_first_node_in_group("pensamientos")
+	if pensamientos:
+		pensamientos.pensamiento_dicho.connect(func(_id): sacudir())
 
 
 func _process(delta: float) -> void:
@@ -71,10 +82,27 @@ func _process(delta: float) -> void:
 	_tiempo += delta
 	figura.position.y = sin(_tiempo * 1.3) * 0.04
 	camara_mundo.position.z = distancia_figura()
+	_sacudida = maxf(_sacudida - delta * SACUDIDA_PENSAMIENTO / SACUDIDA_DURA, 0.0)
+	RenderingServer.global_shader_parameter_set("falla", falla())
 
 
 func distancia_figura() -> float:
 	return lerpf(DISTANCIA_LEJOS, DISTANCIA_CERCA, clampf(cercania, 0.0, 1.0))
+
+
+# Cuánto falla el holograma ahora (0 a 1). Lo usa superficie.gdshader.
+func falla() -> float:
+	var valor := lerpf(FALLA_SIN_ESTABILIDAD, FALLA_CON_ESTABILIDAD, clampf(estabilidad, 0.0, 1.0))
+	valor = clampf(valor + _sacudida, 0.0, 1.0)
+	var ajustes := get_node_or_null("/root/Ajustes")
+	if ajustes and ajustes.reducir_parpadeos:
+		valor *= FALLA_REDUCIDA
+	return valor
+
+
+# Una falla corta de más (por ejemplo, cuando suena un pensamiento).
+func sacudir(fuerza := SACUDIDA_PENSAMIENTO) -> void:
+	_sacudida = maxf(_sacudida, fuerza)
 
 
 func _physics_process(delta: float) -> void:
@@ -315,12 +343,9 @@ func _crear_mundo() -> void:
 
 	figura = Node3D.new()
 	mundo.add_child(figura)
-	var luz := StandardMaterial3D.new()
-	luz.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	luz.albedo_color = Color(0.55, 0.85, 1.0)
-	var estela := luz.duplicate()
-	estela.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	estela.albedo_color = Color(0.55, 0.85, 1.0, 0.45)
+	# el mismo material de holograma para todo; la estela se borra sola hacia abajo
+	var luz := ShaderMaterial.new()
+	luz.shader = load("res://scripts/holograma.gdshader")
 
 	var cabeza := MeshInstance3D.new()
 	cabeza.mesh = SphereMesh.new()
@@ -343,6 +368,7 @@ func _crear_mundo() -> void:
 	cola.mesh.top_radius = 0.24
 	cola.mesh.bottom_radius = 0.01
 	cola.mesh.height = 1.0
-	cola.mesh.material = estela
+	cola.mesh.cap_top = false   # sin tapa: la estela sale del torso sin un borde
+	cola.mesh.material = luz
 	cola.position.y = -0.75
 	figura.add_child(cola)

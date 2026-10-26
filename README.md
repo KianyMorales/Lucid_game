@@ -203,6 +203,19 @@ docs/                diseño del juego y capturas para este README
 - La prueba `herramientas/prueba_lucidez.gd` tiene 34 comprobaciones, y las otras 9 pruebas siguen pasando.
 - **No se pudo probar:** cómo se oye de verdad el volumen de los pensamientos, porque las pruebas corren sin sonido. Los valores (bruma y 10 dB) son un primer ajuste y hay que probarlos jugando.
 
+### 17. El holograma y sus fallas (tarea 1.7)
+- **La figura es un holograma** (`scripts/holograma.gdshader`): el contorno brilla más que el centro, unas líneas finas suben despacio, el brillo "respira" lento y la estela se borra hacia la punta. Sirve igual para el modelo con cara de la tarea 2.5.
+- **Las fallas (glitch)** van en el vidrio donde aparece (`scripts/superficie.gdshader`). A ratos unas franjas de la figura se corren hacia los lados, los colores se separan (rojo y azul) y la figura tiembla. Esto también disimula que el modelo es sencillo.
+- **Cuándo falla más** (`companero.gd`, función `falla()`):
+  - con poca lucidez falla mucho; con mucha lucidez casi nada;
+  - con la niebla de las voces falla mucho;
+  - cuando suena un pensamiento falla un momento, porque las voces interfieren (señal `pensamiento_dicho` de `pensamientos.gd`).
+- **Cuidado con los parpadeos:** las fallas solo mueven la figura y nunca prenden ni apagan la pantalla.
+- **"Reducir parpadeos"** está en la pausa y se guarda en `user://ajustes.cfg`. Con esta opción el holograma casi no falla, las fallas cambian más lento y la figura aparece con un fundido suave, sin líneas.
+- La telemetría anota en la pausa si la opción está activa.
+- La prueba `herramientas/prueba_holograma.gd` tiene 16 comprobaciones y usa su propio archivo de ajustes. Las otras 10 pruebas siguen pasando.
+- **No se pudo probar** con una prueba automática cómo se ven las fallas, porque las pruebas corren sin pantalla. Se revisó con capturas.
+
 ## Créditos
 
 - Letra de la nota: **Caveat**, de The Caveat Project Authors, con licencia SIL Open Font License 1.1 (`ui/fuentes/caveat_licencia_OFL.txt`).

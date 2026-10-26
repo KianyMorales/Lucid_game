@@ -15,7 +15,9 @@ extends Node
 # Mientras no haya grabaciones, cada frase suena como un susurro generado por
 # código (ver _susurro). Las grabaciones van en res://sonidos/pensamientos/<id>.ogg
 
-const VOCES := 6                     # cuántos pensamientos pueden sonar a la vez
+signal pensamiento_dicho(id: String)   # el Compañero falla un momento (tarea 1.7)
+
+const VOCES := 6                    # cuántos pensamientos pueden sonar a la vez
 const CARPETA_GRABACIONES := "res://sonidos/pensamientos/"
 const PRIMERA_FRASE := "a1_no_es_momento"
 const SEGUNDOS_PRIMERA_FRASE := 3.0
@@ -82,6 +84,7 @@ func decir(id: String, opciones := {}) -> AudioStreamPlayer3D:
 	voz.set_meta("paneo", paneo)
 	_seguir_a_la_cabeza()
 	voz.play()
+	pensamiento_dicho.emit(id)
 	_registrar("pensamiento", {"frase": id, "acto": _acto(), "paneo": snappedf(paneo, 0.01)})
 	return voz
 

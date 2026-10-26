@@ -81,3 +81,11 @@ niebla={
 "type": "float",
 "value": 0.0
 }
+falla={
+"type": "float",
+"value": 0.0
+}
+reducir_parpadeos={
+"type": "float",
+"value": 0.0
+}
