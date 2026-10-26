@@ -1,10 +1,14 @@
 extends SceneTree
 
-# Prueba automática del chat con el Compañero (tarea 2.1):
+# Prueba automática del chat con opciones y de las conversaciones del Compañero:
 #   godot --headless --path . --script res://herramientas/prueba_chat.gd
 
 const CARPETA_TELEMETRIA := "user://prueba_chat"
 const OESTE := 90.0
+# palabras que marcarían género en lo que dice el personaje o el Compañero
+const CON_GENERO := ["solo", "sola", "listo", "lista", "cansado", "cansada", "seguro", "segura",
+		"perdido", "perdida", "tranquilo", "tranquila", "asustado", "asustada", "juntos", "juntas",
+		"bienvenido", "bienvenida", "contento", "contenta", "solito", "solita"]
 
 var fallas := 0
 var total := 0
@@ -31,13 +35,14 @@ func _probar() -> void:
 	telemetria.iniciar()
 	escena.get_node("pensamientos").ambiente_activo = false
 	chat = escena.get_node("chat")
-	chat.velocidad = 0.2
+	chat.velocidad = 0.05
 	companero = escena.get_node("companero")
 	jugador = escena.get_node("jugador")
 	await _cuadros(5)
 
+	_revisar_textos()
+
 	print("Abrir con [E] Hablar")
-	# frente al espejo del pasillo
 	companero.ir_a(escena.get_node("superficies/espejo_pasillo"))
 	jugador.global_position = Vector3(6.75 - 7.0, 0.05, 6.0 - 9.3)
 	jugador.rotation_degrees = Vector3(0, OESTE, 0)
@@ -47,59 +52,139 @@ func _probar() -> void:
 	await _tecla("interact")
 	comprobar(chat.esta_abierto and chat.panel.visible, "con E se abre el chat")
 	comprobar(jugador.bloqueado and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE, "el personaje no camina y aparece el mouse")
-	comprobar(chat.campo.max_length == 200, "se escriben hasta 200 letras")
+	comprobar(chat.escribiendo and chat.aviso_escribiendo.text.begins_with("escribiendo"), "el Compañero está «escribiendo…»")
+	comprobar(chat.conversacion == "a1_inicio", "lo primero del Acto I es su saludo")
+	await _hasta(func(): return chat.caja_opciones.get_child_count() > 0, 3.0)
+	comprobar(chat.mensajes.size() == 1 and chat.mensajes[0].texto == "¿Puedes verme?", "el Compañero escribe, como en la historia: \"¿Puedes verme?\"")
+	comprobar(chat.caja_opciones.get_child_count() == 3, "aparecen 3 respuestas para elegir")
+	comprobar((chat.lista.get_child(0) as HBoxContainer).get_child(0) is PanelContainer, "el Compañero va a la izquierda")
 
-	print("Mandar un mensaje")
-	estado.resolver_puzle("puerta_codigo", "companero")
-	chat.enviar("   ")
-	comprobar(chat.mensajes.is_empty(), "un mensaje vacío no se manda")
-	chat.campo.text = "hola"
-	chat.campo.text_submitted.emit("hola")
+	print("Elegir con el mouse y con las teclas")
+	chat.caja_opciones.get_child(1).pressed.emit()   # "¿Quién eres?"
 	await _cuadros(2)
-	comprobar(chat.mensajes.size() == 1 and chat.mensajes[0].de == "persona", "el mensaje de la persona aparece")
-	comprobar(chat.campo.text == "", "el campo queda vacío")
-	comprobar(chat.escribiendo and chat.aviso_escribiendo.visible and chat.aviso_escribiendo.text.begins_with("escribiendo"), "el Compañero está «escribiendo…»")
-	var fila_persona: HBoxContainer = chat.lista.get_child(0)
-	comprobar(fila_persona.get_child(1) is PanelContainer, "la persona va a la derecha")
-	await _hasta(func(): return not chat.escribiendo, 3.0)
-	comprobar(chat.mensajes.size() == 2 and chat.mensajes[1].de == "companero", "el Compañero contesta")
-	comprobar(chat.mensajes[1].texto == "Viste los números. Sabía que podías.", "recuerda el puzle resuelto: \"%s\"" % chat.mensajes[1].texto)
-	var fila_companero: HBoxContainer = chat.lista.get_child(1)
-	comprobar(fila_companero.get_child(0) is PanelContainer, "el Compañero va a la izquierda")
-	chat.enviar("¿sigues ahí?")
-	await _hasta(func(): return not chat.escribiendo, 3.0)
-	comprobar(chat.mensajes[3].texto in chat.respuestas.FRASES_CALIDAS, "después, una frase cálida: \"%s\"" % chat.mensajes[3].texto)
-	comprobar(chat.tiempo_escribiendo("Hola.") < chat.tiempo_escribiendo("Una respuesta bastante más larga que la otra."), "tarda más en escribir una respuesta más larga")
-	comprobar(chat.tiempo_escribiendo("x".repeat(500)) <= chat.ESCRIBIENDO_MAXIMO, "pero nunca más de %d s" % chat.ESCRIBIENDO_MAXIMO)
+	comprobar(chat.mensajes[-1].de == "persona" and chat.mensajes[-1].texto == "¿Quién eres?", "la respuesta elegida aparece como mensaje del personaje")
+	comprobar((chat.lista.get_child(1) as HBoxContainer).get_child(1) is PanelContainer, "el personaje va a la derecha")
+	comprobar(chat.caja_opciones.get_child_count() == 0, "mientras el Compañero escribe no hay opciones")
+	await _hasta(func(): return chat.caja_opciones.get_child_count() > 0, 3.0)
+	comprobar(chat.mensajes[-1].texto == "Alguien que se quedó cerca.", "el Compañero sigue la conversación")
+	await _tecla_numero(KEY_2)   # "No te conozco."
+	await _hasta(func(): return not chat.escribiendo and chat.conversacion == "", 3.0)
+	comprobar(chat.mensajes[-2].texto == "No te conozco." and chat.mensajes[-1].texto == "Está bien. No hace falta todavía.", "la tecla 2 elige la segunda respuesta")
+	comprobar(chat.conversacion == "" and chat.caja_opciones.get_child_count() == 0, "la conversación termina")
 
 	print("Cerrar y volver a abrir: un solo hilo")
 	await _tecla("quit")
-	comprobar(not chat.esta_abierto and not jugador.bloqueado, "Esc cierra el chat")
-	comprobar(not paused, "y no abre la pausa")
-	await _cuadros(3)
+	comprobar(not chat.esta_abierto and not jugador.bloqueado and not paused, "Esc cierra el chat sin abrir la pausa")
+	var antes: int = chat.mensajes.size()
 	chat.abrir()
-	comprobar(chat.mensajes.size() == 4 and chat.lista.get_child_count() == 4, "la conversación sigue ahí")
+	await _hasta(func(): return chat.caja_opciones.get_child_count() > 0, 3.0)
+	comprobar(chat.mensajes.size() > antes and chat.lista.get_child_count() == chat.mensajes.size(), "la conversación anterior sigue ahí")
+	comprobar(chat.conversacion == "pista:puerta_codigo", "y sale la siguiente: \"¿Necesitas algo?\"")
+	chat.cerrar()
+	chat.abrir()
+	comprobar(chat.conversacion == "pista:puerta_codigo" and chat.caja_opciones.get_child_count() == 2, "si se cierra a la mitad, al volver siguen las mismas opciones")
+	chat.elegir(0)   # "¿Me ayudas?"
+	await _hasta(func(): return chat.conversacion == "", 3.0)
+	comprobar(chat.mensajes[-1].texto == "Mira lo que ya está frente a ti.", "con \"¿Me ayudas?\" da la pista de la historia")
 	chat.cerrar()
 
-	print("Solo en el vidrio donde está")
-	var otro: Node3D = escena.get_node("superficies/espejo_bano")
-	comprobar(otro.cristal.texto_pista == "", "los otros vidrios no dicen \"[E] Hablar\"")
-	companero.ocultar()
-	comprobar(escena.get_node("superficies/espejo_pasillo").cristal.texto_pista == "", "si se va, deja de decirlo")
+	print("Qué conversación sale cada vez")
+	estado.resolver_puzle("puerta_codigo", "voces_ayudan")   # recuerdo y niebla
+	comprobar(chat.respuestas.siguiente() == "recuerdo_puzle:puerta_codigo", "primero, el recuerdo del puzle resuelto")
+	await _conversar(0)
+	comprobar(chat.mensajes.any(func(m): return m.texto == "Abriste la puerta. No importa cómo: abriste."), "con la frase del camino que siguió")
+	comprobar(chat.respuestas.siguiente() == "niebla", "después de seguir a las voces, la de la niebla")
+	await _conversar(1)
+	comprobar(chat.respuestas.siguiente() == "a1_ventana", "luego siguen las del acto")
+	estado.marcar("recuerdo_ultima_salida")
+	comprobar(chat.respuestas.siguiente() == "recuerdo", "después del recuerdo del comedor, una vez")
+	await _conversar(0)
+	estado.empezar_acto(2)
+	comprobar(chat.respuestas.siguiente() == "a2_inicio", "al empezar el Acto II, su saludo")
+	for i in 10:
+		await _conversar(0)
+	comprobar(chat.respuestas.siguiente() == "despedida", "si ya no quedan, una despedida corta")
+	var despedida: Dictionary = chat.respuestas.conversacion("despedida")
+	comprobar(despedida.pasos.inicio.opciones[0].texto == "¿Me ayudas?" and despedida.pasos.ayuda.dice[0] == "Cuéntalos conmigo.", "que ofrece la pista del puzle que falta")
+	await _conversar(0)
+	comprobar(chat.respuestas.siguiente() == "despedida", "y se puede repetir")
+	estado.empezar_acto(3)
+	await _conversar(0)
+	comprobar(chat.respuestas.siguiente() == "pista:dos_capas", "el Acto III ofrece su propia pista")
 
-	print("Telemetría: sin el texto")
+	print("Telemetría")
 	var contenido := FileAccess.get_file_as_string(telemetria.ruta)
-	comprobar(not contenido.contains("hola") and not contenido.contains("sigues"), "el texto de la persona no se guarda")
 	var eventos: Array = JSON.parse_string(contenido).eventos
-	var de_la_persona: Array = eventos.filter(func(e): return e.evento == "mensaje_persona")
-	comprobar(de_la_persona.size() == 2 and de_la_persona[0].datos.letras == 4, "se guarda cuántas letras tiene cada mensaje")
-	comprobar(de_la_persona[0].datos.has("segundos_para_escribir"), "y cuánto tardó en escribir")
-	var del_companero: Array = eventos.filter(func(e): return e.evento == "mensaje_companero")
-	comprobar(del_companero.size() == 2 and del_companero[0].datos.fuente == "recuerdo", "y de dónde salió la respuesta")
-	var aperturas: Array = eventos.filter(func(e): return e.evento == "chat")
-	comprobar(aperturas.size() == 4, "cuándo se abre y se cierra (%d)" % aperturas.size())
+	var elegidas: Array = eventos.filter(func(e): return e.evento == "opcion_elegida")
+	comprobar(elegidas.size() >= 5, "se anota cada opción elegida (%d)" % elegidas.size())
+	var primera: Dictionary = elegidas[0].datos
+	comprobar(primera.conversacion == "a1_inicio" and primera.opcion == 1 and primera.actitud == "duda", "con la conversación, la opción y su actitud")
+	comprobar(primera.has("segundos_para_elegir"), "y cuánto tardó en elegir")
+	var conversaciones: Array = eventos.filter(func(e): return e.evento == "conversacion")
+	comprobar(conversaciones.size() >= 5 and conversaciones[0].datos.id == "a1_inicio", "se anota qué conversación salió")
+	comprobar(eventos.filter(func(e): return e.evento == "chat").size() >= 4, "y cuándo se abre y se cierra el chat")
 
 	_terminar()
+
+
+# Revisa todas las conversaciones: que no falten pasos, que tengan 2 o 3
+# opciones, que cada acto tenga su saludo y que nada marque género.
+func _revisar_textos() -> void:
+	print("Las conversaciones (companero_dialogos.gd)")
+	var todas: Dictionary = CompaneroDialogos.CONVERSACIONES.duplicate()
+	todas["despedida"] = CompaneroDialogos.despedida("Cuéntalos conmigo.")
+	for puzle: String in CompaneroDialogos.PISTAS:
+		todas["pista:" + puzle] = CompaneroDialogos.de_pista(CompaneroDialogos.PISTAS[puzle])
+	todas["recuerdo_puzle"] = CompaneroDialogos.de_recuerdo("Viste los números. Sabía que podías.")
+	var problemas: Array = []
+	var frases: Array = []
+	for id: String in todas:
+		var pasos: Dictionary = todas[id].pasos
+		if not pasos.has("inicio"):
+			problemas.append("%s no tiene inicio" % id)
+		var alcanzados := {"inicio": true}
+		for nombre: String in pasos:
+			frases.append_array(pasos[nombre].dice)
+			var opciones: Array = pasos[nombre].get("opciones", [])
+			if not opciones.is_empty() and (opciones.size() < 2 or opciones.size() > 3):
+				problemas.append("%s/%s tiene %d opciones" % [id, nombre, opciones.size()])
+			for opcion: Dictionary in opciones:
+				frases.append(opcion.texto)
+				alcanzados[opcion.va] = true
+				if not pasos.has(opcion.va):
+					problemas.append("%s/%s va a un paso que no existe: %s" % [id, nombre, opcion.va])
+				if not opcion.actitud in ["acerca", "duda", "aleja"]:
+					problemas.append("%s/%s: actitud desconocida" % [id, nombre])
+		for nombre: String in pasos:
+			if not alcanzados.has(nombre):
+				problemas.append("%s/%s no se alcanza nunca" % [id, nombre])
+	comprobar(problemas.is_empty(), "todos los pasos existen, se alcanzan y tienen 2 o 3 opciones %s" % [problemas])
+	for acto in [1, 2, 3]:
+		var saludo: Array = todas.values().filter(func(c): return c.acto == acto and c.momento == "inicio_acto")
+		comprobar(saludo.size() == 1, "el Acto %d tiene su saludo" % acto)
+	var con_genero: Array = []
+	for frase: String in frases:
+		if frase in CompaneroDialogos.DE_LA_HISTORIA:
+			continue   # tal cual de la historia
+		for palabra: String in frase.to_lower().replace(".", " ").replace(",", " ").replace("?", " ").replace("¿", " ").split(" "):
+			if palabra in CON_GENERO:
+				con_genero.append(frase)
+	comprobar(con_genero.is_empty(), "ninguna frase marca género %s" % [con_genero])
+	var faltan: Array = CompaneroDialogos.DE_LA_HISTORIA.filter(func(f): return not f in frases)
+	comprobar(faltan.is_empty(), "están todas las frases de la historia %s" % [faltan])
+	comprobar(CompaneroDialogos.PISTAS.size() == 6, "hay una pista por cada puzle")
+
+
+# Abre el chat, elige la opción "numero" en cada paso hasta que termina y lo cierra.
+func _conversar(numero: int) -> void:
+	chat.abrir()
+	while true:
+		await _hasta(func(): return not chat.escribiendo and (chat.caja_opciones.get_child_count() > 0 or chat.conversacion == ""), 5.0)
+		if chat.conversacion == "":
+			break
+		chat.elegir(mini(numero, chat.caja_opciones.get_child_count() - 1))
+		await _cuadros(1)
+	chat.cerrar()
 
 
 func _tecla(accion: String) -> void:
@@ -111,6 +196,14 @@ func _tecla(accion: String) -> void:
 	var soltar := InputEventAction.new()
 	soltar.action = accion
 	Input.parse_input_event(soltar)
+	await _cuadros(2)
+
+
+func _tecla_numero(tecla: Key) -> void:
+	var evento := InputEventKey.new()
+	evento.keycode = tecla
+	evento.pressed = true
+	Input.parse_input_event(evento)
 	await _cuadros(2)
 
 

@@ -262,6 +262,30 @@ docs/                diseño del juego y capturas para este README
   Las 13 pruebas pasan.
 - **No se pudo probar** escribir con el teclado de verdad, porque la prueba manda el texto directo al campo. Se revisó con una captura.
 
+### 20. Conversaciones con opciones, sin modelo de lenguaje (tareas 2.2 a 2.4)
+- **Decisión:** el Compañero no usa un modelo de lenguaje. Así es gratis, funciona sin internet y lo que pasa en el chat nunca sale de la computadora.
+- **Cómo se juega:** el Compañero escribe, con «escribiendo…». Después aparecen 2 o 3 respuestas escritas por el equipo, que se eligen con un clic o con las teclas 1, 2 y 3. La respuesta elegida aparece como mensaje del personaje y el Compañero sigue. Ya no hay campo para escribir.
+- **Las conversaciones** (`scripts/companero_dialogos.gd`, aprobadas):
+  - un saludo por acto; el del Acto I es el primer encuentro de la historia ("¿Puedes verme?");
+  - conversaciones de cada acto;
+  - una después de la niebla de las voces y otra después del recuerdo del comedor;
+  - las frases de recuerdo de los puzles;
+  - una despedida corta.
+
+  Las frases que vienen de la historia están marcadas aparte.
+- **Pistas:** con "¿Me ayudas?" el Compañero da la pista del puzle del acto que falta. En cuatro puzles usa las frases de la historia, como "Mira lo que ya está frente a ti.". Se ofrece una vez por acto y también en la despedida.
+- **Qué conversación sale cada vez** (`scripts/companero_respuestas.gd`), en este orden:
+  1. el recuerdo de un puzle resuelto;
+  2. después del recuerdo del comedor;
+  3. después de la niebla;
+  4. el saludo del acto;
+  5. la pista;
+  6. las del acto, sin repetir;
+  7. la despedida.
+- **Telemetría:** se guarda qué conversación salió, qué opción se eligió, su **actitud** (se acerca, duda o se aleja) y cuánto tardó la persona en elegir. Son frases del equipo: no se guarda nada personal.
+- Se actualizaron la historia, el plan de trabajo y el borrador 0.1: las tareas 2.2 a 2.4, la métrica del chat y la lista de recortes (respaldos en `Documentsucidespaldos`).
+- la prueba `herramientas/prueba_chat.gd` ahora tiene 41 comprobaciones. También revisa todas las conversaciones: que ningún paso falte o quede suelto, que cada pregunta tenga 2 o 3 opciones, que ninguna frase marque género y que estén las frases de la historia. Las 13 pruebas pasan.
+
 ## Créditos
 
 - Letra de la nota: **Caveat**, de The Caveat Project Authors, con licencia SIL Open Font License 1.1 (`ui/fuentes/caveat_licencia_OFL.txt`).

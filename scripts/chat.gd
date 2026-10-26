@@ -1,21 +1,24 @@
 extends CanvasLayer
 
-# El chat con el Compañero (tarea 2.1), como una app de mensajería.
+# El chat con el Compañero, como una app de mensajería (tareas 2.1 a 2.4).
 #
 # - Se abre con "[E] Hablar" al mirar el vidrio donde está el Compañero.
-# - Los mensajes del Compañero van a la izquierda y los de la persona a la
-#   derecha. Enter envía y Esc cierra. Hasta MAXIMO_LETRAS letras por mensaje.
+# - El Compañero escribe y la persona elige entre 2 o 3 respuestas escritas por
+#   el equipo, con un clic o con las teclas 1, 2 y 3. No hay modelo de lenguaje:
+#   las conversaciones están en companero_dialogos.gd y companero_respuestas.gd
+#   decide cuál sale cada vez.
+# - Los mensajes del Compañero van a la izquierda y los de la persona a la derecha.
 # - Mientras el Compañero "escribe", se ve «escribiendo…» con puntitos que se
-#   mueven despacio; tarda más cuanto más larga es la respuesta.
+#   mueven despacio; tarda más cuanto más larga es la frase.
 # - El personaje no camina, pero el mundo sigue: los pensamientos pueden sonar.
-# - Es un solo hilo: al cerrar y volver a abrir, la conversación sigue ahí.
-# - Las respuestas salen de companero_respuestas.gd (frases fijas hasta la 2.2).
-# - Telemetría: NUNCA se guarda el texto que escribe la persona; solo cuándo se
-#   abre y se cierra, cuántas letras tiene cada mensaje y cuánto tarda en responder.
+# - Es un solo hilo: al cerrar y volver a abrir, la conversación sigue ahí. Si se
+#   cierra a la mitad, al volver siguen las mismas opciones.
+# - Esc cierra.
+# - Telemetría: qué conversación salió, qué opción se eligió (con su actitud) y
+#   cuánto tardó la persona en elegir. Son frases del equipo: nada personal.
 
 signal mensaje_agregado(de: String, texto: String)
 
-const MAXIMO_LETRAS := 200
 const ESCRIBIENDO_MINIMO := 0.8         # segundos
 const ESCRIBIENDO_POR_LETRA := 0.035
 const ESCRIBIENDO_MAXIMO := 4.0
@@ -29,16 +32,19 @@ var esta_abierto := false
 var escribiendo := false
 # cuánto tarda en "escribir" (las pruebas lo acortan)
 var velocidad := 1.0
+# la conversación en curso ("" = ninguna) y el paso donde está
+var conversacion := ""
+var paso := ""
 
 var panel: Control
 var lista: VBoxContainer
 var desplazar: ScrollContainer
-var campo: LineEdit
-var contador: Label
+var caja_opciones: VBoxContainer
 var aviso_escribiendo: Label
 var respuestas: Node
 
-var _desde := 0.0                        # cuándo empezó a esperar a la persona (segundos)
+var _datos := {}                         # la conversación en curso (companero_dialogos.gd)
+var _desde := 0.0                        # desde cuándo están las opciones a la vista (segundos)
 var _tiempo_puntos := 0.0
 var _puntos := 0
 
@@ -59,13 +65,20 @@ func _ready() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if esta_abierto and event.is_action_pressed("quit"):
+	if not esta_abierto:
+		return
+	if event.is_action_pressed("quit"):
 		cerrar()
 		get_viewport().set_input_as_handled()
+	elif event is InputEventKey and event.pressed and not event.echo:
+		var numero: int = event.keycode - KEY_1
+		if numero >= 0 and numero < caja_opciones.get_child_count():
+			elegir(numero)
+			get_viewport().set_input_as_handled()
 
 
 func _process(delta: float) -> void:
-	# al volver de la pausa, el mouse sigue libre para escribir
+	# al volver de la pausa, el mouse sigue libre para elegir
 	if esta_abierto and Input.mouse_mode != Input.MOUSE_MODE_VISIBLE:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	if not escribiendo:
@@ -86,10 +99,12 @@ func abrir() -> void:
 	if jugador:
 		jugador.bloqueado = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	campo.grab_focus.call_deferred()
 	_desde = _ahora()
 	_bajar_al_final()
 	_registrar("chat", {"abierto": true, "mensajes_en_el_hilo": mensajes.size()})
+	# si no hay una conversación a medias, empieza la que toca
+	if conversacion == "" and not escribiendo:
+		empezar(respuestas.siguiente())
 
 
 func cerrar() -> void:
@@ -97,7 +112,6 @@ func cerrar() -> void:
 		return
 	esta_abierto = false
 	panel.visible = false
-	campo.release_focus()
 	var jugador := get_tree().get_first_node_in_group("jugador")
 	if jugador:
 		jugador.bloqueado = false
@@ -105,18 +119,42 @@ func cerrar() -> void:
 	_registrar("chat", {"abierto": false, "mensajes_en_el_hilo": mensajes.size()})
 
 
-# La persona manda un mensaje y el Compañero contesta.
-func enviar(texto: String) -> void:
-	texto = texto.strip_edges().left(MAXIMO_LETRAS)
-	if texto == "" or escribiendo:
+func empezar(id: String) -> void:
+	_datos = respuestas.conversacion(id)
+	if _datos.is_empty():
 		return
-	campo.text = ""
-	_actualizar_contador("")
-	_registrar("mensaje_persona", {"letras": texto.length(), "segundos_para_escribir": snappedf(_ahora() - _desde, 0.1)})
-	_agregar("persona", texto)
-	var respuesta: Dictionary = await respuestas.responder(texto, mensajes.duplicate())
-	await _escribir(respuesta.texto)
-	_registrar("mensaje_companero", {"letras": respuesta.texto.length(), "fuente": respuesta.fuente})
+	conversacion = id
+	respuestas.empezar(id)
+	_registrar("conversacion", {"id": id, "acto": _acto()})
+	_ir_a("inicio")
+
+
+# La persona elige la opción número "numero" (0, 1 o 2).
+func elegir(numero: int) -> void:
+	if _datos.is_empty():
+		return
+	var opciones: Array = _datos.pasos[paso].get("opciones", [])
+	if escribiendo or numero < 0 or numero >= opciones.size():
+		return
+	var opcion: Dictionary = opciones[numero]
+	_registrar("opcion_elegida", {"conversacion": conversacion, "paso": paso, "opcion": numero,
+			"actitud": opcion.actitud, "segundos_para_elegir": snappedf(_ahora() - _desde, 0.1)})
+	_mostrar_opciones([])
+	_agregar("persona", opcion.texto)
+	_ir_a(opcion.va)
+
+
+# El Compañero dice las frases de ese paso y después aparecen las opciones.
+# Sin opciones, la conversación termina.
+func _ir_a(siguiente: String) -> void:
+	paso = siguiente
+	var datos: Dictionary = _datos.pasos[paso]
+	for frase: String in datos.dice:
+		await _escribir(frase)
+	var opciones: Array = datos.get("opciones", [])
+	_mostrar_opciones(opciones)
+	if opciones.is_empty():
+		conversacion = ""
 
 
 # El Compañero escribe un mensaje: primero «escribiendo…» y después el texto.
@@ -131,11 +169,27 @@ func _escribir(texto: String) -> void:
 	aviso_escribiendo.visible = false
 	escribiendo = false
 	_agregar("companero", texto)
-	_desde = _ahora()
 
 
 func tiempo_escribiendo(texto: String) -> float:
 	return clampf(ESCRIBIENDO_MINIMO + texto.length() * ESCRIBIENDO_POR_LETRA, ESCRIBIENDO_MINIMO, ESCRIBIENDO_MAXIMO)
+
+
+func _mostrar_opciones(opciones: Array) -> void:
+	for boton in caja_opciones.get_children():
+		caja_opciones.remove_child(boton)
+		boton.queue_free()
+	for i in opciones.size():
+		var boton := Button.new()
+		boton.name = "opcion_%d" % (i + 1)
+		boton.text = "%d. %s" % [i + 1, opciones[i].texto]
+		boton.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		boton.custom_minimum_size.y = 40
+		boton.focus_mode = Control.FOCUS_NONE
+		boton.pressed.connect(elegir.bind(i))
+		caja_opciones.add_child(boton)
+	_desde = _ahora()
+	_bajar_al_final()
 
 
 func _agregar(de: String, texto: String) -> void:
@@ -148,6 +202,11 @@ func _agregar(de: String, texto: String) -> void:
 func _bajar_al_final() -> void:
 	await get_tree().process_frame
 	desplazar.scroll_vertical = int(desplazar.get_v_scroll_bar().max_value)
+
+
+func _acto() -> int:
+	var estado := get_node_or_null("/root/GameState")
+	return estado.acto if estado else 1
 
 
 func _ahora() -> float:
@@ -219,30 +278,15 @@ func _crear_panel() -> void:
 	aviso_escribiendo.visible = false
 	columna.add_child(aviso_escribiendo)
 
-	campo = LineEdit.new()
-	campo.placeholder_text = "Escribe un mensaje…"
-	campo.max_length = MAXIMO_LETRAS
-	campo.custom_minimum_size.y = 40
-	campo.text_submitted.connect(enviar)
-	campo.text_changed.connect(_actualizar_contador)
-	columna.add_child(campo)
-	var pie := HBoxContainer.new()
-	columna.add_child(pie)
+	# las respuestas para elegir
+	caja_opciones = VBoxContainer.new()
+	caja_opciones.add_theme_constant_override("separation", 6)
+	columna.add_child(caja_opciones)
 	var ayuda := Label.new()
-	ayuda.text = "Enter: enviar · Esc: cerrar"
+	ayuda.text = "Clic o 1, 2, 3: responder · Esc: cerrar"
 	ayuda.add_theme_font_size_override("font_size", 12)
 	ayuda.modulate = Color(1, 1, 1, 0.6)
-	ayuda.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	pie.add_child(ayuda)
-	contador = Label.new()
-	contador.add_theme_font_size_override("font_size", 12)
-	contador.modulate = Color(1, 1, 1, 0.6)
-	pie.add_child(contador)
-	_actualizar_contador("")
-
-
-func _actualizar_contador(texto: String) -> void:
-	contador.text = "%d / %d" % [texto.length(), MAXIMO_LETRAS]
+	columna.add_child(ayuda)
 
 
 func _burbuja(de: String, texto: String) -> Control:
