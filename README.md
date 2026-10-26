@@ -283,7 +283,7 @@ docs/                diseño del juego y capturas para este README
   6. las del acto, sin repetir;
   7. la despedida.
 - **Telemetría:** se guarda qué conversación salió, qué opción se eligió, su **actitud** (se acerca, duda o se aleja) y cuánto tardó la persona en elegir. Son frases del equipo: no se guarda nada personal.
-- Se actualizaron la historia, el plan de trabajo y el borrador 0.1: las tareas 2.2 a 2.4, la métrica del chat y la lista de recortes (respaldos en `Documentsucidespaldos`).
+- Se actualizaron la historia, el plan de trabajo y el borrador 0.1: las tareas 2.2 a 2.4, la métrica del chat y la lista de recortes (respaldos en `Documents\Lucid\respaldos\`).
 - la prueba `herramientas/prueba_chat.gd` ahora tiene 41 comprobaciones. También revisa todas las conversaciones: que ningún paso falte o quede suelto, que cada pregunta tenga 2 o 3 opciones, que ninguna frase marque género y que estén las frases de la historia. Las 13 pruebas pasan.
 
 ## Créditos
