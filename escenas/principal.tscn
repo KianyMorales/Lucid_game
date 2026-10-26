@@ -13,8 +13,8 @@
 [ext_resource type="PackedScene" path="res://escenas/puzle_1.tscn" id="11_puzle_1"]
 [ext_resource type="PackedScene" path="res://escenas/puzle_2.tscn" id="12_puzle_2"]
 [ext_resource type="PackedScene" path="res://escenas/inventario.tscn" id="13_inventario"]
-[ext_resource type="Script" path="res://scripts/acto_1_objetos.gd" id="14_acto_1_objetos"]
-[ext_resource type="Script" path="res://scripts/recuerdo.gd" id="15_recuerdo"]
+[ext_resource type="Script" uid="uid://b6tws5n73gc7a" path="res://scripts/acto_1_objetos.gd" id="14_acto_1_objetos"]
+[ext_resource type="Script" uid="uid://htl33xlnfk24" path="res://scripts/recuerdo.gd" id="15_recuerdo"]
 
 [sub_resource type="Environment" id="ambiente"]
 background_mode = 1
@@ -338,14 +338,14 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1, 0, 3.5)
 llave = "llave_sala"
 con_llave = true
 
-[node name="bano" parent="puertas" instance=ExtResource("9_puerta")]
+[node name="bano" parent="puertas" unique_id=1212537002 instance=ExtResource("9_puerta")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1, 0, -0.25)
 
-[node name="armario" parent="puertas" instance=ExtResource("9_puerta")]
+[node name="armario" parent="puertas" unique_id=566026217 instance=ExtResource("9_puerta")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1, 0, -2.25)
 ancho = 0.7
 
-[node name="estudio" parent="puertas" instance=ExtResource("9_puerta")]
+[node name="estudio" parent="puertas" unique_id=1445009832 instance=ExtResource("9_puerta")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1, 0, -4.5)
 
 [node name="cocina" parent="puertas" unique_id=1206857018 instance=ExtResource("9_puerta")]
@@ -364,12 +364,12 @@ companero = NodePath("../companero")
 vidrio = NodePath("../superficies/vidrio_sala")
 ventana_cierre = NodePath("../superficies/ventana_sala")
 
-[node name="inventario" parent="." instance=ExtResource("13_inventario")]
+[node name="inventario" parent="." unique_id=74580630 instance=ExtResource("13_inventario")]
 
-[node name="acto_1_objetos" type="Node3D" parent="."]
+[node name="acto_1_objetos" type="Node3D" parent="." unique_id=133422542]
 script = ExtResource("14_acto_1_objetos")
 
-[node name="recuerdo" type="Node3D" parent="."]
+[node name="recuerdo" type="Node3D" parent="." unique_id=1951571951]
 script = ExtResource("15_recuerdo")
 ambiente = NodePath("../ambiente")
 apartamento = NodePath("../apartamento")

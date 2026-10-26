@@ -180,7 +180,18 @@ docs/                diseño del juego y capturas para este README
 - **La cocina en el Acto I:** sobre la mesa está **el recibo de la última compra** ("Dice 26/09.", el mismo día de la última marca del calendario). Va al inventario y servirá en el Acto II (los platos).
 - **El recuerdo** (`scripts/recuerdo.gd`): en el comedor hay una silla con un abrigo y bolsas de compras. Al mirarlas, durante unos segundos el lugar cambia alrededor: luz cálida de tarde, la puerta de entrada abierta con luz de afuera, bolsas en el recibidor y un abrigo en el perchero; los pensamientos callan y el Compañero no aparece. Al final se oye la puerta cerrarse y todo vuelve al blanco. No se explica nada: es la última vez que el personaje salió. Ocurre una sola vez, para todas las personas. El portazo es un sonido provisional generado por código.
 - La telemetría anota lo que se mira y el recuerdo.
-- La prueba `herramientas/prueba_puzles.gd` juega el Acto I completo por los dos caminos, con la exploración y el recuerdo (68 comprobaciones).
+- La prueba `herramientas/prueba_puzles.gd` juega el Acto I completo por los dos caminos, con la exploración y el recuerdo (68 comprobaciones; 75 con la nota del paso 15).
+
+### 15. Una nota para entender el puzle 1
+- Entre las hojas y los libros del escritorio del estudio hay **una nota escrita a mano** (`scripts/nota.gd`). Con E se abre la hoja en pantalla; E, Esc o un clic la cierran, y mientras se lee el personaje no se mueve.
+- Es un cuento pequeño que nombra los dibujos **en el orden de un día** (sol, hoja, gota, luna), sin decir ningún número: así se entiende en qué orden van los números de las paredes. El calendario detenido sigue igual y dice lo mismo.
+- La letra es **Caveat** (`ui/fuentes/caveat.ttf`), de Google Fonts, con licencia libre SIL Open Font License; la licencia va junto a la fuente (`ui/fuentes/caveat_licencia_OFL.txt`).
+- La telemetría anota cada vez que se lee la nota.
+- La prueba del Acto I ahora también lee la nota (75 comprobaciones).
+
+## Créditos
+
+- Letra de la nota: **Caveat**, de The Caveat Project Authors, con licencia SIL Open Font License 1.1 (`ui/fuentes/caveat_licencia_OFL.txt`).
 
 ---
 
