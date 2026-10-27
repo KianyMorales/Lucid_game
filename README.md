@@ -331,6 +331,20 @@ docs/                diseño del juego y capturas para este README
 - La prueba de la capa real ahora revisa los cuatro materiales (paredes, piso, techo y escalera). Las 14 pruebas pasan.
 - **No se pudo probar** con una prueba automática cómo se ve; se revisó con capturas del pasillo, el dormitorio, el techo, la escalera y el pasillo con la capa real.
 
+### 23. La erosión visual del Acto II (tarea 3.1)
+- **Ya estaba de la 1.9:** humedad, papel tapiz, polvo en el piso, platos y cartas. El calendario detenido está desde el Acto I.
+- **Polvo sobre los muebles** (`scripts/polvo.gdshader`): una capa gris va encima del material de la cama, el escritorio, las mesas, los objetos de los puzles y los platos. Solo se pone en lo que mira hacia arriba, en manchas, y crece con la capa real. En el Acto I no se ve.
+- **23 platos en distintos estados** (`scripts/capa_real.gd`): son los días desde la última vez que el personaje salió, y el puzle 3 se resuelve contándolos (3.7).
+  - Van en filas sobre la mesa de la cocina, del `plato_01` al `plato_23`.
+  - El más viejo tiene la loza amarillenta, restos secos y oscuros, y moho verde; el más nuevo está casi limpio.
+  - Ninguno se sale de la mesa ni tapa el recibo. La olla y las tazas quedan del otro lado.
+- **El cuadro que cambia de lugar** (`scripts/cuadro_movil.gd`): es un paisaje de hospital (mar, cielo y una loma) en el pasillo del piso 2.
+  - Desde el Acto II, cada vez que la persona sale del pasillo, el cuadro pasa a otra pared, sin puertas, entre 5 lugares. Nunca se mueve mientras se está en el pasillo.
+  - La telemetría anota cada cambio y cuántas visitas hubo.
+  - Es el cuadro del puzle 4: lo que hay debajo de la pintura y la pista en su vidrio llegan en la 3.8.
+- **El Compañero, más fragmentado en el Acto II:** con la misma lucidez, su holograma falla más que en el Acto I. Con "Reducir parpadeos" sigue fallando poco.
+- La prueba `herramientas/prueba_erosion.gd` tiene 15 comprobaciones. Las 15 pruebas pasan.
+
 ## Créditos
 
 - Letra de la nota: **Caveat**, de The Caveat Project Authors, con licencia SIL Open Font License 1.1 (`ui/fuentes/caveat_licencia_OFL.txt`).

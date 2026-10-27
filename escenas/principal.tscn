@@ -19,6 +19,7 @@
 [ext_resource type="Script" path="res://scripts/detalles_hogar.gd" id="17_detalles_hogar"]
 [ext_resource type="Script" path="res://scripts/capa_real.gd" id="18_capa_real"]
 [ext_resource type="Script" path="res://scripts/chat.gd" id="19_chat"]
+[ext_resource type="Script" path="res://scripts/cuadro_movil.gd" id="20_cuadro_movil"]
 
 [sub_resource type="Environment" id="ambiente"]
 background_mode = 1
@@ -393,3 +394,6 @@ apartamento = NodePath("../apartamento")
 
 [node name="chat" type="CanvasLayer" parent="."]
 script = ExtResource("19_chat")
+
+[node name="cuadro_movil" type="Node3D" parent="."]
+script = ExtResource("20_cuadro_movil")

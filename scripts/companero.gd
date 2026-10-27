@@ -43,6 +43,7 @@ const FALLA_CON_ESTABILIDAD := 0.04
 const SACUDIDA_PENSAMIENTO := 0.5  # cuánto falla de más cuando suena un pensamiento
 const SACUDIDA_DURA := 0.8         # segundos que tarda en calmarse
 const FALLA_REDUCIDA := 0.15       # con "Reducir parpadeos" falla así de poco
+const FALLA_ACTO_2 := 0.15         # en el Acto II se ve más fragmentado (tarea 3.1)
 
 var modo_automatico := true
 var tipos_permitidos: Array = [Superficie.Tipo.ESPEJO, Superficie.Tipo.VENTANA, Superficie.Tipo.PANTALLA]
@@ -111,6 +112,9 @@ func distancia_figura() -> float:
 # Cuánto falla el holograma ahora (0 a 1). Lo usa superficie.gdshader.
 func falla() -> float:
 	var valor := lerpf(FALLA_SIN_ESTABILIDAD, FALLA_CON_ESTABILIDAD, clampf(estabilidad, 0.0, 1.0))
+	var estado := get_node_or_null("/root/GameState")
+	if estado and estado.acto == 2:
+		valor += FALLA_ACTO_2
 	valor = clampf(valor + _sacudida, 0.0, 1.0)
 	var ajustes := get_node_or_null("/root/Ajustes")
 	if ajustes and ajustes.reducir_parpadeos:
