@@ -134,7 +134,7 @@ func _poner_materiales() -> void:
 # tarea 3.1: 23 platos en filas, del más viejo (plato_01: seco, oscuro y con moho)
 # al más nuevo (plato_23: casi limpio). Son los días desde la última vez que el
 # personaje salió: el puzle 3 se resuelve contándolos. Del lado izquierdo de la
-# mesa, para no tapar el recibo; la olla y las tazas, del otro lado.
+# mesa; la olla y las tazas, del otro lado.
 func _platos() -> void:
 	var platos := Node3D.new()
 	platos.name = "platos"

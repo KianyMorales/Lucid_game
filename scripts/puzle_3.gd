@@ -4,8 +4,8 @@ extends Node3D
 # hacia la escalera de la otra planta tiene un candado de dos números.
 #
 # - Camino del Compañero: los 23 platos de la mesa (capa_real.gd), del más viejo
-#   al más nuevo, son los días desde la última vez que el personaje salió (el
-#   recibo dice la fecha). La clave es 23. En las ventanas de la cocina el
+#   al más nuevo, son los días desde la última vez que el personaje salió. La
+#   clave es 23. En las ventanas de la cocina el
 #   Compañero mira hacia la mesa; en el chat: "Cuéntalos conmigo."
 # - Camino de las voces que ayudan: "No mires eso. Hay otra salida." En el lavado
 #   hay una rejilla de ventilación suelta junto al suelo: por el ducto se llega al

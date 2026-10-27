@@ -231,7 +231,7 @@ docs/                diseño del juego y capturas para este README
   - Acto II: empieza leve (0,25) y crece con la lucidez del acto, hasta 0,5.
   - Acto III: queda en 0,5, y el puzle de las dos capas la podrá mover con `forzar()` y `soltar()`.
   - Con la niebla de las voces se esconde, y en el recuerdo no se ve.
-- **Platos y cartas:** con la capa real aparecen platos acumulados, tazas y una olla en la mesa de la cocina (sin tapar el recibo), y **8 cartas sin abrir** en el piso de la entrada, listas para el Acto III. Por ahora solo se ven.
+- **Platos y cartas:** con la capa real aparecen platos acumulados, tazas y una olla en la mesa de la cocina, y **8 cartas sin abrir** en el piso de la entrada, listas para el Acto III. Por ahora solo se ven.
 - **Penumbra:** si el foco del cuarto donde está el personaje está apagado, la vista se oscurece a la mitad y la bruma alumbra menos. Se distingue el camino, pero nunca queda negro. El juego reconoce el cuarto buscando el foco más cercano del mismo piso que no tenga una pared en el medio. La luz general bajó de 0,35 a 0,2.
 - La prueba `herramientas/prueba_capa_real.gd` tiene 23 comprobaciones, y se actualizó la de la lucidez con los detalles nuevos. Las 12 pruebas pasan.
 - **No se pudo probar** con una prueba automática cómo se ven las manchas, el papel tapiz y la penumbra; se revisaron con capturas.
@@ -337,7 +337,7 @@ docs/                diseño del juego y capturas para este README
 - **23 platos en distintos estados** (`scripts/capa_real.gd`): son los días desde la última vez que el personaje salió, y el puzle 3 se resuelve contándolos (3.7).
   - Van en filas sobre la mesa de la cocina, del `plato_01` al `plato_23`.
   - El más viejo tiene la loza amarillenta, restos secos y oscuros, y moho verde; el más nuevo está casi limpio.
-  - Ninguno se sale de la mesa ni tapa el recibo. La olla y las tazas quedan del otro lado.
+  - Ninguno se sale de la mesa. La olla y las tazas quedan del otro lado.
 - **El cuadro que cambia de lugar** (`scripts/cuadro_movil.gd`): es un paisaje de hospital (mar, cielo y una loma) en el pasillo del piso 2.
   - Desde el Acto II, cada vez que la persona sale del pasillo, el cuadro pasa a otra pared, sin puertas, entre 5 lugares. Nunca se mueve mientras se está en el pasillo.
   - La telemetría anota cada cambio y cuántas visitas hubo.
@@ -379,6 +379,12 @@ docs/                diseño del juego y capturas para este README
 - La telemetría anota los códigos probados y cada uso del ducto.
 - La prueba `herramientas/prueba_puzle_3.gd` tiene 24 comprobaciones. Las 17 pruebas pasan.
 - **No se pudo probar:** el sonido de arrastrarse por el ducto todavía no existe: por ahora es solo oscuridad. Queda para la tarea de sonidos.
+
+### 26. Sin el recibo de la cocina
+- Se quitó **el recibo de la última compra** de la mesa de la cocina (paso 14). Al jugar no tenía una utilidad clara: se tomaba, pero ningún puzle lo pedía. El puzle 3 se apoya solo en los platos y en el Compañero.
+- La mesa sigue en la cocina, con los platos en el Acto II.
+- **Reducir parpadeos** ahora tiene debajo una explicación corta de para qué sirve.
+- Se ajustaron las pruebas de los puzles y de la erosión.
 
 ## Créditos
 

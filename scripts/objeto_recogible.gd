@@ -9,7 +9,7 @@ signal tomado
 @export var objeto := ""
 # cómo se muestra al mirarlo ("[E] Tomar <nombre>")
 @export var nombre := ""
-# algo más que se dice al tomarlo (por ejemplo, la fecha del recibo)
+# algo más que se dice al tomarlo
 @export var detalle := ""
 
 var texto_pista: String:

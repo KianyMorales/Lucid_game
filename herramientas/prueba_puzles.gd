@@ -151,9 +151,6 @@ func _camino_del_companero() -> void:
 	comprobar(_pista() == "[E] Usar la copia de la llave", "la copia es de la cocina: \"%s\"" % _pista())
 	await _usar()
 	comprobar(cocina.abierta and not estado.tiene_objeto("copia_llave"), "la cocina se abre y la copia se gasta")
-	await _ir_a(Vector2(11.0, 2.0), NORTE)
-	await _mirar_y_usar(escena.get_node("acto_1_objetos/recibo"))
-	comprobar(estado.tiene_objeto("recibo") and _aviso().contains("26/09"), "en la mesa de la cocina está el recibo: \"%s\"" % _aviso())
 
 	print("El gancho del armario")
 	var armario := _puerta("armario")
@@ -180,7 +177,7 @@ func _camino_del_companero() -> void:
 
 	print("Telemetría")
 	var nombres := _eventos().map(func(e): return e.evento)
-	comprobar(nombres.has("mirar") and nombres.has("recuerdo") and nombres.count("objeto_tomado") >= 4,
+	comprobar(nombres.has("mirar") and nombres.has("recuerdo") and nombres.count("objeto_tomado") >= 3,
 			"anota lo que se mira, el recuerdo y los objetos tomados")
 
 

@@ -31,10 +31,6 @@ const OBJETOS := [
 # puzle 1 como un día que pasa (sol, hoja, gota, luna). No dice ningún número.
 const TEXTO_NOTA := "Aquel día empezó con el sol en la ventana. A media mañana, una hoja entró por la rendija y se quedó en la mesa. En la tarde llovió: una gota, después muchas. Y cuando ya era de noche, la luna se asomó a buscarte. Nadie abrió."
 
-const RECIBO := "recibo"
-# la fecha del recibo: el mismo día de la última marca del calendario detenido del estudio
-const FECHA_RECIBO := "Dice 26/09."
-
 
 func _ready() -> void:
 	for dato in OBJETOS:
@@ -63,8 +59,8 @@ func _nota_del_escritorio() -> void:
 	add_child(nota)
 
 
-# En la cocina (se abre con la copia de la llave): una mesa con el recibo de la
-# última compra. Se guarda en el inventario y sirve en el Acto II (los platos).
+# En la cocina (se abre con la copia de la llave): la mesa donde en el Acto II se
+# acumulan los platos (puzle 3).
 func _mesa_de_la_cocina() -> void:
 	var mesa := StaticBody3D.new()
 	mesa.name = "mesa_cocina"
@@ -75,23 +71,10 @@ func _mesa_de_la_cocina() -> void:
 	forma.shape.size = Vector3(1.2, 0.76, 0.8)
 	forma.position.y = 0.38
 	mesa.add_child(forma)
-	_caja(mesa, Vector3(1.2, 0.04, 0.8), Vector3(0, 0.74, 0), Color(0.5, 0.42, 0.34))   # madera: el recibo blanco resalta
+	_caja(mesa, Vector3(1.2, 0.04, 0.8), Vector3(0, 0.74, 0), Color(0.5, 0.42, 0.34))   # madera
 	for x in [-0.55, 0.55]:
 		for z in [-0.35, 0.35]:
 			_caja(mesa, Vector3(0.04, 0.72, 0.04), Vector3(x, 0.36, z), Color(0.6, 0.62, 0.65))
-	var recibo := StaticBody3D.new()
-	recibo.name = RECIBO
-	recibo.set_script(load("res://scripts/objeto_recogible.gd"))
-	recibo.objeto = RECIBO
-	recibo.nombre = Objetos.nombre(RECIBO)
-	recibo.detalle = FECHA_RECIBO
-	recibo.position = mesa.position + Vector3(0.2, 0.77, 0.1)
-	var choque := CollisionShape3D.new()
-	choque.shape = BoxShape3D.new()
-	choque.shape.size = Vector3(0.2, 0.05, 0.25)
-	recibo.add_child(choque)
-	recibo.add_child(Objetos.modelo(RECIBO))
-	add_child(recibo)
 
 
 func _crear(nombre: String, en: Vector2, grados: float, tamano: Vector3, descripcion: String, pensamiento: String) -> void:

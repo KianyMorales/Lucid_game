@@ -47,18 +47,12 @@ func _probar() -> void:
 	var loza_vieja: Color = (lista[0].get_child(0) as MeshInstance3D).mesh.material.albedo_color
 	var loza_nueva: Color = (lista[22].get_child(0) as MeshInstance3D).mesh.material.albedo_color
 	comprobar(loza_vieja.get_luminance() < loza_nueva.get_luminance(), "la loza vieja está más amarillenta")
-	var recibo: Node3D = escena.get_node("acto_1_objetos/recibo")
 	var dentro_de_la_mesa := true
-	var lejos_del_recibo := true
 	for plato: Node3D in lista:
 		var local: Vector3 = plato.position
 		if absf(local.x) > 0.6 - 0.062 or absf(local.z) > 0.4 - 0.062:
 			dentro_de_la_mesa = false
-		var a_recibo := Vector2(plato.global_position.x - recibo.global_position.x, plato.global_position.z - recibo.global_position.z)
-		if a_recibo.length() < 0.1:
-			lejos_del_recibo = false
 	comprobar(dentro_de_la_mesa, "todos quedan dentro de la mesa, sin salirse del borde")
-	comprobar(lejos_del_recibo, "ninguno tapa el recibo")
 
 	print("El cuadro del pasillo del piso 2")
 	var cuadro: Node3D = escena.get_node("cuadro_movil")

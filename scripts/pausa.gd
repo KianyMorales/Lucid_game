@@ -157,11 +157,22 @@ func _crear_menu() -> void:
 	volumen.value_changed.connect(func(valor): _ajustes().cambiar_volumen_general(valor / 100.0))
 	columna.add_child(volumen)
 
+	# la opción y su explicación van juntas, más cerca que el resto del menú
+	var grupo := VBoxContainer.new()
+	grupo.add_theme_constant_override("separation", 2)
+	columna.add_child(grupo)
 	parpadeos = CheckButton.new()
 	parpadeos.text = "Reducir parpadeos"
 	parpadeos.button_pressed = _ajustes().reducir_parpadeos
 	parpadeos.toggled.connect(func(si): _ajustes().cambiar_reducir_parpadeos(si))
-	columna.add_child(parpadeos)
+	grupo.add_child(parpadeos)
+	var explicacion := Label.new()
+	explicacion.text = "Si las luces que parpadean te molestan: el Compañero se ve más estable y aparece suave."
+	explicacion.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	explicacion.max_lines_visible = 2
+	explicacion.add_theme_font_size_override("font_size", 13)
+	explicacion.add_theme_color_override("font_color", Color(1, 1, 1, 0.7))
+	grupo.add_child(explicacion)
 
 	boton_salir = _boton(columna, "Salir del juego", salir)
 
