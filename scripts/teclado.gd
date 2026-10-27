@@ -1,15 +1,16 @@
 extends StaticBody3D
 
-# Teclado de una puerta con código (puzle 1). Al usarlo con E se abre un panel
-# para escribir 4 números (con el mouse o con el teclado). Cada vez que se
-# completan 4 números avisa con la señal "codigo_probado"; el puzle decide si
-# abre. Esc o el botón "Cerrar" cierran el panel.
+# Teclado de una puerta con código (puzle 1) o candado de números (puzle 3). Al
+# usarlo con E se abre un panel para escribir los números (con el mouse o con el
+# teclado). Cada vez que se completan "largo" números avisa con la señal
+# "codigo_probado"; el puzle decide si abre. Esc o el botón "Cerrar" cierran el panel.
+# El puzle puede cambiar "largo", "cartel_texto" y "texto_pista" antes de agregarlo a la escena.
 
 signal abierto
 signal codigo_probado(codigo: String)
 
-const LARGO := 4
-
+var largo := 4
+var cartel_texto := "CÓDIGO"
 var texto_pista := "[E] Usar el teclado"
 var panel: CanvasLayer
 var pantalla: Label
@@ -47,7 +48,7 @@ func _crear_cuerpo() -> void:
 		tecla.position = Vector3(-0.038 + 0.038 * (i % 3), 0.03 - 0.035 * floori(i / 3.0), 0.018)
 		add_child(tecla)
 	var cartel := Label3D.new()
-	cartel.text = "CÓDIGO"
+	cartel.text = cartel_texto
 	cartel.font_size = 24
 	cartel.pixel_size = 0.0015
 	cartel.position = Vector3(0, 0.075, 0.017)
@@ -82,12 +83,12 @@ func cerrar() -> void:
 
 
 func escribir(digito: String) -> void:
-	if not esta_abierto or codigo.length() >= LARGO:
+	if not esta_abierto or codigo.length() >= largo:
 		return
 	codigo += digito
 	mensaje.text = ""
 	_mostrar()
-	if codigo.length() == LARGO:
+	if codigo.length() == largo:
 		var probado := codigo
 		codigo = ""
 		codigo_probado.emit(probado)
@@ -124,7 +125,7 @@ func _input(event: InputEvent) -> void:
 
 func _mostrar() -> void:
 	var texto := ""
-	for i in LARGO:
+	for i in largo:
 		texto += (codigo[i] if i < codigo.length() else "_") + " "
 	pantalla.text = texto.strip_edges()
 

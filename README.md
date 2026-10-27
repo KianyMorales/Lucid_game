@@ -363,6 +363,23 @@ docs/                diseño del juego y capturas para este README
 - **Telemetría:** cuándo llega cada mensaje, si el chat estaba abierto y cuáles leyó la persona al abrirlo.
 - La prueba `herramientas/prueba_mensajes_cortados.gd` tiene 19 comprobaciones. Las 16 pruebas pasan.
 
+### 25. Puzle 3: los platos (tarea 3.7)
+- **La puerta de la escalera** (cocina → cuarto de la escalera) tiene un **candado de dos números** (`scripts/puzle_3.gd`). Es el mismo teclado del puzle 1, que ahora acepta otro largo de código (`scripts/teclado.gd`). En el Acto I el candado no abre.
+- **Con el Compañero:** se cuentan los 23 platos de la mesa, del más viejo al más nuevo, y la clave es **23**. La puerta se abre y el puzle cuenta como del Compañero.
+  - En las ventanas de la cocina, el Compañero mira hacia la mesa.
+  - En el chat, con "¿Me ayudas?", dice "Cuéntalos conmigo." (de la historia).
+- **Las voces**, la primera vez que se usa el candado en el Acto II:
+  - las que ayudan dicen "No mires eso. Hay otra salida.";
+  - unos segundos después, las que confunden dicen "Fue solo ayer. Pon cero uno.".
+- **Con las voces que confunden:** con **01** el candado no abre y suena "Ni eso te sale.". Cuenta como un intento y se puede volver a intentar. Cualquier otro número no abre ni cuenta.
+- **Con las voces que ayudan:** en el lavado hay una **rejilla de ventilación suelta** junto al suelo ("[E] Mover la rejilla suelta").
+  - Por el ducto se llega al cuarto de la escalera: la pantalla queda negra unos segundos ("largo y oscuro") y el personaje sale del otro lado.
+  - El puzle cuenta como de las voces que ayudan y suena "¿Ves? Aquí estás bien.". El candado queda cerrado.
+  - La rejilla del otro lado sirve para volver, sin contar otra vez.
+- La telemetría anota los códigos probados y cada uso del ducto.
+- La prueba `herramientas/prueba_puzle_3.gd` tiene 24 comprobaciones. Las 17 pruebas pasan.
+- **No se pudo probar:** el sonido de arrastrarse por el ducto todavía no existe: por ahora es solo oscuridad. Queda para la tarea de sonidos.
+
 ## Créditos
 
 - Letra de la nota: **Caveat**, de The Caveat Project Authors, con licencia SIL Open Font License 1.1 (`ui/fuentes/caveat_licencia_OFL.txt`).

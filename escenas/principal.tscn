@@ -21,6 +21,7 @@
 [ext_resource type="Script" path="res://scripts/chat.gd" id="19_chat"]
 [ext_resource type="Script" path="res://scripts/cuadro_movil.gd" id="20_cuadro_movil"]
 [ext_resource type="Script" path="res://scripts/mensajes_cortados.gd" id="21_mensajes_cortados"]
+[ext_resource type="Script" path="res://scripts/puzle_3.gd" id="22_puzle_3"]
 
 [sub_resource type="Environment" id="ambiente"]
 background_mode = 1
@@ -402,3 +403,15 @@ script = ExtResource("20_cuadro_movil")
 [node name="mensajes_cortados" type="Node" parent="."]
 script = ExtResource("21_mensajes_cortados")
 chat = NodePath("../chat")
+
+[node name="escalera" parent="puertas" instance=ExtResource("9_puerta")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.25, 0, 1)
+llave = "candado"
+con_llave = true
+aviso_cerrada = "Tiene un candado de dos números."
+
+[node name="puzle_3" type="Node3D" parent="."]
+script = ExtResource("22_puzle_3")
+puerta = NodePath("../puertas/escalera")
+companero = NodePath("../companero")
+superficies = NodePath("../superficies")
