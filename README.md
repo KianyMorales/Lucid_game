@@ -386,6 +386,28 @@ docs/                diseño del juego y capturas para este README
 - **Reducir parpadeos** ahora tiene debajo una explicación corta de para qué sirve.
 - Se ajustaron las pruebas de los puzles y de la erosión.
 
+### 27. Puzle 4: el cuadro que cambia de lugar (tarea 3.8)
+- **Cinco puertas iguales** en el pasillo del piso 2: el ático, el baño con bañera, el cuarto de la TV y los libros, el cuarto vacío y el de huéspedes.
+  - Solo la **tercera a la izquierda** (la de la TV y los libros) lleva adelante. Las otras dicen "No abre.".
+  - La tercera está cerrada hasta seguir un camino (`scripts/puzle_4.gd`).
+- **Las voces**, la primera vez que se entra al pasillo en el Acto II:
+  - las que ayudan dicen "No hace falta salir de aquí. Sigue la línea del piso.";
+  - unos segundos después, las que confunden dicen "Sigue la línea roja.".
+- **Con el Compañero:** cada vez que el cuadro cambia de lugar, donde estuvo la pintura blanca se descascara y aparece un **pedazo de papel tapiz** con parte de un dibujo.
+  - El cuadro recorre primero paredes donde no estuvo (`scripts/cuadro_movil.gd`), así que los pedazos quedan en paredes distintas.
+  - Después de cuatro cambios, los cuatro pedazos forman el **plano del piso 2**. El último tiene una cruz roja en la puerta correcta.
+  - Con el plano completo, la puerta se abre y el puzle cuenta como del Compañero.
+  - El cuadro ahora tiene **vidrio** (un tipo nuevo de superficie, `CUADRO`, casi invisible). El Compañero aparece ahí y **se da vuelta para mirar la pared de atrás**.
+  - En el chat, con "¿Me ayudas?", dice "Mira lo que hay debajo." (de la historia).
+- **Con las voces que ayudan:** una **línea azul** en el piso da una vuelta larga por el pasillo y el rellano y termina en la tercera puerta a la izquierda.
+  - Al llegar al final, la puerta se abre, el puzle cuenta como de las voces que ayudan y suena "¿Ves? Aquí estás bien.".
+  - Desde que se empieza a seguirla, la pared queda blanca: no aparecen más pedazos del plano.
+- **Con las voces que confunden:** una **línea roja** da la vuelta y regresa al comienzo. Al llegar, cuenta el intento y el cuadro ya cambió de lugar otra vez. Se puede volver a intentar.
+- **Con los puzles 3 y 4 resueltos empieza el Acto III.**
+- La telemetría anota cada cambio del cuadro, cada pedazo del plano y cada línea seguida hasta el final.
+- La prueba `herramientas/prueba_puzle_4.gd` tiene 27 comprobaciones, y la del Compañero ahora cuenta 26 superficies. Las 18 pruebas pasan.
+- **Algo a tener en cuenta:** si alguien empieza a seguir la línea azul y la deja, la pared queda blanca igual, y el único camino que le queda es terminar la línea azul. Hay que jugarlo para ver si eso molesta.
+
 ## Créditos
 
 - Letra de la nota: **Caveat**, de The Caveat Project Authors, con licencia SIL Open Font License 1.1 (`ui/fuentes/caveat_licencia_OFL.txt`).
