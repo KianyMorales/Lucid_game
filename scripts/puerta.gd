@@ -84,8 +84,10 @@ func _construir() -> void:
 	var malla := MeshInstance3D.new()
 	malla.mesh = BoxMesh.new()
 	malla.mesh.size = forma.shape.size
+	# blanca y un poco brillante, como las puertas de hospital (tarea 2.6)
 	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(0.86, 0.86, 0.84)
+	material.albedo_color = Color(0.94, 0.95, 0.95)
+	material.roughness = 0.4
 	malla.mesh.material = material
 	hoja.add_child(malla)
 	# la manija
@@ -98,6 +100,17 @@ func _construir() -> void:
 	manija.mesh.material = metal
 	manija.position = Vector3(ancho / 2 - 0.12, -alto / 2 + 1.0, 0)
 	hoja.add_child(manija)
+	# la placa de metal para empujar, a los dos lados, a la altura de la manija
+	var placa := MeshInstance3D.new()
+	placa.mesh = BoxMesh.new()
+	placa.mesh.size = Vector3(0.12, 0.3, 0.054)
+	var acero := StandardMaterial3D.new()
+	acero.albedo_color = Color(0.78, 0.79, 0.8)
+	acero.metallic = 0.7
+	acero.roughness = 0.35
+	placa.mesh.material = acero
+	placa.position = Vector3(ancho / 2 - 0.12, -alto / 2 + 1.25, 0)
+	hoja.add_child(placa)
 	bisagra.rotation.y = deg_to_rad(-GIRO) if abierta else 0.0
 
 

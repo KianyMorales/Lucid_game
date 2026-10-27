@@ -19,7 +19,7 @@ const SUAVIDAD := 1.0
 const CAPA_INICIO_ACTO_2 := 0.25
 const CAPA_FIN_ACTO_2 := 0.5
 const CAPA_ACTO_3 := 0.5
-const MATERIALES := {"gris_pared": 0, "gris_piso": 1, "gris_techo": 2}
+const MATERIALES := {"gris_pared": 0, "gris_piso": 1, "gris_techo": 2, "gris_escalera": 3}
 # los platos y las cartas se ven del todo con esta capa
 const OBJETOS_DEL_TODO := 0.2
 const CARTAS := 8
@@ -90,7 +90,8 @@ func _aplicar() -> void:
 		material.albedo_color.a = alfa
 
 
-# Cambia los materiales grises del greybox por apartamento.gdshader, con el mismo color.
+# Cambia los materiales grises del greybox por apartamento.gdshader: el hospital
+# blanco (tarea 2.6) con la capa real encima.
 func _poner_materiales() -> void:
 	var raiz := get_node_or_null(apartamento)
 	if raiz == null:
@@ -105,8 +106,6 @@ func _poner_materiales() -> void:
 				var nuevo := ShaderMaterial.new()
 				nuevo.shader = load("res://scripts/apartamento.gdshader")
 				nuevo.set_shader_parameter("tipo", MATERIALES[original.resource_name])
-				if original is BaseMaterial3D:
-					nuevo.set_shader_parameter("color_base", original.albedo_color)
 				hechos[original.resource_name] = nuevo
 			malla.set_surface_override_material(i, hechos[original.resource_name])
 

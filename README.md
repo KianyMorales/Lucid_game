@@ -320,6 +320,17 @@ docs/                diseño del juego y capturas para este README
 - La prueba `herramientas/prueba_modelo_companero.gd` tiene 15 comprobaciones, y se ajustó la del holograma. Las 14 pruebas pasan.
 - Si un artista hace un modelo mejor, basta con reemplazar `modelos/companero.glb`, con los mismos nombres de caras y huesos.
 
+### 22. Los materiales del hospital blanco (tarea 2.6)
+- **Sobre el mismo modelo del apartamento** (`scripts/apartamento.gdshader`), dibujado con código:
+  - **Paredes:** pintura blanca satinada, un zócalo gris claro abajo y una franja de protección celeste grisácea a la altura de la cadera, como en los pasillos de hospital.
+  - **Piso:** vinilo en baldosas grandes gris claro (60 cm), con juntas finas, un moteado suave y un poco de brillo.
+  - **Techo:** cielo raso de placas cuadradas blancas con puntitos y su marco. Por debajo de la losa entre los dos pisos también se ve como techo.
+  - **Escalera:** gris claro, con una franja oscura en el borde de cada escalón. La columna del centro queda lisa.
+- **Puertas** (`scripts/puerta.gd`): blancas y un poco brillantes, con una placa de metal para empujar, a los dos lados, sobre la manija.
+- **La capa real sigue encima:** en el Acto II, la humedad, el papel tapiz y el polvo aparecen sobre el hospital, y todo se ve más opaco.
+- La prueba de la capa real ahora revisa los cuatro materiales (paredes, piso, techo y escalera). Las 14 pruebas pasan.
+- **No se pudo probar** con una prueba automática cómo se ve; se revisó con capturas del pasillo, el dormitorio, el techo, la escalera y el pasillo con la capa real.
+
 ## Créditos
 
 - Letra de la nota: **Caveat**, de The Caveat Project Authors, con licencia SIL Open Font License 1.1 (`ui/fuentes/caveat_licencia_OFL.txt`).

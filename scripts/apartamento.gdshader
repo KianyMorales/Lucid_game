@@ -1,21 +1,45 @@
 shader_type spatial;
 
-// Paredes, piso y techo del apartamento (tarea 1.9): el hospital blanco con la
-// "capa real" debajo, el apartamento con semanas de abandono encima.
-// Cuánto se ve la capa real lo decide la variable global "capa_real" (0 a 1,
-// ver capa_real.gd). Con 0 se ve exactamente el color de siempre.
+// Paredes, piso, techo y escalera del apartamento.
+//
+// El hospital blanco (tarea 2.6), que se ve siempre:
+// - Paredes: pintura blanca, un zócalo gris claro abajo y una franja de protección
+//   celeste grisácea a la altura de la cadera, como en los pasillos de hospital.
+// - Piso: vinilo en baldosas grandes gris claro, con juntas finas y un moteado suave.
+// - Techo: cielo raso de placas cuadradas blancas, con su marco y puntitos.
+// - Escalera: gris claro, con una franja oscura en el borde de cada escalón.
+//
+// La "capa real" encima (tarea 1.9): el apartamento con semanas de abandono.
+// Cuánto se ve lo decide la variable global "capa_real" (0 a 1, ver capa_real.gd).
+// Con 0 se ve solo el hospital.
 //
 // - Paredes: manchas de humedad que suben desde el piso, y papel tapiz con
 //   flores que se asoma donde la pintura blanca se descascara.
-// - Piso: polvo.
+// - Piso y escalones: polvo.
 // - Techo: manchas de humedad.
 // Todo se dibuja con código (ruido) mientras no haya texturas de un artista.
 
 global uniform float capa_real;
 
-uniform int tipo = 0;   // 0 = pared, 1 = piso, 2 = techo
-uniform vec4 color_base : source_color = vec4(0.72, 0.72, 0.7, 1.0);
+uniform int tipo = 0;   // 0 = pared, 1 = piso, 2 = techo, 3 = escalera
 uniform float alto_piso = 3.0;   // metros entre un piso y el otro
+uniform float alto_escalon = 0.1765;   // 3 m en 17 escalones
+// el eje de la escalera de caracol (en Godot) y su columna: la franja va solo en los escalones
+uniform vec2 centro_escalera = vec2(5.25, -0.5);
+uniform float radio_columna = 0.3;
+
+// el hospital
+const vec3 BLANCO_PARED = vec3(0.93, 0.94, 0.95);
+const vec3 ZOCALO = vec3(0.74, 0.76, 0.78);
+const vec3 FRANJA = vec3(0.6, 0.71, 0.77);        // celeste grisáceo
+const vec3 VINILO = vec3(0.8, 0.82, 0.83);
+const vec3 PLACA_TECHO = vec3(0.95, 0.95, 0.94);
+const vec3 MARCO_TECHO = vec3(0.8, 0.81, 0.82);
+const vec3 ESCALON = vec3(0.8, 0.8, 0.82);
+const vec3 ANTIDESLIZANTE = vec3(0.35, 0.37, 0.4);
+const float BALDOSA = 0.6;   // metros, en el piso y en el techo
+
+// la capa real
 
 const vec3 COLOR_HUMEDAD = vec3(0.55, 0.47, 0.33);
 const vec3 COLOR_POLVO = vec3(0.47, 0.44, 0.39);
@@ -43,19 +67,65 @@ float manchas(vec2 p) {
 	return ruido(p) * 0.55 + ruido(p * 2.1 + 7.3) * 0.3 + ruido(p * 4.3 + 1.7) * 0.15;
 }
 
+// 1 sobre las juntas de una grilla de ese tamaño, 0 en el resto (con borde suave)
+float junta(vec2 p, float tamano, float ancho) {
+	vec2 d = abs(fract(p / tamano + 0.5) - 0.5) * tamano;
+	return 1.0 - smoothstep(ancho * 0.5, ancho, min(d.x, d.y));
+}
+
+
+vec3 hospital_pared(float altura) {
+	vec3 color = BLANCO_PARED;
+	// el zócalo, con una línea más oscura arriba
+	color = mix(color, ZOCALO, 1.0 - step(0.12, altura));
+	color *= 1.0 - 0.12 * (1.0 - smoothstep(0.0, 0.006, abs(altura - 0.12)));
+	// la franja de protección, con sus bordes un poco más oscuros
+	float franja = step(0.85, altura) * (1.0 - step(1.0, altura));
+	color = mix(color, FRANJA, franja);
+	color *= 1.0 - 0.15 * (1.0 - smoothstep(0.0, 0.008, min(abs(altura - 0.85), abs(altura - 1.0))));
+	return color;
+}
+
+
+vec3 hospital_piso(vec2 p) {
+	// cada baldosa con un tono apenas distinto, moteado fino y juntas
+	vec3 color = VINILO * (0.97 + 0.04 * azar(floor(p / BALDOSA)));
+	color *= 0.96 + 0.05 * azar(floor(p * 60.0));
+	color *= 0.97 + 0.04 * ruido(p * 3.0);
+	return mix(color, VINILO * 0.72, junta(p, BALDOSA, 0.008));
+}
+
+
+vec3 hospital_techo(vec2 p) {
+	// placas con puntitos (los agujeros del cielo raso) y el marco de metal
+	vec3 color = PLACA_TECHO * (1.0 - 0.07 * step(0.9, azar(floor(p * 70.0))));
+	return mix(color, MARCO_TECHO, junta(p, BALDOSA, 0.02));
+}
+
+
 void vertex() {
 	pos_mundo = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	normal_mundo = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 }
 
 void fragment() {
-	vec3 color = color_base.rgb;
 	float capa = clamp(capa_real, 0.0, 1.0);
+	bool arriba = normal_mundo.y > 0.5;
+	bool abajo = normal_mundo.y < -0.5;
+	// la losa entre los dos pisos usa el material del piso: por debajo es el techo del piso 1
+	int cual = tipo;
+	if (tipo == 1 && abajo) {
+		cual = 2;
+	}
+	vec3 color;
+	float rugosidad = 0.9;
 
-	if (tipo == 0) {
+	if (cual == 0) {
 		// a lo largo de la pared (las paredes van de norte a sur o de este a oeste)
 		float u = abs(normal_mundo.x) > 0.5 ? pos_mundo.z : pos_mundo.x;
 		float altura = mod(pos_mundo.y + 0.001, alto_piso);
+		color = hospital_pared(altura);
+		rugosidad = altura < 0.12 ? 0.6 : 0.45;   // pintura satinada: brilla un poco
 
 		// el papel tapiz: rayas suaves y flores, donde la pintura se descascara
 		float pintura = manchas(vec2(u * 0.7 + 13.0, pos_mundo.y * 0.7));
@@ -76,11 +146,28 @@ void fragment() {
 
 		// un poco de polvo y grisura en todo
 		color = mix(color, color * 0.85 + 0.04, capa * 0.5 * manchas(pos_mundo.xy * 0.5 + pos_mundo.zy * 0.5));
-	} else if (tipo == 1) {
+	} else if (cual == 1 || (cual == 3 && arriba)) {
+		if (cual == 1) {
+			color = hospital_piso(pos_mundo.xz);
+			rugosidad = 0.35;   // el vinilo brilla
+		} else {
+			color = ESCALON;
+			rugosidad = 0.6;
+		}
 		// el polvo del piso, más espeso en unos lugares que en otros
 		float polvo = manchas(pos_mundo.xz * 1.5);
 		color = mix(color, COLOR_POLVO, capa * (0.35 + 0.55 * polvo));
+	} else if (cual == 3) {
+		// el frente y los costados de los escalones: la franja oscura arriba, en el borde
+		color = ESCALON;
+		bool escalon = length(pos_mundo.xz - centro_escalera) > radio_columna && pos_mundo.y < alto_piso - 0.05;
+		if (!abajo && escalon) {
+			float en_el_escalon = mod(pos_mundo.y + 0.001, alto_escalon);
+			color = mix(color, ANTIDESLIZANTE, step(alto_escalon - 0.03, en_el_escalon));
+		}
+		rugosidad = 0.6;
 	} else {
+		color = hospital_techo(pos_mundo.xz);
 		// manchas de humedad en el techo
 		float h = manchas(pos_mundo.xz * 0.6 + 4.0);
 		float mancha = smoothstep(1.0 - capa * 0.8, 1.1 - capa * 0.8, h);
@@ -88,5 +175,6 @@ void fragment() {
 	}
 
 	ALBEDO = color;
-	ROUGHNESS = 0.9;
+	// con la capa real, todo se ve más opaco
+	ROUGHNESS = mix(rugosidad, 0.95, capa);
 }

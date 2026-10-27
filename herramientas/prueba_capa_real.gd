@@ -45,7 +45,7 @@ func _probar() -> void:
 			if material is ShaderMaterial and material.shader.resource_path == "res://scripts/apartamento.gdshader":
 				con_shader += 1
 				tipos[material.get_shader_parameter("tipo")] = true
-	comprobar(tipos.size() == 3, "paredes, piso y techo usan apartamento.gdshader (%d superficies)" % con_shader)
+	comprobar(tipos.size() == 4, "paredes, piso, techo y escalera usan apartamento.gdshader (%d superficies)" % con_shader)
 
 	print("Acto I: solo el hospital")
 	capa.aplicar_ya()
