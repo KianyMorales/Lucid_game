@@ -408,6 +408,36 @@ docs/                diseño del juego y capturas para este README
 - La prueba `herramientas/prueba_puzle_4.gd` tiene 27 comprobaciones, y la del Compañero ahora cuenta 26 superficies. Las 18 pruebas pasan.
 - **Algo a tener en cuenta:** si alguien empieza a seguir la línea azul y la deja, la pared queda blanca igual, y el único camino que le queda es terminar la línea azul. Hay que jugarlo para ver si eso molesta.
 
+### 28. Un Compañero que ayuda de verdad (chat y puzle 4)
+- **Por qué:** al jugar, el puzle 4 no se entendía y el chat confundía más de lo que ayudaba. Las conversaciones eran de dos o tres frases y la ayuda se ofrecía una sola vez por acto.
+- **El menú, que siempre está** (`scripts/chat.gd`, `scripts/companero_respuestas.gd`): al abrir el chat, y después de cada conversación ("¿Algo más?"), hay tres opciones:
+  - **"¿Me ayudas?"**: la ayuda del puzle en el que está la persona;
+  - **"¿Podemos hablar?"**: la próxima conversación del acto;
+  - **"Nada, gracias."**: se despide sin insistir.
+
+  Lo que tiene que decir sí o sí (el saludo del acto, un recuerdo, la niebla, el recuerdo del comedor) sale primero, aunque haya quedado el menú esperando.
+- **Ayuda por niveles** (`scripts/companero_dialogos.gd`):
+  - cada puzle tiene **4 niveles**, de la pista suave de la historia hasta casi la respuesta;
+  - con "No entiendo." pasa al siguiente nivel y con "Gracias." vuelve al menú;
+  - se puede pedir siempre, y la próxima vez retoma la última pista que vio.
+
+  **La ayuda sabe dónde está la persona:** en el Acto II empieza diciendo dónde está el candado; en el puzle 2 sabe si ya tiene el gancho; en el puzle 4 cuenta cuántos pedazos lleva o si está siguiendo la línea azul. En el celular dice solo "Lee lo que no llegó.", como en la historia.
+- **Conversaciones más largas y más conversaciones:** cada acto tiene un saludo y entre 4 y 7 conversaciones para "¿Podemos hablar?". Muchas tienen dos o tres intercambios, y el Compañero contesta con más de una frase.
+- **Recuerda lo que se respondió:**
+  - algunas conversaciones salen solo si antes pasó algo: si la persona le pidió que la dejara en paz, si dijo que tenía miedo o si ya llegaron los mensajes cortados;
+  - el saludo del menú cambia si la persona se viene acercando ("Me alegra verte de nuevo.") o alejando ("No voy a insistir. Igual sigo aquí.").
+- **Las mejoras del puzle 4** (`scripts/puzle_4.gd`):
+  - cada pedazo se mira con E ("[E] Mirar el pedazo") y abre el plano con todo lo juntado; lo que falta se ve blanco y abajo dice "Pedazos: 2 de 4";
+  - en el vidrio del cuadro, el Compañero mira hacia donde quedó el último pedazo; sin pedazos mira hacia abajo, a la pared;
+  - con el plano completo, o al terminar la línea azul, la tercera puerta queda sin llave y la persona la abre con E.
+- **Telemetría:** cada vez que la persona pide ayuda (el puzle y el nivel) y cada vez que mira el plano.
+- **Pruebas:**
+  - `herramientas/prueba_chat.gd` ahora tiene 49 comprobaciones; también revisa todos los textos (pasos, opciones, género, frases de la historia y los 4 niveles de ayuda);
+  - `herramientas/prueba_puzle_4.gd` tiene 33.
+
+  Las 18 pruebas pasan.
+- Los textos nuevos se aprobaron el 27/10/2026.
+
 ## Créditos
 
 - Letra de la nota: **Caveat**, de The Caveat Project Authors, con licencia SIL Open Font License 1.1 (`ui/fuentes/caveat_licencia_OFL.txt`).

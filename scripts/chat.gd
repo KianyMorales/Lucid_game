@@ -7,6 +7,8 @@ extends CanvasLayer
 #   el equipo, con un clic o con las teclas 1, 2 y 3. No hay modelo de lenguaje:
 #   las conversaciones están en companero_dialogos.gd y companero_respuestas.gd
 #   decide cuál sale cada vez.
+# - Después de cada conversación vuelve el menú ("¿Algo más?"): siempre se puede
+#   pedir ayuda ("¿Me ayudas?"), seguir hablando o despedirse ("Nada, gracias.").
 # - Los mensajes del Compañero van a la izquierda y los de la persona a la derecha.
 # - Mientras el Compañero "escribe", se ve «escribiendo…» con puntitos que se
 #   mueven despacio; tarda más cuanto más larga es la frase.
@@ -106,9 +108,12 @@ func abrir() -> void:
 	if not _cortados_sin_leer.is_empty():
 		_registrar("mensajes_cortados_leidos", {"numeros": _cortados_sin_leer.duplicate()})
 		_cortados_sin_leer.clear()
-	# si no hay una conversación a medias, empieza la que toca
-	if conversacion == "" and not escribiendo:
-		empezar(respuestas.siguiente())
+	# si no hay una conversación a medias, empieza la que toca. Si quedó el menú
+	# esperando y ahora hay algo que decir (un recuerdo, la niebla...), eso va primero.
+	var toca: String = respuestas.siguiente()
+	if not escribiendo and (conversacion == "" or (conversacion == "menu" and toca != "menu")):
+		_mostrar_opciones([])
+		empezar(toca)
 
 
 func cerrar() -> void:
@@ -124,12 +129,12 @@ func cerrar() -> void:
 
 
 func empezar(id: String) -> void:
+	respuestas.empezar(id)
 	_datos = respuestas.conversacion(id)
 	if _datos.is_empty():
 		return
-	conversacion = id
-	respuestas.empezar(id)
-	_registrar("conversacion", {"id": id, "acto": _acto()})
+	conversacion = _datos.get("nombre", id)
+	_registrar("conversacion", {"id": conversacion, "acto": _acto()})
 	_ir_a("inicio")
 
 
@@ -143,13 +148,18 @@ func elegir(numero: int) -> void:
 	var opcion: Dictionary = opciones[numero]
 	_registrar("opcion_elegida", {"conversacion": conversacion, "paso": paso, "opcion": numero,
 			"actitud": opcion.actitud, "segundos_para_elegir": snappedf(_ahora() - _desde, 0.1)})
+	respuestas.anotar(opcion)
 	_mostrar_opciones([])
 	_agregar("persona", opcion.texto)
-	_ir_a(opcion.va)
+	if opcion.has("empieza"):
+		empezar(opcion.empieza)
+	else:
+		_ir_a(opcion.va)
 
 
 # El Compañero dice las frases de ese paso y después aparecen las opciones.
-# Sin opciones, la conversación termina.
+# Sin opciones, la conversación termina y vuelve el menú ("¿Algo más?"), salvo
+# que la persona se haya despedido ("fin").
 func _ir_a(siguiente: String) -> void:
 	paso = siguiente
 	var datos: Dictionary = _datos.pasos[paso]
@@ -159,6 +169,8 @@ func _ir_a(siguiente: String) -> void:
 	_mostrar_opciones(opciones)
 	if opciones.is_empty():
 		conversacion = ""
+		if not datos.get("fin", false):
+			empezar("menu_mas")
 
 
 # El Compañero escribe un mensaje: primero «escribiendo…» y después el texto.

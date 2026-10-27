@@ -7,13 +7,15 @@ extends Node3D
 # - Camino del Compañero: donde estuvo el cuadro (cuadro_movil.gd), la pintura
 #   blanca se descascara y deja ver un pedazo del papel tapiz con parte de un
 #   dibujo. Después de cuatro cambios, los cuatro pedazos juntos forman el plano
-#   del piso 2, con una marca en la puerta correcta: entonces esa puerta se abre.
-#   El Compañero aparece en el vidrio del cuadro y se da vuelta para mirar la
-#   pared de atrás; en el chat: "Mira lo que hay debajo."
+#   del piso 2, con una marca en la puerta correcta: entonces esa puerta queda sin
+#   llave y la persona la abre con E.
+#   Cada pedazo se puede mirar con E: se abre el plano con todo lo juntado. El
+#   Compañero aparece en el vidrio del cuadro y mira hacia donde quedó el último
+#   pedazo; en el chat, la ayuda por niveles empieza con "Mira lo que hay debajo."
 # - Camino de las voces que ayudan: "No hace falta salir de aquí. Sigue la línea
 #   del piso." Una línea azul da una vuelta larga por el pasillo y el rellano y
-#   termina en la puerta correcta: al llegar al final, se abre. Desde ese momento
-#   la pared queda blanca: no aparecen más pedazos.
+#   termina en la puerta correcta: al llegar al final, queda sin llave. Desde que
+#   se empieza a seguirla, la pared queda blanca: no aparecen más pedazos.
 # - Camino de las voces que confunden: "Sigue la línea roja." La línea roja da la
 #   vuelta y regresa al comienzo; al llegar, el cuadro ya cambió de lugar otra vez.
 #   Se puede volver a intentar.
@@ -63,10 +65,17 @@ var lineas := {}                   # "azul"/"roja" -> Node3D
 
 var _avance := {"azul": 0, "roja": 0}
 var _voces_dichas := false
+var _ultimo_pedazo := -1           # el lugar donde quedó el último pedazo
+var _visor: CanvasLayer
+var _visor_imagen: TextureRect
+var _visor_texto: Label
+var visor_abierto := false
 
 
 func _ready() -> void:
+	add_to_group("puzle_4")
 	plano = dibujar_plano()
+	_crear_visor()
 	lineas.azul = _pintar_linea("linea_azul", LINEA_AZUL, AZUL, 0.0)
 	lineas.roja = _pintar_linea("linea_roja", LINEA_ROJA, ROJO, 0.001)
 	_cuadro().cambio_de_lugar.connect(_al_cambiar_el_cuadro)
@@ -83,7 +92,29 @@ func _activo() -> bool:
 
 func _al_cambiar_de_acto(numero: int) -> void:
 	if numero == 2 and not esta_resuelto():
-		_companero().poner_gesto(_cuadro().vidrio, "mirar_atras")
+		_actualizar_gesto()
+
+
+# El Compañero, en el vidrio del cuadro, mira hacia donde quedó el último pedazo
+# (a un lado o al otro de la imagen). Si todavía no hay pedazos, o el pedazo está
+# en la pared de enfrente, mira hacia abajo: a la pared, debajo del cuadro.
+func _actualizar_gesto() -> void:
+	var vidrio: Node3D = _cuadro().vidrio
+	if not _activo():
+		_companero().quitar_gesto(vidrio)
+		return
+	_companero().poner_gesto(vidrio, gesto_hacia_el_pedazo())
+
+
+func gesto_hacia_el_pedazo() -> String:
+	if _ultimo_pedazo < 0:
+		return "mirar_abajo"
+	var cuadro_en: Transform3D = Cuadro.transform_de(_cuadro().lugar)
+	var hacia: Vector3 = Cuadro.transform_de(_ultimo_pedazo).origin - cuadro_en.origin
+	var de_lado := hacia.normalized().dot(cuadro_en.basis.x)
+	if absf(de_lado) < 0.5:
+		return "mirar_abajo"
+	return "mirar_derecha" if de_lado > 0.0 else "mirar_izquierda"
 
 
 func _physics_process(_delta: float) -> void:
@@ -134,9 +165,12 @@ func avance(color: String) -> int:
 
 func _al_cambiar_el_cuadro(_lugar: int, anterior: int) -> void:
 	if not _activo() or pared_blanca or pedazos >= PEDAZOS:
+		_actualizar_gesto()
 		return
 	_pintar_pedazo(anterior, pedazos)
 	pedazos += 1
+	_ultimo_pedazo = anterior
+	_actualizar_gesto()
 	_registrar("pedazo_del_plano", {"numero": pedazos})
 	if pedazos == PEDAZOS:
 		_resolver(_estado().COMPANERO)
@@ -147,7 +181,8 @@ func _resolver(camino: String) -> void:
 		return
 	_estado().resolver_puzle(PUZLE, camino)
 	_companero().quitar_gesto(_cuadro().vidrio)
-	get_node(puerta).desbloquear(true)
+	# la puerta queda sin llave: la abre la persona con E, sabiendo cuál era
+	get_node(puerta).desbloquear(false)
 	if camino == _estado().VOCES_AYUDAN:
 		_decir("aqui_estas_bien")
 
@@ -200,9 +235,22 @@ func imagen_del_pedazo(numero: int) -> Image:
 	return pedazo
 
 
+# El pedazo en la pared, donde estuvo el cuadro. Se mira con E: se abre el plano
+# con todo lo que se juntó.
 func _pintar_pedazo(lugar: int, numero: int) -> void:
+	var pedazo := StaticBody3D.new()
+	pedazo.name = "pedazo_%d" % (numero + 1)
+	pedazo.set_script(load("res://scripts/interactuable.gd"))
+	pedazo.texto_pista = "[E] Mirar el pedazo"
+	pedazo.transform = Cuadro.transform_de(lugar)
+	pedazo.position += pedazo.transform.basis.z * -0.004   # pegado a la pared, detrás de donde estaba el cuadro
+	add_child(pedazo)
+	pedazo.presionado.connect(abrir_visor)
+	var forma := CollisionShape3D.new()
+	forma.shape = BoxShape3D.new()
+	forma.shape.size = Vector3(0.86, 0.64, 0.02)
+	pedazo.add_child(forma)
 	var malla := MeshInstance3D.new()
-	malla.name = "pedazo_%d" % (numero + 1)
 	malla.mesh = QuadMesh.new()
 	malla.mesh.size = Vector2(0.86, 0.64)
 	var material := StandardMaterial3D.new()
@@ -211,9 +259,88 @@ func _pintar_pedazo(lugar: int, numero: int) -> void:
 	material.alpha_scissor_threshold = 0.5
 	material.roughness = 0.95
 	malla.mesh.material = material
-	malla.transform = Cuadro.transform_de(lugar)
-	malla.position += malla.transform.basis.z * -0.004   # pegado a la pared, detrás de donde estaba el cuadro
-	add_child(malla)
+	pedazo.add_child(malla)
+
+
+# ------------------------------------------------------------------
+# el plano juntado: se abre al mirar un pedazo con E
+# ------------------------------------------------------------------
+
+# El plano con los pedazos encontrados; lo que falta se ve como pintura blanca.
+func imagen_juntada() -> Image:
+	var imagen := Image.create(plano.get_width(), plano.get_height(), false, Image.FORMAT_RGBA8)
+	imagen.fill(Color(0.95, 0.95, 0.94))
+	var tamano := Vector2i(floori(plano.get_width() / 2.0), floori(plano.get_height() / 2.0))
+	for numero in pedazos:
+		var celda: Vector2i = ORDEN_DE_PEDAZOS[numero]
+		imagen.blit_rect(plano, Rect2i(celda * tamano, tamano), celda * tamano)
+	return imagen
+
+
+func abrir_visor() -> void:
+	if visor_abierto:
+		return
+	visor_abierto = true
+	_visor_imagen.texture = ImageTexture.create_from_image(imagen_juntada())
+	_visor_texto.text = "Pedazos: %d de %d" % [pedazos, PEDAZOS]
+	_visor.visible = true
+	_jugador_bloqueado(true)
+	_registrar("plano_mirado", {"pedazos": pedazos})
+
+
+func cerrar_visor() -> void:
+	if not visor_abierto:
+		return
+	visor_abierto = false
+	_visor.visible = false
+	_jugador_bloqueado(false)
+
+
+func _input(event: InputEvent) -> void:
+	if not visor_abierto:
+		return
+	var cierra: bool = event.is_action_pressed("interact") or event.is_action_pressed("quit") \
+			or (event is InputEventMouseButton and event.pressed)
+	if cierra:
+		cerrar_visor()
+		get_viewport().set_input_as_handled()
+
+
+func _crear_visor() -> void:
+	_visor = CanvasLayer.new()
+	_visor.layer = 8
+	_visor.visible = false
+	add_child(_visor)
+	var fondo := ColorRect.new()
+	fondo.color = Color(0, 0, 0, 0.6)
+	fondo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_visor.add_child(fondo)
+	var centro := CenterContainer.new()
+	centro.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_visor.add_child(centro)
+	var columna := VBoxContainer.new()
+	columna.add_theme_constant_override("separation", 10)
+	centro.add_child(columna)
+	_visor_imagen = TextureRect.new()
+	_visor_imagen.custom_minimum_size = Vector2(512, 448)
+	_visor_imagen.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_visor_imagen.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	columna.add_child(_visor_imagen)
+	_visor_texto = Label.new()
+	_visor_texto.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	columna.add_child(_visor_texto)
+	var ayuda := Label.new()
+	ayuda.text = "E, Esc o clic: cerrar"
+	ayuda.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	ayuda.add_theme_font_size_override("font_size", 13)
+	ayuda.modulate = Color(1, 1, 1, 0.7)
+	columna.add_child(ayuda)
+
+
+func _jugador_bloqueado(si: bool) -> void:
+	var jugador := get_tree().get_first_node_in_group("jugador")
+	if jugador:
+		jugador.bloqueado = si
 
 
 # ------------------------------------------------------------------

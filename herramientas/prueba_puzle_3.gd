@@ -43,7 +43,7 @@ func _probar() -> void:
 	var platos: Node = escena.get_node("capa_real/platos")
 	var cuantos := platos.get_children().filter(func(n): return String(n.name).begins_with("plato_")).size()
 	comprobar(puzle.CODIGO_COMPANERO == str(cuantos), "la clave del Compañero es la cantidad de platos (%d)" % cuantos)
-	comprobar(CompaneroDialogos.PISTAS.platos == "Cuéntalos conmigo.", "en el chat, la pista de la historia: \"Cuéntalos conmigo.\"")
+	comprobar("Cuéntalos conmigo." in CompaneroDialogos.AYUDA.platos, "en la ayuda del chat está la pista de la historia: \"Cuéntalos conmigo.\"")
 	_probar_codigo("23")
 	comprobar(not puerta.abierta and not puzle.esta_resuelto(), "en el Acto I el candado no abre todavía")
 	puzle.candado.cerrar()
