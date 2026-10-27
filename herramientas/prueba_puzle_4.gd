@@ -6,6 +6,11 @@ extends SceneTree
 const CENTRO := Vector2(7.0, 6.0)
 const PASILLO := Vector2(6.75, 3.0)
 const RELLANO := Vector2(9.0, 6.5)
+# el centro de cada cuarto del piso 2 (para ir a buscar el cuadro)
+const CENTROS := {
+	"pasillo_alto": Vector2(6.75, 3.0), "atico": Vector2(3.0, 2.5), "bano_banera": Vector2(4.5, 7.0),
+	"cuarto_vacio": Vector2(10.75, 2.5), "huespedes": Vector2(10.75, 10.0),
+}
 
 var fallas := 0
 var total := 0
@@ -42,18 +47,20 @@ func _probar() -> void:
 	await _cargar()
 
 	print("Las cinco puertas iguales")
-	var puertas: Array = ["atico", "bano_banera", "tv_libros", "cuarto_vacio", "huespedes"].map(func(n): return escena.get_node("puertas/" + n))
-	comprobar(puertas.all(func(p): return p.con_llave and not p.abierta and p.global_position.y > 2.9), "hay cinco puertas cerradas en el pasillo del piso 2")
+	var laterales: Array = ["atico", "bano_banera", "cuarto_vacio", "huespedes"].map(func(n): return escena.get_node("puertas/" + n))
+	comprobar(laterales.all(func(p): return not p.con_llave and p.global_position.y > 2.9), "las cuatro de los cuartos sin salida se abren")
 	var tercera: Vector2 = Vector2(puerta.global_position.x + CENTRO.x, CENTRO.y - puerta.global_position.z)
-	comprobar(tercera.distance_to(Vector2(6.0, 10.5)) < 0.1, "la correcta es la tercera a la izquierda (la de la TV y los libros)")
-	puertas[0].interactuar()
+	comprobar(puerta.con_llave and tercera.distance_to(Vector2(6.0, 10.5)) < 0.1, "la que lleva adelante, la tercera a la izquierda, está cerrada")
+	puerta.interactuar()
 	await _cuadros(2)
-	comprobar(not puertas[0].abierta and escena.get_node("interfaz").aviso.text == "No abre.", "las otras dicen \"No abre.\"")
+	comprobar(not puerta.abierta and escena.get_node("interfaz").aviso.text == "No abre.", "y dice \"No abre.\"")
 
-	print("Acto II: las voces y el Compañero")
+	print("Acto II: las voces, la oscuridad y el Compañero")
+	estado.empezar_acto(2)
 	estado.resolver_puzle("platos", "companero")   # el puzle 3 ya está resuelto
 	await _cuadros(2)
-	estado.empezar_acto(2)
+	comprobar(not escena.get_node("luces/piso_2/atico").encendido and not escena.get_node("luces/piso_2/cuarto_vacio").encendido, "el ático y el cuarto vacío empiezan a oscuras")
+	comprobar(escena.get_node("luces/piso_2/huespedes").encendido, "los otros cuartos tienen luz")
 	await _ir_a(PASILLO)
 	comprobar(_sonando("a2_linea_piso"), "al entrar al pasillo: \"No hace falta salir de aquí. Sigue la línea del piso.\"")
 	await _segundos(puzle.SEGUNDOS_ENTRE_VOCES + 0.3)
@@ -61,41 +68,118 @@ func _probar() -> void:
 	var companero: Node3D = escena.get_node("companero")
 	companero.ir_a(cuadro.vidrio)
 	await _cuadros(2)
-	comprobar(companero.gesto_actual() == "mirar_abajo", "sin pedazos, en el vidrio del cuadro el Compañero mira hacia abajo, a la pared")
-	comprobar(CompaneroDialogos.AYUDA.cuadro[0] == "Mira lo que hay debajo.", "en el chat, la primera ayuda es la de la historia: \"Mira lo que hay debajo.\"")
+	comprobar(cuadro.cuarto() == "pasillo_alto" and companero.gesto_actual() == "mirar_abajo", "el cuadro empieza en el pasillo; el Compañero, en su vidrio, mira hacia abajo")
 	comprobar(puzle.lineas.azul.get_child_count() == puzle.LINEA_AZUL.size() - 1 and puzle.lineas.roja.get_child_count() == puzle.LINEA_ROJA.size() - 1, "en el piso están la línea azul y la línea roja")
 
-	print("Con el Compañero: el plano en cuatro pedazos")
-	var lugares: Array = []
-	for i in 4:
-		lugares.append(cuadro.lugar)
-		await _ir_a(RELLANO)
-		await _ir_a(PASILLO)
-		comprobar(puzle.pedazos == i + 1 and puzle.has_node("pedazo_%d" % (i + 1)), "el cuadro cambia de lugar y donde estuvo aparece el pedazo %d" % (i + 1))
-		if i == 0:
-			var pedazo: StaticBody3D = puzle.get_node("pedazo_1")
-			comprobar(pedazo.texto_pista == "[E] Mirar el pedazo", "el pedazo se puede mirar con E")
-			companero.ir_a(cuadro.vidrio)
-			await _cuadros(2)
-			comprobar(companero.gesto_actual() == puzle.gesto_hacia_el_pedazo() and companero.gesto_actual() != "", "el Compañero mira hacia donde quedó el pedazo (%s)" % companero.gesto_actual())
-			pedazo.interactuar()
-			await _cuadros(2)
-			comprobar(puzle.visor_abierto and jugador.bloqueado and puzle._visor_texto.text == "Pedazos: 1 de 4", "al mirarlo se abre el plano con lo juntado: \"%s\"" % puzle._visor_texto.text)
-			comprobar(_rojos(puzle.imagen_juntada()) == 0, "con un pedazo todavía no se ve la marca")
-			puzle.cerrar_visor()
-	var distintos := {}
-	for l in lugares:
-		distintos[l] = true
-	comprobar(distintos.size() == 4, "los cuatro pedazos quedan en cuatro paredes distintas")
-	comprobar(_rojos(puzle.imagen_juntada()) > 50, "con los cuatro, el plano juntado muestra la cruz roja")
-	comprobar(_rojos(puzle.imagen_del_pedazo(3)) > 50 and _rojos(puzle.imagen_del_pedazo(0)) == 0, "el último pedazo tiene la marca roja de la puerta")
-	await _segundos(1.0)
-	comprobar(puzle.esta_resuelto() and estado.conteo_confianza[estado.COMPANERO] == 2, "con el plano completo, el puzle cuenta como del Compañero")
-	comprobar(not puerta.con_llave and not puerta.abierta, "la tercera puerta a la izquierda queda sin llave, pero no se abre sola")
+	print("Con el Compañero: buscar el cuadro en los cuartos")
+	await _ir_a(RELLANO)
+	comprobar(cuadro.cuarto() != "pasillo_alto" and puzle.pedazos == 1 and puzle.has_node("pedazo_1"), "al salir del pasillo, el cuadro se esconde en un cuarto (%s) y deja el pedazo 1" % cuadro.cuarto())
+	await _ir_a(CENTROS.pasillo_alto)
+	await _ir_a(RELLANO)
+	comprobar(puzle.pedazos == 1, "si no se lo encuentra, no se mueve")
+	var cuartos: Array = ["pasillo_alto"]
+	for i in 3:
+		var donde: String = cuadro.cuarto()
+		comprobar(not donde in cuartos, "está en un cuarto donde todavía no estuvo (%s)" % donde)
+		cuartos.append(donde)
+		await _ir_a(CENTROS[donde])   # lo encuentra
+		await _ir_a(PASILLO)          # y sale
+		comprobar(puzle.pedazos == i + 2, "al encontrarlo y salir del cuarto, deja el pedazo %d" % (i + 2))
+	comprobar(cuadro.visitas == 4, "hubo que encontrarlo cuatro veces")
+	var pedazo: StaticBody3D = puzle.get_node("pedazo_1")
+	comprobar(pedazo.texto_pista == "[E] Mirar el pedazo", "cada pedazo se puede mirar con E")
+	comprobar(puzle.gesto_hacia_el_pedazo() in ["mirar_derecha", "mirar_izquierda", "mirar_abajo"], "el Compañero mira hacia donde quedó el último pedazo (%s)" % puzle.gesto_hacia_el_pedazo())
+	comprobar(not puzle.esta_resuelto() and puerta.con_llave, "con los cuatro pedazos sueltos todavía no se resuelve")
+
+	print("Armar el plano")
+	pedazo.interactuar()
+	await _cuadros(2)
+	comprobar(puzle.visor_abierto and jugador.bloqueado and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE, "al mirar un pedazo se abre el plano para armarlo")
+	comprobar(puzle._sueltos.get_children().filter(func(s): return s.visible).size() == 4, "los cuatro pedazos están sueltos, abajo")
+	# la rueda gira cada pedazo suelto, uno tras otro, sin que se borren y se vuelvan a crear
+	var rueda_abajo := InputEventMouseButton.new()
+	rueda_abajo.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	rueda_abajo.pressed = true
+	var giran_todos := true
+	for p in 4:
+		var suelto: Control = puzle._sueltos.get_child(p)
+		var antes: int = puzle.giro[p]
+		for vuelta in 4:
+			puzle._al_tocar_suelto(rueda_abajo, p)
+			if vuelta == 0:
+				giran_todos = giran_todos and puzle.giro[p] == (antes + 1) % 4
+		giran_todos = giran_todos and puzle.giro[p] == antes and puzle._sueltos.get_child(p) == suelto
+	comprobar(giran_todos, "la rueda gira cualquiera de los cuatro pedazos sueltos")
+	# con las flechas se elige el pedazo y con R se gira
+	comprobar(puzle.seleccionado == 0, "al abrir el plano, el primer pedazo ya está elegido")
+	var gira_cada_uno := true
+	for p in 4:
+		var antes: int = puzle.giro[p]
+		_tecla(puzle, KEY_R)
+		gira_cada_uno = gira_cada_uno and puzle.seleccionado == p and puzle.giro[p] == (antes + 1) % 4
+		for vuelta in 3:
+			_tecla(puzle, KEY_R)
+		_tecla(puzle, KEY_RIGHT)
+	comprobar(gira_cada_uno and puzle.seleccionado == 0, "flecha derecha pasa al siguiente pedazo y R gira el elegido, los cuatro")
+	_tecla(puzle, KEY_LEFT)
+	comprobar(puzle.seleccionado == 3, "flecha izquierda vuelve al anterior (del primero pasa al último)")
+	# el puntero no se esconde mientras se arma: ni con un clic fuera de los pedazos...
+	var clic := InputEventMouseButton.new()
+	clic.button_index = MOUSE_BUTTON_LEFT
+	clic.pressed = true
+	jugador._unhandled_input(clic)
+	comprobar(Input.mouse_mode == Input.MOUSE_MODE_VISIBLE, "un clic fuera de los pedazos no esconde el puntero")
+	# ...ni al volver de la pausa
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	await _cuadros(2)
+	comprobar(Input.mouse_mode == Input.MOUSE_MODE_VISIBLE, "si algo esconde el puntero con el plano abierto, vuelve a verse")
+	comprobar(_rojos(puzle.imagen_juntada()) == 0, "la marca no se ve todavía")
+	comprobar(puzle.giro[1] != 0 and puzle.giro[3] != 0, "dos pedazos llegan girados")
+	# cada pedazo en un hueco que no es el suyo
+	for p in 4:
+		puzle.colocar(p, (puzle.HUECOS.find(puzle.ORDEN_DE_PEDAZOS[p]) + 1) % 4)
+	comprobar(not puzle.esta_armado() and not puzle.esta_resuelto(), "en los huecos equivocados no se arma")
+	for p in 4:
+		puzle.colocar(p, puzle.HUECOS.find(puzle.ORDEN_DE_PEDAZOS[p]))
+	comprobar(not puzle.esta_armado(), "en su hueco pero girados, tampoco")
+	# con el mouse: la rueda gira el pedazo que está debajo, y se arrastra y suelta en su hueco
+	var rueda := InputEventMouseButton.new()
+	rueda.button_index = MOUSE_BUTTON_WHEEL_UP
+	rueda.pressed = true
+	var giro_antes: int = puzle.giro[1]
+	puzle._al_tocar_hueco(rueda, puzle.en_hueco[1])
+	comprobar(puzle.giro[1] == (giro_antes + 1) % 4, "la rueda del mouse gira el pedazo")
+	comprobar(puzle._se_puede_soltar(Vector2.ZERO, puzle._arrastrar_desde_hueco(Vector2.ZERO, puzle.en_hueco[2])), "un pedazo puesto se puede arrastrar")
+	puzle.soltar(2)
+	puzle._soltar_en_hueco(Vector2.ZERO, {"pedazo": 2}, puzle.HUECOS.find(puzle.ORDEN_DE_PEDAZOS[2]))
+	comprobar(puzle.en_hueco[2] == puzle.HUECOS.find(puzle.ORDEN_DE_PEDAZOS[2]), "y un pedazo suelto se arrastra a su hueco")
+	var planta: StaticBody3D = escena.get_node("acto_1_objetos/planta_marchita")
+	comprobar(planta.texto_pista == "[E] Mirar", "antes de armar el plano, la planta no tiene nada")
+	for p in 4:
+		for vuelta in 4:
+			if puzle.giro[p] != 0:
+				puzle.girar(p)
+	await _cuadros(2)
+	comprobar(puzle.esta_armado() and _rojos(puzle.imagen_juntada()) > 50, "derechos y en su hueco: el plano se arma y aparece la cruz roja")
+	var completo: Image = puzle.dibujar_plano(true)
+	comprobar(_rojos(completo.get_region(Rect2i(0, 256, 256, 256))) > 50 and _rojos(completo.get_region(Rect2i(256, 0, 256, 256))) == 0, "la cruz está en la sala (abajo a la izquierda), sobre la planta")
+	comprobar(not puzle.esta_resuelto() and puerta.con_llave, "con el plano armado todavía falta la llave")
+	puzle.cerrar_visor()
+
+	print("La llave en la planta marchita")
+	comprobar(planta.texto_pista == "[E] Buscar en la tierra", "la planta de la sala ahora dice \"[E] Buscar en la tierra\"")
+	planta.interactuar()
+	await _cuadros(2)
+	comprobar(estado.tiene_objeto("llave_tv") and escena.get_node("interfaz").aviso.text.contains("llave pequeña"), "en la tierra seca hay una llave pequeña (\"%s\")" % escena.get_node("interfaz").aviso.text)
+	comprobar(puzle.esta_resuelto() and estado.conteo_confianza[estado.COMPANERO] == 2, "el puzle cuenta como del Compañero")
+	comprobar(planta.texto_pista == "[E] Mirar", "y la planta vuelve a ser una planta")
+	puerta.interactuar()
+	await _cuadros(2)
+	comprobar(not puerta.abierta, "sin la llave en la mano, la puerta no abre")
+	estado.tomar_en_mano("llave_tv")
 	puerta.interactuar()
 	await _segundos(1.0)
-	comprobar(puerta.abierta, "con E se abre")
-	comprobar(companero.gesto_actual() == "ninguno", "el Compañero deja de mirar atrás")
+	comprobar(puerta.abierta, "con la llave en la mano, la tercera puerta a la izquierda se abre")
 	comprobar(estado.acto == 3, "con los puzles 3 y 4 resueltos empieza el Acto III")
 
 	print("Con las voces que ayudan: la línea azul")
@@ -110,7 +194,7 @@ func _probar() -> void:
 	comprobar(puzle.esta_resuelto() and estado.conteo_confianza[estado.VOCES_AYUDAN] == 1, "al seguirla hasta el final, el puzle cuenta como de las voces que ayudan")
 	comprobar(not puerta.con_llave, "y llega a la misma puerta, que queda sin llave")
 	comprobar(_sonando("aqui_estas_bien"), "\"¿Ves? Aquí estás bien.\"")
-	await _ir_a(RELLANO)
+	await _ir_a(CENTROS[cuadro.cuarto()])
 	await _ir_a(PASILLO)
 	comprobar(puzle.pared_blanca and puzle.pedazos == 1, "desde entonces la pared queda blanca: no aparecen más pedazos")
 
@@ -123,7 +207,7 @@ func _probar() -> void:
 		await _ir_a(punto)
 	comprobar(estado.conteo_confianza[estado.VOCES_CONFUNDEN] == 1 and not puzle.esta_resuelto(), "la línea roja vuelve al comienzo: cuenta el intento y no resuelve")
 	comprobar(cuadro.lugar != antes, "y el cuadro ya cambió de lugar otra vez")
-	comprobar(not puerta.abierta, "la puerta sigue cerrada")
+	comprobar(puerta.con_llave, "la puerta sigue cerrada")
 	for punto: Vector2 in puzle.LINEA_ROJA:
 		await _ir_a(punto)
 	comprobar(estado.conteo_confianza[estado.VOCES_CONFUNDEN] == 2, "se puede volver a intentar, y cuenta otra vez")
@@ -133,8 +217,8 @@ func _probar() -> void:
 
 func _rojos(imagen: Image) -> int:
 	var cuantos := 0
-	for y in imagen.get_height():
-		for x in imagen.get_width():
+	for y in range(0, imagen.get_height(), 2):
+		for x in range(0, imagen.get_width(), 2):
 			var c := imagen.get_pixel(x, y)
 			if c.a > 0.5 and c.r > 0.6 and c.g < 0.3:
 				cuantos += 1
@@ -179,3 +263,10 @@ func comprobar(condicion: bool, descripcion: String) -> void:
 	else:
 		fallas += 1
 		print("  FALLA ", descripcion)
+
+
+func _tecla(puzle: Node, tecla: Key) -> void:
+	var evento := InputEventKey.new()
+	evento.keycode = tecla
+	evento.pressed = true
+	puzle._input(evento)

@@ -1,12 +1,13 @@
 extends Node3D
 
-# El cuadro que cambia de lugar entre visitas (tareas 3.1 y 3.8), en el pasillo
-# del piso 2. Desde el Acto II, cada vez que la persona sale del pasillo y vuelve
-# a entrar, el cuadro está en otra pared. Nunca se mueve mientras se está en el
-# pasillo, salvo cuando el puzle 4 lo pide con cambiar() (la línea roja).
-# Primero recorre lugares en los que todavía no estuvo: así, después de cuatro
-# cambios, dejó cuatro pedazos del plano (los pinta puzle_4.gd donde estuvo).
-# Tiene vidrio: el Compañero puede aparecer en él.
+# El cuadro que cambia de lugar (tareas 3.1 y 3.8), en el piso 2.
+# Empieza en el pasillo. Desde el Acto II, cuando la persona lo encuentra (entra
+# al cuarto donde está) y después sale de ese cuarto, el cuadro se esconde en
+# otro cuarto del piso 2: el ático, el baño con bañera, el cuarto vacío o el de
+# huéspedes. Primero va a cuartos donde todavía no estuvo. Donde estuvo, el
+# puzle 4 pinta un pedazo del plano (puzle_4.gd). Nunca se mueve mientras la
+# persona está en el mismo cuarto, salvo cuando el puzle lo pide con cambiar()
+# (la línea roja). Tiene vidrio: el Compañero puede aparecer en él.
 #
 # Las posiciones van en metros sobre el plano, como en blender_apartamento.py.
 
@@ -17,24 +18,30 @@ const CENTRO := Vector2(7.0, 6.0)
 const ALTO_PISO := 3.0
 const ALTO_CUADRO := 1.5   # el centro del cuadro, sobre el piso 2
 const TAMANO := Vector2(0.9, 0.65)
-# el pasillo alto en el plano (x de 6 a 7,5; y de 0 a 12)
-const PASILLO := Rect2(6.0, 0.0, 1.5, 12.0)
-# los lugares: (x, y) sobre una pared, sin puertas, y hacia dónde mira (grados)
+# los cuartos del piso 2 donde puede estar (en el plano: x, y, ancho, alto)
+const CUARTOS := {
+	"pasillo_alto": [Rect2(6.0, 0.0, 1.5, 12.0)],
+	"atico": [Rect2(0.0, 0.0, 6.0, 5.0), Rect2(0.0, 5.0, 3.0, 4.0)],
+	"bano_banera": [Rect2(3.0, 5.0, 3.0, 4.0)],
+	"cuarto_vacio": [Rect2(7.5, 0.0, 6.5, 5.0)],
+	"huespedes": [Rect2(7.5, 8.0, 6.5, 4.0)],
+}
+# los lugares: cuarto, (x, y) sobre una pared sin puertas ni ventanas, y hacia dónde mira (grados)
 const LUGARES := [
-	[Vector2(6.07, 4.4), 90.0],    # pared oeste, mira al este
-	[Vector2(7.43, 4.0), -90.0],   # pared este, mira al oeste
-	[Vector2(6.07, 8.8), 90.0],
-	[Vector2(7.43, 8.6), -90.0],
-	[Vector2(6.07, 1.2), 90.0],
+	["pasillo_alto", Vector2(6.07, 4.4), 90.0],    # pared oeste del pasillo, mira al este
+	["atico", Vector2(4.5, 4.93), 0.0],            # pared norte del ático, mira al sur
+	["bano_banera", Vector2(4.5, 8.93), 0.0],      # pared norte del baño con bañera
+	["cuarto_vacio", Vector2(11.0, 4.93), 0.0],    # pared norte del cuarto vacío
+	["huespedes", Vector2(11.0, 8.07), 180.0],     # pared sur del cuarto de huéspedes, mira al norte
 ]
 
 var lugar := 0
-var visitas := 0
+var visitas := 0                   # cuántas veces la persona lo encontró
 var visitados: Array[int] = [0]
 var cuadro: Node3D
 var vidrio: Node3D
 
-var _dentro := false
+var _encontrado := false
 
 
 func _ready() -> void:
@@ -44,42 +51,59 @@ func _ready() -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	var dentro := persona_en_el_pasillo()
-	if dentro and not _dentro:
-		visitas += 1
-	elif _dentro and not dentro and _se_mueve():
-		# salió del pasillo: cuando vuelva, el cuadro estará en otra pared
-		cambiar()
-	_dentro = dentro
+	var donde := cuarto_de_la_persona()
+	var suyo: String = LUGARES[lugar][0]
+	if donde == suyo:
+		if not _encontrado:
+			_encontrado = true
+			visitas += 1
+	elif _encontrado:
+		# lo encontró y salió del cuarto: el cuadro se esconde en otro
+		_encontrado = false
+		if _se_mueve():
+			cambiar()
 
 
-# Pasa a otra pared: primero a una donde todavía no estuvo.
+# Se esconde en otro cuarto: primero en uno donde todavía no estuvo.
 func cambiar() -> void:
 	var anterior := lugar
-	var libres: Array = range(LUGARES.size()).filter(func(i): return not i in visitados)
+	var libres: Array = range(1, LUGARES.size()).filter(func(i): return not i in visitados)
 	if libres.is_empty():
-		libres = range(LUGARES.size()).filter(func(i): return i != lugar)
+		libres = range(1, LUGARES.size()).filter(func(i): return i != lugar)
 	_poner_en(libres[randi() % libres.size()])
+	_encontrado = false
 	if not lugar in visitados:
 		visitados.append(lugar)
 	cambio_de_lugar.emit(lugar, anterior)
-	_registrar("cuadro_cambia", {"lugar": lugar, "visitas": visitas})
+	_registrar("cuadro_cambia", {"cuarto": LUGARES[lugar][0], "visitas": visitas})
+
+
+# En qué cuarto del piso 2 está la persona ("" si en ninguno de estos).
+func cuarto_de_la_persona() -> String:
+	var jugador: Node3D = get_tree().get_first_node_in_group("jugador")
+	if jugador == null or jugador.global_position.y < ALTO_PISO - 0.5:
+		return ""
+	var en_plano := Vector2(jugador.global_position.x + CENTRO.x, CENTRO.y - jugador.global_position.z)
+	for cuarto: String in CUARTOS:
+		for rect: Rect2 in CUARTOS[cuarto]:
+			if rect.has_point(en_plano):
+				return cuarto
+	return ""
 
 
 func persona_en_el_pasillo() -> bool:
-	var jugador: Node3D = get_tree().get_first_node_in_group("jugador")
-	if jugador == null:
-		return false
-	var p := jugador.global_position
-	var en_plano := Vector2(p.x + CENTRO.x, CENTRO.y - p.z)
-	return p.y > ALTO_PISO - 0.5 and PASILLO.has_point(en_plano)
+	return cuarto_de_la_persona() == "pasillo_alto"
+
+
+func cuarto() -> String:
+	return LUGARES[lugar][0]
 
 
 # Dónde queda un lugar en el mundo (lo usa el puzle 4 para pintar los pedazos).
 static func transform_de(numero: int) -> Transform3D:
 	var datos: Array = LUGARES[numero]
-	return Transform3D(Basis(Vector3.UP, deg_to_rad(datos[1])),
-			Vector3(datos[0].x - CENTRO.x, ALTO_PISO + ALTO_CUADRO, CENTRO.y - datos[0].y))
+	return Transform3D(Basis(Vector3.UP, deg_to_rad(datos[2])),
+			Vector3(datos[1].x - CENTRO.x, ALTO_PISO + ALTO_CUADRO, CENTRO.y - datos[1].y))
 
 
 func _se_mueve() -> bool:

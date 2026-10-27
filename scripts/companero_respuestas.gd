@@ -153,7 +153,8 @@ func _pistas(puzle: String) -> Array:
 	var pedazos: int = cuadro.pedazos if cuadro else 0
 	var linea_azul: bool = cuadro.pared_blanca if cuadro else false
 	var con_gancho: bool = _estado() != null and _estado().tiene_objeto("gancho")
-	return CompaneroDialogos.pistas(puzle, pedazos, linea_azul, con_gancho)
+	var armado: bool = cuadro.llave_escondida if cuadro else false
+	return CompaneroDialogos.pistas(puzle, pedazos, linea_azul, con_gancho, armado)
 
 
 func _con_nombre(datos: Dictionary, nombre: String) -> Dictionary:

@@ -22,6 +22,7 @@ const PRIMERO_A_LOS := 40.0      # segundos desde que empieza el Acto II
 const SEGUNDOS_ENTRE := 90.0
 const AVISO := "Nuevo mensaje del Compañero"
 const PENSAMIENTO := "a2_se_esta_cansando"
+const SEGUNDOS_ANTES_DEL_AVISO := 4.0   # cuando llegan los que faltaban, al empezar el Acto III
 
 @export var chat: NodePath
 
@@ -53,9 +54,8 @@ func enviar_siguiente(de_golpe := false) -> void:
 	var numero := llegados
 	llegados += 1
 	get_node(chat).recibir_cortado(MENSAJES[numero], numero + 1, de_golpe)
-	var interfaz := get_tree().get_first_node_in_group("interfaz")
-	if interfaz and not get_node(chat).esta_abierto:
-		interfaz.avisar(AVISO)
+	if not de_golpe:
+		_avisar()
 	if numero == 0:
 		var pensamientos := get_tree().get_first_node_in_group("pensamientos")
 		if pensamientos:
@@ -71,8 +71,18 @@ func _al_cambiar_de_acto(numero: int) -> void:
 	if numero == 2:
 		_espera = PRIMERO_A_LOS
 	elif numero >= 3:
+		if llegados >= MENSAJES.size():
+			return
 		while llegados < MENSAJES.size():
 			enviar_siguiente(true)
+		# el aviso espera un poco: así no tapa lo que pasó justo antes (por ejemplo, la llave del puzle 4)
+		get_tree().create_timer(SEGUNDOS_ANTES_DEL_AVISO).timeout.connect(_avisar)
+
+
+func _avisar() -> void:
+	var interfaz := get_tree().get_first_node_in_group("interfaz")
+	if interfaz and not get_node(chat).esta_abierto:
+		interfaz.avisar(AVISO)
 
 
 func _recuerdo_activo() -> bool:

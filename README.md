@@ -438,6 +438,39 @@ docs/                diseño del juego y capturas para este README
   Las 18 pruebas pasan.
 - Los textos nuevos se aprobaron el 27/10/2026.
 
+### 29. Puzle 4 más explorativo y complicado
+- **Los cuatro cuartos se abren:** el ático, el baño con bañera, el cuarto vacío y el de huéspedes ya no dicen "No abre.". Son cuartos sin salida: solo la tercera puerta a la izquierda lleva adelante.
+- **El cuadro se esconde** (`scripts/cuadro_movil.gd`):
+  - empieza en el pasillo;
+  - cuando la persona lo encuentra (entra al cuarto donde está) y sale de ese cuarto, el cuadro se esconde en otro cuarto del piso 2, primero en los que todavía no visitó;
+  - donde estuvo queda un pedazo del plano;
+  - si no se lo encuentra, no se mueve.
+
+  Para juntar los cuatro pedazos hay que encontrarlo cuatro veces.
+- **Cuartos a oscuras:** en el Acto II, el ático y el cuarto vacío empiezan con la luz apagada. Hay que encontrar el interruptor.
+- **Armar el plano con el mouse** (`scripts/puzle_4.gd`): al mirar un pedazo con E se abre el plano con cuatro huecos y los pedazos sueltos abajo.
+  - Los pedazos se **arrastran con el mouse** a su hueco; si se arrastra uno puesto hacia abajo, vuelve a quedar suelto. También se puede hacer clic en un pedazo y después en el hueco.
+  - Se **eligen con las flechas del teclado y se giran con R** (el elegido se ve amarillo). La rueda del mouse y el clic derecho también giran el pedazo que está debajo. Dos pedazos llegan girados.
+- **El plano marca una llave, no la puerta.** Si marcara la puerta, no serviría: la única que no abre ya se ve sola.
+  - El plano es **del piso 1**. Cuando los cuatro pedazos están en su hueco y derechos, aparece una **cruz roja sobre la planta marchita de la sala**.
+  - Desde ese momento, la planta dice "[E] Buscar en la tierra". En la tierra seca hay **una llave pequeña** (`llave_tv`, en `scripts/objetos.gd`). Antes de armar el plano, la planta no tiene nada.
+  - Al encontrar la llave, el puzle cuenta como del Compañero.
+  - La tercera puerta a la izquierda solo abre **con esa llave en la mano** (Tab). Con la línea azul (las voces) sigue quedando sin llave: el camino largo, sin aprender nada.
+- **La ayuda del Compañero cambió** para lo nuevo (aprobada el 27/10):
+  - buscar en los cuartos ("El cuadro se esconde en los cuartos de este piso...");
+  - cuántos pedazos lleva ("Llevas 2 de 4 pedazos. El cuadro ya está en otro cuarto.");
+  - cómo armarlos ("Ya tienes los cuatro pedazos. Falta armarlos.");
+  - y adónde ir con el plano armado ("La cruz del plano no está en este piso. Podrías bajar a mirar.").
+- Las líneas azul y roja y las voces siguen igual.
+- La telemetría anota en qué cuarto se encontró el cuadro, cada pedazo y cuándo se arma el plano.
+- **El puntero no se esconde** mientras se arma el plano: un clic fuera de los pedazos ya no lo captura (`scripts/jugador.gd`, bloqueado no captura el mouse), y si algo lo esconde (por ejemplo, al volver de la pausa) vuelve a verse.
+- **Los pedazos de abajo se crean una sola vez**: antes se borraban y se volvían a crear al girar, y el mouse perdía el pedazo que tenía debajo.
+- **Pruebas:**
+  - `herramientas/prueba_puzle_4.gd` ahora tiene 56 comprobaciones: busca el cuadro cuarto por cuarto, arma el plano (mouse, flechas y R), encuentra la llave y abre la puerta;
+  - se ajustaron la de la erosión y la del chat.
+
+  Las 18 pruebas pasan.
+
 ## Créditos
 
 - Letra de la nota: **Caveat**, de The Caveat Project Authors, con licencia SIL Open Font License 1.1 (`ui/fuentes/caveat_licencia_OFL.txt`).

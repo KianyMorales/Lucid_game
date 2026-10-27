@@ -15,14 +15,14 @@
 [ext_resource type="PackedScene" path="res://escenas/inventario.tscn" id="13_inventario"]
 [ext_resource type="Script" uid="uid://b6tws5n73gc7a" path="res://scripts/acto_1_objetos.gd" id="14_acto_1_objetos"]
 [ext_resource type="Script" uid="uid://htl33xlnfk24" path="res://scripts/recuerdo.gd" id="15_recuerdo"]
-[ext_resource type="Script" path="res://scripts/lucidez_mundo.gd" id="16_lucidez_mundo"]
-[ext_resource type="Script" path="res://scripts/detalles_hogar.gd" id="17_detalles_hogar"]
-[ext_resource type="Script" path="res://scripts/capa_real.gd" id="18_capa_real"]
-[ext_resource type="Script" path="res://scripts/chat.gd" id="19_chat"]
-[ext_resource type="Script" path="res://scripts/cuadro_movil.gd" id="20_cuadro_movil"]
-[ext_resource type="Script" path="res://scripts/mensajes_cortados.gd" id="21_mensajes_cortados"]
-[ext_resource type="Script" path="res://scripts/puzle_3.gd" id="22_puzle_3"]
-[ext_resource type="Script" path="res://scripts/puzle_4.gd" id="23_puzle_4"]
+[ext_resource type="Script" uid="uid://oe5k0voh6gc" path="res://scripts/lucidez_mundo.gd" id="16_lucidez_mundo"]
+[ext_resource type="Script" uid="uid://7hsh5rxxyinu" path="res://scripts/detalles_hogar.gd" id="17_detalles_hogar"]
+[ext_resource type="Script" uid="uid://pcspjch32ki3" path="res://scripts/capa_real.gd" id="18_capa_real"]
+[ext_resource type="Script" uid="uid://5ejo4ullhjkn" path="res://scripts/chat.gd" id="19_chat"]
+[ext_resource type="Script" uid="uid://qqbofk24jdmf" path="res://scripts/cuadro_movil.gd" id="20_cuadro_movil"]
+[ext_resource type="Script" uid="uid://bgcjbhcl0icrq" path="res://scripts/mensajes_cortados.gd" id="21_mensajes_cortados"]
+[ext_resource type="Script" uid="uid://dl710istrjm5v" path="res://scripts/puzle_3.gd" id="22_puzle_3"]
+[ext_resource type="Script" uid="uid://bf5tjcda2yc3v" path="res://scripts/puzle_4.gd" id="23_puzle_4"]
 
 [sub_resource type="Environment" id="ambiente"]
 background_mode = 1
@@ -361,6 +361,30 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.5, 0, 3.5)
 llave = "copia_llave"
 con_llave = true
 
+[node name="escalera" parent="puertas" unique_id=208161661 instance=ExtResource("9_puerta")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.25, 0, 1)
+llave = "candado"
+con_llave = true
+aviso_cerrada = "Tiene un candado de dos números."
+
+[node name="atico" parent="puertas" unique_id=1115086661 instance=ExtResource("9_puerta")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1, 3, 3.5)
+
+[node name="bano_banera" parent="puertas" unique_id=1268606775 instance=ExtResource("9_puerta")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1, 3, -1)
+
+[node name="tv_libros" parent="puertas" unique_id=1837263593 instance=ExtResource("9_puerta")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1, 3, -4.5)
+llave = "llave_tv"
+con_llave = true
+aviso_cerrada = "No abre."
+
+[node name="cuarto_vacio" parent="puertas" unique_id=524608901 instance=ExtResource("9_puerta")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.5, 3, 3.5)
+
+[node name="huespedes" parent="puertas" unique_id=1307941268 instance=ExtResource("9_puerta")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.5, 3, -4)
+
 [node name="puzle_1" parent="." unique_id=988338704 instance=ExtResource("11_puzle_1")]
 puerta = NodePath("../puertas/puzle_1")
 companero = NodePath("../companero")
@@ -383,71 +407,35 @@ ambiente = NodePath("../ambiente")
 apartamento = NodePath("../apartamento")
 companero = NodePath("../companero")
 
-[node name="lucidez_mundo" type="Node" parent="."]
+[node name="lucidez_mundo" type="Node" parent="." unique_id=1395501533]
 script = ExtResource("16_lucidez_mundo")
 ambiente = NodePath("../ambiente")
 companero = NodePath("../companero")
 
-[node name="detalles_hogar" type="Node3D" parent="."]
+[node name="detalles_hogar" type="Node3D" parent="." unique_id=43368920]
 script = ExtResource("17_detalles_hogar")
 
-[node name="capa_real" type="Node3D" parent="."]
+[node name="capa_real" type="Node3D" parent="." unique_id=1351283067]
 script = ExtResource("18_capa_real")
 apartamento = NodePath("../apartamento")
 
-[node name="chat" type="CanvasLayer" parent="."]
+[node name="chat" type="CanvasLayer" parent="." unique_id=1406956827]
 script = ExtResource("19_chat")
 
-[node name="cuadro_movil" type="Node3D" parent="."]
+[node name="cuadro_movil" type="Node3D" parent="." unique_id=551073965]
 script = ExtResource("20_cuadro_movil")
 
-[node name="mensajes_cortados" type="Node" parent="."]
+[node name="mensajes_cortados" type="Node" parent="." unique_id=516861777]
 script = ExtResource("21_mensajes_cortados")
 chat = NodePath("../chat")
 
-[node name="escalera" parent="puertas" instance=ExtResource("9_puerta")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.25, 0, 1)
-llave = "candado"
-con_llave = true
-aviso_cerrada = "Tiene un candado de dos números."
-
-[node name="puzle_3" type="Node3D" parent="."]
+[node name="puzle_3" type="Node3D" parent="." unique_id=175736061]
 script = ExtResource("22_puzle_3")
 puerta = NodePath("../puertas/escalera")
 companero = NodePath("../companero")
 superficies = NodePath("../superficies")
 
-[node name="atico" parent="puertas" instance=ExtResource("9_puerta")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1, 3, 3.5)
-llave = "plano"
-con_llave = true
-aviso_cerrada = "No abre."
-
-[node name="bano_banera" parent="puertas" instance=ExtResource("9_puerta")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1, 3, -1)
-llave = "plano"
-con_llave = true
-aviso_cerrada = "No abre."
-
-[node name="tv_libros" parent="puertas" instance=ExtResource("9_puerta")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1, 3, -4.5)
-llave = "plano"
-con_llave = true
-aviso_cerrada = "No abre."
-
-[node name="cuarto_vacio" parent="puertas" instance=ExtResource("9_puerta")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.5, 3, 3.5)
-llave = "plano"
-con_llave = true
-aviso_cerrada = "No abre."
-
-[node name="huespedes" parent="puertas" instance=ExtResource("9_puerta")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.5, 3, -4)
-llave = "plano"
-con_llave = true
-aviso_cerrada = "No abre."
-
-[node name="puzle_4" type="Node3D" parent="."]
+[node name="puzle_4" type="Node3D" parent="." unique_id=1495193864]
 script = ExtResource("23_puzle_4")
 cuadro = NodePath("../cuadro_movil")
 puerta = NodePath("../puertas/tv_libros")

@@ -144,9 +144,9 @@ func _probar() -> void:
 	estado.resolver_puzle("platos", "companero")
 	var puzle_4: Node = escena.get_node("puzle_4")
 	puzle_4.pedazos = 2
-	comprobar(respuestas.conversacion("ayuda").pasos.inicio.dice[0] == "Llevas 2 de 4 pedazos. Si miras uno de cerca, ves todo lo que juntaste.", "en el puzle 4 cuenta cuántos pedazos lleva")
+	comprobar(respuestas.conversacion("ayuda").pasos.inicio.dice[0] == "Llevas 2 de 4 pedazos. El cuadro ya está en otro cuarto.", "en el puzle 4 cuenta cuántos pedazos lleva")
 	puzle_4.pedazos = 4
-	comprobar(respuestas.conversacion("ayuda").pasos.inicio.dice[0].begins_with("Ya está todo."), "y con los cuatro, que ya está todo")
+	comprobar(respuestas.conversacion("ayuda").pasos.inicio.dice[0].begins_with("Ya tienes los cuatro pedazos."), "y con los cuatro, que falta armarlos")
 	puzle_4.pedazos = 0
 	estado.dar_objeto("gancho")
 	comprobar(CompaneroDialogos.pistas("habitacion_cerrada", 0, false, true)[0].begins_with("Ya tienes el gancho"), "en el puzle 2 sabe si ya tiene el gancho")

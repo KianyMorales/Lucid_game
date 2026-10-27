@@ -61,11 +61,12 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	# Esc abre la pausa segura (pausa.gd). Si el mouse se soltó por otra razón
-	# (por ejemplo, al cambiar de ventana), un clic lo vuelve a capturar.
-	if event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	# (por ejemplo, al cambiar de ventana), un clic lo vuelve a capturar. Bloqueado
+	# no: lo que lo bloquea (el chat, el plano, el teclado...) necesita el puntero.
 	if bloqueado:
 		return
+	if event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		rotate_y(-event.relative.x * sensibilidad_mouse)
 		camara_pivot.rotate_x(-event.relative.y * sensibilidad_mouse)

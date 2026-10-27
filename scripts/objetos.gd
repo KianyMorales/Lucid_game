@@ -9,6 +9,7 @@ const NOMBRES := {
 	"copia_llave": "la copia de la llave",
 	"gancho": "el gancho de ropa",
 	"llave_sala": "la llave de la sala",
+	"llave_tv": "la llave pequeña",   # puzle 4: escondida en la planta marchita
 }
 
 
@@ -28,6 +29,8 @@ static func titulo(id: String) -> String:
 static func modelo(id: String) -> Node3D:
 	if id == "gancho":
 		return gancho()
+	if id == "llave_tv":
+		return llave(Color(0.66, 0.5, 0.38))   # de bronce, más oscura
 	return llave(Color(0.8, 0.66, 0.3) if id != "llave_sala" else Color(0.62, 0.62, 0.66))
 
 

@@ -54,24 +54,19 @@ func _probar() -> void:
 			dentro_de_la_mesa = false
 	comprobar(dentro_de_la_mesa, "todos quedan dentro de la mesa, sin salirse del borde")
 
-	print("El cuadro del pasillo del piso 2")
+	print("El cuadro que cambia de lugar (piso 2)")
 	var cuadro: Node3D = escena.get_node("cuadro_movil")
 	var antes: int = cuadro.lugar
 	await _ir_a(Vector2(6.75, 6.0), 3.05)
-	await _ir_a(Vector2(12.0, 6.5), 3.05)   # al rellano
+	await _ir_a(Vector2(9.0, 6.5), 3.05)   # al rellano
 	comprobar(cuadro.lugar == antes, "en el Acto I no se mueve")
 	estado.empezar_acto(2)
 	await _ir_a(Vector2(6.75, 6.0), 3.05)
-	comprobar(cuadro.persona_en_el_pasillo() and cuadro.lugar == antes, "mientras se está en el pasillo, no se mueve")
-	await _ir_a(Vector2(12.0, 6.5), 3.05)
+	comprobar(cuadro.persona_en_el_pasillo() and cuadro.lugar == antes, "mientras se está en el mismo cuarto, no se mueve")
+	await _ir_a(Vector2(9.0, 6.5), 3.05)
 	var primero: int = cuadro.lugar
-	comprobar(primero != antes, "en el Acto II, al salir del pasillo cambia de pared (%d -> %d)" % [antes, primero])
-	await _ir_a(Vector2(6.75, 3.0), 3.05)
-	await _ir_a(Vector2(6.75, 6.0), 0.05)   # al piso de abajo
-	comprobar(cuadro.lugar != primero and cuadro.visitas == 3, "y cada vez que sale vuelve a cambiar (visitas: %d)" % cuadro.visitas)
-	var datos: Array = cuadro.LUGARES[cuadro.lugar]
-	var en_pared: bool = absf(datos[0].x - 6.07) < 0.01 or absf(datos[0].x - 7.43) < 0.01
-	comprobar(en_pared and absf(cuadro.cuadro.global_position.y - 4.5) < 0.01, "siempre queda colgado en una pared del pasillo")
+	comprobar(primero != antes and cuadro.cuarto() != "pasillo_alto", "en el Acto II, al encontrarlo y salir, se esconde en un cuarto (%s)" % cuadro.cuarto())
+	comprobar(absf(cuadro.cuadro.global_position.y - 4.5) < 0.01, "siempre queda colgado en una pared del piso 2")
 
 	print("El Compañero, más fragmentado en el Acto II")
 	var companero: Node3D = escena.get_node("companero")

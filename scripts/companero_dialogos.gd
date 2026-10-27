@@ -4,7 +4,8 @@ class_name CompaneroDialogos
 # Compañero escribe y la persona elige entre 2 o 3 respuestas escritas por el equipo.
 #
 # Aprobadas el 27/10/2026: conversaciones más largas, el menú que siempre está y la
-# ayuda por niveles. Las frases de DE_LA_HISTORIA vienen tal cual de la historia.
+# ayuda por niveles. También el 27/10: la ayuda del puzle 4 nuevo (los cuartos, el
+# plano y la llave en la planta). Las frases de DE_LA_HISTORIA vienen tal cual de la historia.
 # Reglas: sin género (ni para el personaje ni para el Compañero), cálidas, sin dar
 # órdenes (las pistas van como sugerencias) y sin diagnosticar.
 #
@@ -296,9 +297,9 @@ const AYUDA := {
 	],
 	"cuadro": [
 		"Mira lo que hay debajo.",   # de la historia
-		"Cuando sales del pasillo y vuelves, el cuadro cambia de lugar. Fíjate qué queda donde estaba.",
-		"Donde estuvo el cuadro, la pintura se cae y aparece un pedazo de dibujo. Son cuatro pedazos.",
-		"Los cuatro pedazos forman un plano. Una de las puertas está marcada.",
+		"Cuando encuentras el cuadro y sales del cuarto, se va. Donde estuvo, la pintura se cae y queda un pedazo de dibujo.",
+		"El cuadro se esconde en los cuartos de este piso. Podrías buscarlo detrás de cada puerta; algunos cuartos están a oscuras.",
+		"Con cuatro pedazos se arma un plano. Si lo armas bien, aparece una marca: ahí hay algo escondido.",
 	],
 	"dos_capas": [
 		"El cable del cargador sabe el camino.",
@@ -310,12 +311,19 @@ const AYUDA := {
 }
 # el puzle 4 cambia la ayuda cuando ya hay pedazos o cuando se sigue la línea azul
 const AYUDA_CUADRO_CON_PEDAZOS := [
-	"Llevas %d de 4 pedazos. Si miras uno de cerca, ves todo lo que juntaste.",
-	"Para que aparezca otro pedazo, podrías salir del pasillo y volver.",
+	"Llevas %d de 4 pedazos. El cuadro ya está en otro cuarto.",
+	"Podrías buscarlo en los cuartos que todavía no revisaste. Si un cuarto está oscuro, el interruptor está junto a la puerta.",
+	"Si miras un pedazo de cerca, puedes ir armando el plano.",
 ]
-const AYUDA_CUADRO_COMPLETO := [
-	"Ya está todo. Si miras un pedazo de cerca, la cruz del plano marca la puerta.",
-	"Es la tercera puerta a la izquierda, caminando hacia el fondo del pasillo.",
+const AYUDA_CUADRO_COMPLETO := [   # con los cuatro pedazos, falta armarlos
+	"Ya tienes los cuatro pedazos. Falta armarlos.",
+	"Si miras un pedazo de cerca, puedes arrastrar cada pedazo con el mouse hasta el hueco donde va. Algunos están girados: con las flechas eliges uno y con R lo giras.",
+	"Las paredes del dibujo tienen que seguirse de un pedazo a otro. Cuando todo encaja, aparece la marca.",
+]
+const AYUDA_CUADRO_ARMADO := [   # el plano armado: falta la llave de la planta
+	"La cruz del plano no está en este piso. Podrías bajar a mirar.",
+	"La cruz está en la planta marchita de la sala. Podrías buscar en la tierra.",
+	"En la tierra hay una llave pequeña. Con la llave en la mano (Tab), podrías probar la tercera puerta a la izquierda.",
 ]
 const AYUDA_CUADRO_LINEA_AZUL := ["Estás siguiendo la línea azul. Te lleva a la puerta, por el camino largo."]
 const AYUDA_CON_GANCHO := "Ya tienes el gancho. Con el gancho en la mano (Tab), podrías mirar la puerta de la sala y usarlo."
@@ -367,14 +375,16 @@ static func de_ayuda(pista: String, hay_mas: bool) -> Dictionary:
 
 # Las pistas del puzle según lo que ya pasó. pedazos: los del plano (puzle 4);
 # linea_azul: si se está siguiendo la línea azul; con_gancho: si lo tiene.
-static func pistas(puzle: String, pedazos := 0, linea_azul := false, con_gancho := false) -> Array:
+static func pistas(puzle: String, pedazos := 0, linea_azul := false, con_gancho := false, armado := false) -> Array:
 	if puzle == "cuadro":
 		if linea_azul:
 			return AYUDA_CUADRO_LINEA_AZUL
+		if armado:
+			return AYUDA_CUADRO_ARMADO
 		if pedazos >= 4:
 			return AYUDA_CUADRO_COMPLETO
 		if pedazos > 0:
-			return [AYUDA_CUADRO_CON_PEDAZOS[0] % pedazos, AYUDA_CUADRO_CON_PEDAZOS[1]] + AYUDA.cuadro.slice(2)
+			return [AYUDA_CUADRO_CON_PEDAZOS[0] % pedazos] + AYUDA_CUADRO_CON_PEDAZOS.slice(1)
 	if puzle == "habitacion_cerrada" and con_gancho:
 		return [AYUDA_CON_GANCHO]
 	return AYUDA.get(puzle, [AYUDA_SIN_PUZLE])
