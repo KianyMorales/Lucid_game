@@ -47,6 +47,7 @@ var _datos := {}                         # la conversación en curso (companero_
 var _desde := 0.0                        # desde cuándo están las opciones a la vista (segundos)
 var _tiempo_puntos := 0.0
 var _puntos := 0
+var _cortados_sin_leer: Array[int] = []   # los mensajes cortados que llegaron con el chat cerrado
 
 
 func _ready() -> void:
@@ -102,6 +103,9 @@ func abrir() -> void:
 	_desde = _ahora()
 	_bajar_al_final()
 	_registrar("chat", {"abierto": true, "mensajes_en_el_hilo": mensajes.size()})
+	if not _cortados_sin_leer.is_empty():
+		_registrar("mensajes_cortados_leidos", {"numeros": _cortados_sin_leer.duplicate()})
+		_cortados_sin_leer.clear()
 	# si no hay una conversación a medias, empieza la que toca
 	if conversacion == "" and not escribiendo:
 		empezar(respuestas.siguiente())
@@ -159,6 +163,9 @@ func _ir_a(siguiente: String) -> void:
 
 # El Compañero escribe un mensaje: primero «escribiendo…» y después el texto.
 func _escribir(texto: String) -> void:
+	# uno a la vez: si ya está escribiendo otro, espera su turno
+	while escribiendo:
+		await get_tree().process_frame
 	escribiendo = true
 	_puntos = 0
 	_tiempo_puntos = 0.0
@@ -169,6 +176,30 @@ func _escribir(texto: String) -> void:
 	aviso_escribiendo.visible = false
 	escribiendo = false
 	_agregar("companero", texto)
+
+
+# Un mensaje cortado del Acto II (mensajes_cortados.gd, tarea 3.2). Llega aunque el
+# chat esté cerrado. El «escribiendo…» se corta y vuelve, como una señal que falla,
+# y la burbuja tiene un borde de estática. de_golpe: sin espera (al empezar el Acto III).
+func recibir_cortado(texto: String, numero: int, de_golpe := false) -> void:
+	while escribiendo:
+		await get_tree().process_frame
+	if not de_golpe:
+		escribiendo = true
+		for tramo in [0.9, -0.7, 0.6, -0.5, 0.8]:   # positivo: se ve; negativo: se corta
+			aviso_escribiendo.text = "escribiendo..."
+			aviso_escribiendo.visible = tramo > 0.0
+			await get_tree().create_timer(absf(tramo) * velocidad, false).timeout
+		aviso_escribiendo.visible = false
+		escribiendo = false
+	mensajes.append({"de": "companero", "texto": texto, "cortado": numero})
+	var burbuja := _burbuja("companero", texto, true)
+	lista.add_child(burbuja)
+	_bajar_al_final()
+	mensaje_agregado.emit("companero", texto)
+	if not esta_abierto:
+		_cortados_sin_leer.append(numero)
+	_registrar("mensaje_cortado", {"numero": numero, "chat_abierto": esta_abierto, "acto": _acto()})
 
 
 func tiempo_escribiendo(texto: String) -> float:
@@ -289,7 +320,7 @@ func _crear_panel() -> void:
 	columna.add_child(ayuda)
 
 
-func _burbuja(de: String, texto: String) -> Control:
+func _burbuja(de: String, texto: String, cortado := false) -> Control:
 	var fila := HBoxContainer.new()
 	fila.name = "mensaje_%d" % mensajes.size()
 	var espacio := Control.new()
@@ -298,6 +329,11 @@ func _burbuja(de: String, texto: String) -> Control:
 	globo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var estilo := StyleBoxFlat.new()
 	estilo.bg_color = COLOR_COMPANERO if de == "companero" else COLOR_PERSONA
+	if cortado:
+		# borde de estática: punteado, como una señal que llega a medias (sin parpadear)
+		estilo.border_color = Color(0.7, 0.85, 0.95, 0.55)
+		estilo.set_border_width_all(2)
+		estilo.bg_color = COLOR_COMPANERO.darkened(0.25)
 	estilo.set_corner_radius_all(14)
 	estilo.content_margin_left = 12
 	estilo.content_margin_right = 12

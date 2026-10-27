@@ -345,6 +345,24 @@ docs/                diseño del juego y capturas para este README
 - **El Compañero, más fragmentado en el Acto II:** con la misma lucidez, su holograma falla más que en el Acto I. Con "Reducir parpadeos" sigue fallando poco.
 - La prueba `herramientas/prueba_erosion.gd` tiene 15 comprobaciones. Las 15 pruebas pasan.
 
+### 24. Los mensajes cortados (tarea 3.2)
+- **Los cinco mensajes de la historia** (`scripts/mensajes_cortados.gd`), tal cual:
+  1. "Ya _asi llego"
+  2. "Sigo aquí, _spérame"
+  3. "Mi_a la ventana"
+  4. "Te bus_o desde hace días"
+  5. "_quí estoy"
+
+  En orden, las letras que faltan forman **CERCA**, la contraseña del celular del Acto III.
+- **Cómo llegan:** solos durante el Acto II, el primero a los 40 segundos y después uno cada 90 segundos, aunque el chat esté cerrado. El tiempo no corre en la pausa ni durante el recuerdo.
+  - Quedan en el hilo del chat, en orden, y si el chat está cerrado aparece el aviso "Nuevo mensaje del Compañero".
+  - Antes de cada uno, el «escribiendo…» se corta y vuelve, como una señal que falla. La burbuja tiene un borde de estática, sin parpadear.
+  - Si llegan con una conversación en curso, esperan su turno y no se mezclan.
+- **Los pensamientos aprovechan:** después del primero suena "¿Ves? Se está cansando. Todo el mundo se cansa."
+- **Todos llegan antes del Acto III:** si el Acto II termina antes, los que faltan llegan juntos al empezar el Acto III. El puzle del celular nunca queda sin solución.
+- **Telemetría:** cuándo llega cada mensaje, si el chat estaba abierto y cuáles leyó la persona al abrirlo.
+- La prueba `herramientas/prueba_mensajes_cortados.gd` tiene 19 comprobaciones. Las 16 pruebas pasan.
+
 ## Créditos
 
 - Letra de la nota: **Caveat**, de The Caveat Project Authors, con licencia SIL Open Font License 1.1 (`ui/fuentes/caveat_licencia_OFL.txt`).

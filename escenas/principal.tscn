@@ -20,6 +20,7 @@
 [ext_resource type="Script" path="res://scripts/capa_real.gd" id="18_capa_real"]
 [ext_resource type="Script" path="res://scripts/chat.gd" id="19_chat"]
 [ext_resource type="Script" path="res://scripts/cuadro_movil.gd" id="20_cuadro_movil"]
+[ext_resource type="Script" path="res://scripts/mensajes_cortados.gd" id="21_mensajes_cortados"]
 
 [sub_resource type="Environment" id="ambiente"]
 background_mode = 1
@@ -397,3 +398,7 @@ script = ExtResource("19_chat")
 
 [node name="cuadro_movil" type="Node3D" parent="."]
 script = ExtResource("20_cuadro_movil")
+
+[node name="mensajes_cortados" type="Node" parent="."]
+script = ExtResource("21_mensajes_cortados")
+chat = NodePath("../chat")
