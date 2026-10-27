@@ -22,6 +22,7 @@
 [ext_resource type="Script" path="res://scripts/cuadro_movil.gd" id="20_cuadro_movil"]
 [ext_resource type="Script" path="res://scripts/mensajes_cortados.gd" id="21_mensajes_cortados"]
 [ext_resource type="Script" path="res://scripts/puzle_3.gd" id="22_puzle_3"]
+[ext_resource type="Script" path="res://scripts/puzle_4.gd" id="23_puzle_4"]
 
 [sub_resource type="Environment" id="ambiente"]
 background_mode = 1
@@ -415,3 +416,39 @@ script = ExtResource("22_puzle_3")
 puerta = NodePath("../puertas/escalera")
 companero = NodePath("../companero")
 superficies = NodePath("../superficies")
+
+[node name="atico" parent="puertas" instance=ExtResource("9_puerta")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1, 3, 3.5)
+llave = "plano"
+con_llave = true
+aviso_cerrada = "No abre."
+
+[node name="bano_banera" parent="puertas" instance=ExtResource("9_puerta")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1, 3, -1)
+llave = "plano"
+con_llave = true
+aviso_cerrada = "No abre."
+
+[node name="tv_libros" parent="puertas" instance=ExtResource("9_puerta")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1, 3, -4.5)
+llave = "plano"
+con_llave = true
+aviso_cerrada = "No abre."
+
+[node name="cuarto_vacio" parent="puertas" instance=ExtResource("9_puerta")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.5, 3, 3.5)
+llave = "plano"
+con_llave = true
+aviso_cerrada = "No abre."
+
+[node name="huespedes" parent="puertas" instance=ExtResource("9_puerta")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.5, 3, -4)
+llave = "plano"
+con_llave = true
+aviso_cerrada = "No abre."
+
+[node name="puzle_4" type="Node3D" parent="."]
+script = ExtResource("23_puzle_4")
+cuadro = NodePath("../cuadro_movil")
+puerta = NodePath("../puertas/tv_libros")
+companero = NodePath("../companero")

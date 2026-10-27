@@ -12,7 +12,8 @@ extends Node3D
 # se emite si la persona la usa con E (lo usará el chat)
 signal presionado
 
-enum Tipo { ESPEJO, VENTANA, PANTALLA }
+# CUADRO: el vidrio de un cuadro (puzle 4): casi no se ve; se ve la pintura de atrás
+enum Tipo { ESPEJO, VENTANA, PANTALLA, CUADRO }
 
 @export var tipo: Tipo = Tipo.ESPEJO:
 	set(valor):
@@ -52,6 +53,9 @@ func _reconstruir() -> void:
 			material.set_shader_parameter("opacidad_vidrio", 0.35)
 		Tipo.PANTALLA:
 			material.set_shader_parameter("color_vidrio", Color(0.01, 0.01, 0.015))
+		Tipo.CUADRO:
+			material.set_shader_parameter("color_vidrio", Color(0.1, 0.12, 0.15))
+			material.set_shader_parameter("opacidad_vidrio", 0.06)
 	material.set_shader_parameter("presencia", presencia)
 
 	var quad := QuadMesh.new()
@@ -62,7 +66,7 @@ func _reconstruir() -> void:
 	pantalla.position.z = 0.0 if tipo == Tipo.VENTANA else 0.012
 	_agregar(pantalla)
 
-	if tipo != Tipo.VENTANA:
+	if tipo != Tipo.VENTANA and tipo != Tipo.CUADRO:   # el cuadro ya tiene su marco
 		_crear_marco()
 
 	# para poder mirarlo (y, cuando exista el chat, presionar E)

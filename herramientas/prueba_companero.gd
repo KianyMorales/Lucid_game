@@ -38,7 +38,7 @@ func _probar() -> void:
 	print("Las superficies")
 	var superficies := get_nodes_in_group("superficies")
 	var tipos := superficies.map(func(s): return s.tipo)
-	comprobar(superficies.size() == 25, "hay 25 superficies en el apartamento (%d)" % superficies.size())
+	comprobar(superficies.size() == 26, "hay 26 superficies en el apartamento, con el vidrio del cuadro del puzle 4 (%d)" % superficies.size())
 	comprobar(tipos.count(Superficie.Tipo.ESPEJO) == 3 and tipos.count(Superficie.Tipo.VENTANA) == 21
 			and tipos.count(Superficie.Tipo.PANTALLA) == 1, "3 espejos, 21 ventanas y 1 pantalla")
 

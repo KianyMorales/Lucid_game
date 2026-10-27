@@ -46,7 +46,7 @@ const FALLA_REDUCIDA := 0.15       # con "Reducir parpadeos" falla así de poco
 const FALLA_ACTO_2 := 0.15         # en el Acto II se ve más fragmentado (tarea 3.1)
 
 var modo_automatico := true
-var tipos_permitidos: Array = [Superficie.Tipo.ESPEJO, Superficie.Tipo.VENTANA, Superficie.Tipo.PANTALLA]
+var tipos_permitidos: Array = [Superficie.Tipo.ESPEJO, Superficie.Tipo.VENTANA, Superficie.Tipo.PANTALLA, Superficie.Tipo.CUADRO]
 var area_minima := 0.0             # en m²: para "solo ventanas grandes"
 
 var actual: Node3D = null
@@ -180,7 +180,8 @@ func lo_estan_mirando() -> bool:
 
 # Gestos para dar pistas sin señalar (los usan los puzles): cuando aparezca en
 # esa superficie hará ese gesto. "mirar_derecha" / "mirar_izquierda" son hacia
-# ese lado de la imagen; "mirar_abajo" inclina la cabeza; "ninguno", de frente.
+# ese lado de la imagen; "mirar_abajo" inclina la cabeza; "mirar_atras" se da
+# vuelta hacia la pared de atrás; "ninguno", de frente.
 func poner_gesto(superficie: Node3D, gesto: String) -> void:
 	_gestos[superficie] = gesto
 	if superficie == actual:
@@ -337,6 +338,8 @@ func _hacer_gesto(gesto: String) -> void:
 			giro.y = -0.7
 		"mirar_abajo":
 			giro.x = 0.45
+		"mirar_atras":   # se da vuelta para mirar la pared de atrás (puzle 4)
+			giro.y = PI * 0.85
 	if _tween_gesto and _tween_gesto.is_valid():
 		_tween_gesto.kill()
 	_tween_gesto = create_tween()
