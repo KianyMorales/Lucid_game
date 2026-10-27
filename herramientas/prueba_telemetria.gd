@@ -45,7 +45,7 @@ func _probar() -> void:
 		return
 	var eventos: Array = datos.eventos
 	var nombres := eventos.map(func(e): return e.evento)
-	comprobar(datos.id == telemetria.id and datos.formato == 1, "guarda el ID y el formato")
+	comprobar(datos.id == telemetria.id and datos.formato == 2, "guarda el ID y el formato")
 	comprobar(nombres[0] == "sesion_inicio", "empieza con sesion_inicio")
 	var caminos := eventos.filter(func(e): return e.evento == "camino")
 	comprobar(caminos.size() == 5, "anota las 5 decisiones, también los intentos fallidos (%d)" % caminos.size())

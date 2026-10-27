@@ -12,8 +12,14 @@ extends Node
 #
 # Mientras no exista la pantalla de consentimiento (tarea 3.6), el registro queda
 # activo para poder probarlo. Cuando exista, solo se encenderá si la persona acepta.
+#
+# Guardar y continuar (guardado.gd): la sesión no empieza sola. Al elegir
+# "Empezar" en el menú empieza una nueva (ID nuevo); con "Continuar" sigue la
+# misma partida con el mismo ID y el mismo archivo (reanudar()): así los datos de
+# una persona que juega en dos días distintos quedan juntos, marcados como
+# "partida continuada". Cada evento dice en qué sesión pasó.
 
-const FORMATO := 1
+const FORMATO := 2
 
 var activa := true
 var carpeta := "user://telemetria"
@@ -22,6 +28,7 @@ var ruta := ""
 
 var _inicio_utc := ""
 var _inicio_ms := 0
+var _sesiones: Array[Dictionary] = []   # cuándo empezó cada vez que se jugó
 var _eventos: Array[Dictionary] = []
 var _estado: Node
 
@@ -35,7 +42,6 @@ func _ready() -> void:
 	var estado := get_node_or_null("/root/GameState")
 	if estado:
 		conectar_estado(estado)
-	iniciar()
 
 
 # Cuando el juego se cierra de verdad. (Al tocar la X no se cierra enseguida:
@@ -52,8 +58,43 @@ func iniciar() -> void:
 	_inicio_utc = Time.get_datetime_string_from_system(true)
 	_inicio_ms = Time.get_ticks_msec()
 	_eventos.clear()
+	_sesiones = [{"inicio_utc": _inicio_utc}]
 	registrar("sesion_inicio", {"version_juego": ProjectSettings.get_setting("application/config/version", ""),
 			"sistema": OS.get_name()})
+
+
+# Sigue una partida guardada: mismo ID y mismo archivo, con una sesión más.
+# Si el archivo de esa partida ya no está (o no se puede leer), sigue con el mismo
+# ID en un archivo nuevo: los datos se pueden juntar después por el ID.
+func reanudar(id_guardado: String) -> void:
+	id = id_guardado
+	ruta = carpeta.path_join("lucid_%s.json" % id)
+	_eventos.clear()
+	_sesiones.clear()
+	var anterior := _leer_archivo()
+	_inicio_utc = anterior.get("inicio_utc", Time.get_datetime_string_from_system(true))
+	for evento in anterior.get("eventos", []):
+		if evento is Dictionary:
+			_eventos.append(evento)
+	for sesion in anterior.get("sesiones", [{"inicio_utc": _inicio_utc}]):
+		if sesion is Dictionary:
+			_sesiones.append(sesion)
+	_sesiones.append({"inicio_utc": Time.get_datetime_string_from_system(true)})
+	_inicio_ms = Time.get_ticks_msec()
+	registrar("partida_continuada", {"sesion": _sesiones.size(), "archivo_anterior": not anterior.is_empty(),
+			"version_juego": ProjectSettings.get_setting("application/config/version", "")})
+
+
+func sesion() -> int:
+	return _sesiones.size()
+
+
+func _leer_archivo() -> Dictionary:
+	if not FileAccess.file_exists(ruta):
+		return {}
+	var lector := JSON.new()
+	var datos = lector.data if lector.parse(FileAccess.get_file_as_string(ruta)) == OK else null
+	return datos if datos is Dictionary and datos.get("id", "") == id else {}
 
 
 # Escucha al GameState para anotar las decisiones de los puzles y los cambios de acto.
@@ -70,8 +111,9 @@ func conectar_estado(estado: Node) -> void:
 func registrar(evento: String, datos := {}) -> void:
 	if not activa or id == "":
 		return
+	# t: segundos desde que empezó esta sesión
 	_eventos.append({"t": snappedf((Time.get_ticks_msec() - _inicio_ms) / 1000.0, 0.001),
-			"evento": evento, "datos": datos})
+			"sesion": maxi(_sesiones.size(), 1), "evento": evento, "datos": datos})
 	guardar()
 
 
@@ -91,6 +133,8 @@ func contenido() -> Dictionary:
 		"formato": FORMATO,
 		"id": id,
 		"inicio_utc": _inicio_utc,
+		"partida_continuada": _sesiones.size() > 1,
+		"sesiones": _sesiones,
 		"eventos": _eventos,
 		# el resumen de la confianza (conteo por camino e índice), según el GameState
 		"estudio": _estado.datos_estudio() if _estado else {},

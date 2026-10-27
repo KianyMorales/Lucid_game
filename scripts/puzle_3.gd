@@ -62,6 +62,16 @@ func _ready() -> void:
 		rejillas[lado] = _crear_rejilla(lado)
 	_crear_oscuridad()
 	_estado().acto_cambio.connect(_al_cambiar_de_acto)
+	add_to_group("restaurable")
+
+
+# Al continuar una partida guardada (guardado.gd): en el Acto II, si todavía no
+# estaba resuelto, el Compañero vuelve a mirar la mesa; si ya estaba abierto, el
+# candado ya no se usa. La puerta la pone el guardado.
+func restaurar() -> void:
+	_al_cambiar_de_acto(_estado().acto)
+	if esta_resuelto() and not get_node(puerta).con_llave:
+		candado.texto_pista = ""
 
 
 func esta_resuelto() -> bool:

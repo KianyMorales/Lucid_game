@@ -173,6 +173,16 @@ func desbloquear(abrir_ya := true) -> void:
 		abrir()
 
 
+# Al continuar una partida guardada: la deja como estaba, sin animación ni avisos.
+func poner_como_estaba(cerrada_con_llave: bool, abierta_ya: bool) -> void:
+	con_llave = cerrada_con_llave
+	abierta = abierta_ya
+	if _tween and _tween.is_valid():
+		_tween.kill()
+	if bisagra:
+		bisagra.rotation.y = deg_to_rad(-GIRO) if abierta else 0.0
+
+
 # La llave que tiene en la mano, si es una de las que abren esta puerta; si no, "".
 func _llave_en_la_mano() -> String:
 	var estado := get_node_or_null("/root/GameState")

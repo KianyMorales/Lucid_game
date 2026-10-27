@@ -69,6 +69,17 @@ func _ready() -> void:
 	teclado.abierto.connect(_al_abrir_teclado)
 	for nombre in GESTOS:
 		_companero().poner_gesto.call_deferred(_superficie(nombre), GESTOS[nombre])
+	add_to_group("restaurable")
+
+
+# Al continuar una partida guardada (guardado.gd): si ya estaba resuelto, el
+# teclado ya no se usa y el Compañero no mira los números. La puerta la pone el guardado.
+func restaurar() -> void:
+	if not esta_resuelto():
+		return
+	teclado.texto_pista = ""
+	for nombre in GESTOS:
+		_companero().quitar_gesto(_superficie(nombre))
 
 
 # El código que se lee juntando el calendario y las paredes (lo usa la prueba).

@@ -142,6 +142,34 @@ func puzle_actual() -> String:
 	return ""
 
 
+# Lo que el Compañero recuerda, para guardarlo con la partida (guardado.gd):
+# qué conversaciones ya salieron, qué respondió la persona y qué ayuda ya vio.
+func datos_guardado() -> Dictionary:
+	return {"marcas": marcas.duplicate(), "actitudes": actitudes.duplicate(),
+			"nivel_de_ayuda": nivel_de_ayuda.duplicate(), "hechas": _hechas.keys(),
+			"recuerdos_dichos": _recuerdos_dichos.keys()}
+
+
+func restaurar(datos: Dictionary) -> void:
+	marcas.clear()
+	if datos.get("marcas") is Dictionary:
+		for marca in datos.marcas:
+			marcas[str(marca)] = true
+	if datos.get("actitudes") is Dictionary:
+		for actitud in actitudes:
+			actitudes[actitud] = maxi(int(datos.actitudes.get(actitud, 0)), 0)
+	nivel_de_ayuda.clear()
+	if datos.get("nivel_de_ayuda") is Dictionary:
+		for puzle in datos.nivel_de_ayuda:
+			nivel_de_ayuda[str(puzle)] = maxi(int(datos.nivel_de_ayuda[puzle]), 0)
+	_hechas.clear()
+	for id in datos.get("hechas", []):
+		_hechas[str(id)] = true
+	_recuerdos_dichos.clear()
+	for puzle in datos.get("recuerdos_dichos", []):
+		_recuerdos_dichos[str(puzle)] = true
+
+
 func _saludo_del_menu() -> String:
 	var opciones: Array = CompaneroDialogos.SALUDOS[tono()]
 	_saludo += 1

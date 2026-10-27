@@ -103,6 +103,14 @@ func _ready() -> void:
 	lineas.roja = _pintar_linea("linea_roja", LINEA_ROJA, ROJO, 0.001)
 	_cuadro().cambio_de_lugar.connect(_al_cambiar_el_cuadro)
 	_estado().acto_cambio.connect(_al_cambiar_de_acto)
+	add_to_group("restaurable")
+
+
+# Al continuar una partida guardada (guardado.gd): si estaba en el Acto II sin
+# resolverlo, el puzle empieza de nuevo (el cuadro en el pasillo, sin pedazos) y
+# los cuartos vuelven a estar a oscuras. La puerta la pone el guardado.
+func restaurar() -> void:
+	_al_cambiar_de_acto(_estado().acto)
 
 
 func esta_resuelto() -> bool:

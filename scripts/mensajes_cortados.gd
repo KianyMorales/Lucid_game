@@ -62,6 +62,14 @@ func enviar_siguiente(de_golpe := false) -> void:
 			pensamientos.decir(PENSAMIENTO)
 
 
+# Al continuar una partida guardada: los que ya habían llegado vuelven al chat,
+# sin aviso ni registro (no llegan de nuevo).
+func restaurar(cuantos: int) -> void:
+	llegados = clampi(cuantos, 0, MENSAJES.size())
+	for numero in llegados:
+		get_node(chat).poner_cortado(MENSAJES[numero], numero + 1)
+
+
 # La letra que le falta a un mensaje (la que va en lugar de "_").
 static func letra_que_falta(numero: int) -> String:
 	return LETRAS[numero - 1]

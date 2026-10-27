@@ -26,7 +26,7 @@ Semana 1 del plan. Ya se puede recorrer en primera persona (F5) el greybox del a
    git clone https://github.com/KianyMorales/Lucid_game.git
    ```
 3. En Godot, elige **Importar**, busca la carpeta `Lucid_game` y abre `project.godot`.
-4. Presiona **F5** para correr la escena principal (`escenas/principal.tscn`).
+4. Presiona **F5**: abre el menú de inicio (`escenas/menu_inicio.tscn`), con "Empezar" o, si hay una partida guardada, "Continuar". Para ir directo a la casa sin guardar nada, abre `escenas/principal.tscn` y presiona **F6**.
 
 Controles: **mouse** para mirar, **WASD** para caminar, **E** para usar lo que tienes enfrente, **Q** para mirar la pulsera, **Tab** para el inventario y **Esc** para pausar o salir.
 
@@ -34,7 +34,7 @@ Controles: **mouse** para mirar, **WASD** para caminar, **E** para usar lo que t
 
 ```
 project.godot        configuración del proyecto
-escenas/             escenas del juego (.tscn); principal.tscn es la que arranca
+escenas/             escenas del juego (.tscn); menu_inicio.tscn es la que arranca y principal.tscn es la casa
 scripts/             código del juego (.gd)
 modelos/             modelos 3D exportados para Godot (.glb)
 texturas/            imágenes y texturas
@@ -470,6 +470,32 @@ docs/                diseño del juego y capturas para este README
   - se ajustaron la de la erosión y la del chat.
 
   Las 18 pruebas pasan.
+
+### 30. Guardar y continuar la partida (tarea 5.0)
+- **Se guarda solo, en puntos de guardado** (`scripts/guardado.gd`, autoload "Guardado"):
+  - al empezar la partida, al empezar cada acto y al resolver cada puzle;
+  - no hay guardado manual y no se guarda al abrir la pausa. Si la persona sale a mitad de un puzle, al volver ese puzle empieza de nuevo;
+  - en el Acto III solo se guarda al empezarlo: si la persona sale, vuelve al inicio del acto.
+- **Qué se guarda:** el acto, los puzles resueltos con su camino, la lucidez, la confianza, las banderas, el inventario, dónde estaba la persona en el punto de guardado, qué puertas quedaron abiertas o sin llave, qué mensajes cortados llegaron, lo que el Compañero recuerda de las conversaciones y el ID anónimo de la telemetría.
+- **Qué no se guarda:** la niebla, la conversación que se ve en el chat (los mensajes cortados sí vuelven, porque son pistas) y el avance a medias de un puzle.
+- **Dónde queda:** `%APPDATA%\Godot\app_userdata\LUCID\partida.json`. Es un JSON con número de versión. Para borrarlo a mano, se borra ese archivo; los datos del estudio están aparte, en la carpeta `telemetria`.
+- **Al continuar** (`GameState.restaurar()`):
+  - GameState se restaura antes de armar la casa, así el mundo se ve como corresponde a ese acto y esa lucidez;
+  - la lucidez nunca queda más baja que la guardada ni que el piso del acto;
+  - cada puzle se reconstruye como quedó (`restaurar()` en los puzles 1 a 4); lo que ya se tomó no vuelve a aparecer.
+- **Menú de inicio** (`escenas/menu_inicio.tscn`, ahora la escena que arranca): "Continuar" y "Empezar de nuevo", o solo "Empezar" (textos aprobados el 27/10):
+  - "Continuar" dice cuándo se empezó la partida ("Si no la empezaste tú, elige «Empezar de nuevo»"), para que en una computadora compartida no se mezclen los datos de dos personas;
+  - "Empezar de nuevo" pide confirmación;
+  - si el archivo está dañado o es de otra versión, no se borra: queda aparte como `partida_danada.json` y el menú lo dice con calma.
+- **El estudio** (`scripts/telemetria.gd`, formato 2):
+  - al continuar sigue el mismo ID y el mismo archivo, con una sesión más;
+  - el archivo dice `"partida_continuada": true`, la lista de sesiones con su fecha, y cada evento dice en qué sesión pasó;
+  - "Empezar de nuevo" crea un ID nuevo.
+- **Al terminar**, la partida queda marcada como terminada y el menú vuelve a "Empezar". Por ahora se marca al llegar al final; cuando existan el epílogo y el cuestionario (tarea 4.4), se marcará después.
+- **El plan** cambió: la tarea 5.0 (1½ días, semana 5, antes de la prueba piloto, como excepción al congelamiento), y las tareas 3.6 y 5.1 y las consideraciones éticas dicen ahora qué pasa con la partida guardada.
+- **Pruebas:** `herramientas/prueba_guardado.gd` (44 comprobaciones): guardar y cargar devuelve el mismo estado, la lucidez nunca baja, un archivo dañado no rompe el juego, "Empezar de nuevo" borra todo y el ID de la telemetría se conserva. Se ajustó la de la telemetría (formato 2).
+
+  Las 19 pruebas pasan.
 
 ## Créditos
 

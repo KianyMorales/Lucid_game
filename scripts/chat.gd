@@ -204,14 +204,19 @@ func recibir_cortado(texto: String, numero: int, de_golpe := false) -> void:
 			await get_tree().create_timer(absf(tramo) * velocidad, false).timeout
 		aviso_escribiendo.visible = false
 		escribiendo = false
-	mensajes.append({"de": "companero", "texto": texto, "cortado": numero})
-	var burbuja := _burbuja("companero", texto, true)
-	lista.add_child(burbuja)
-	_bajar_al_final()
+	poner_cortado(texto, numero)
 	mensaje_agregado.emit("companero", texto)
 	if not esta_abierto:
 		_cortados_sin_leer.append(numero)
 	_registrar("mensaje_cortado", {"numero": numero, "chat_abierto": esta_abierto, "acto": _acto()})
+
+
+# Pone un mensaje cortado en el hilo (también al continuar una partida guardada,
+# para que se puedan volver a leer: son las pistas del celular).
+func poner_cortado(texto: String, numero: int) -> void:
+	mensajes.append({"de": "companero", "texto": texto, "cortado": numero})
+	lista.add_child(_burbuja("companero", texto, true))
+	_bajar_al_final()
 
 
 func tiempo_escribiendo(texto: String) -> float:

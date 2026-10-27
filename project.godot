@@ -13,7 +13,7 @@ config_version=5
 config/name="LUCID"
 config/description="Juego en primera persona sobre la soledad extrema y la salud mental."
 config/version="0.1"
-run/main_scene="res://escenas/principal.tscn"
+run/main_scene="res://escenas/menu_inicio.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
 
@@ -22,6 +22,7 @@ config/icon="res://icon.svg"
 GameState="*res://scripts/estado_juego.gd"
 Telemetria="*res://scripts/telemetria.gd"
 Ajustes="*res://scripts/ajustes.gd"
+Guardado="*res://scripts/guardado.gd"
 
 [display]
 

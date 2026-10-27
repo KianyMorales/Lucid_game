@@ -53,6 +53,18 @@ func _ready() -> void:
 	la_puerta.intento_abrir.connect(_al_intentar_abrir)
 	la_puerta.abierta_con_llave.connect(_al_abrir_con_llave)
 	_companero().poner_gesto.call_deferred(get_node(vidrio), "mirar_abajo")
+	add_to_group("restaurable")
+
+
+# Al continuar una partida guardada (guardado.gd): si ya se sacó la llave con el
+# gancho, ya no está adentro; si ya estaba resuelto, el Compañero no mira el mueble.
+# La copia y el gancho se quitan solos (objeto_recogible.gd) y la puerta la pone el guardado.
+func restaurar() -> void:
+	if _estado().tiene("llave_sacada"):
+		llave_adentro.queue_free()
+		get_node(puerta).quitar_uso(GANCHO)
+	if esta_resuelto():
+		_companero().quitar_gesto(get_node(vidrio))
 
 
 func esta_resuelto() -> bool:
@@ -76,6 +88,7 @@ func usar_gancho() -> void:
 	if esta_resuelto() or not _estado().tiene_en_mano(GANCHO):
 		return
 	_estado().quitar_objeto(GANCHO)
+	_estado().marcar("llave_sacada")
 	llave_adentro.queue_free()
 	get_node(puerta).quitar_uso(GANCHO)
 	_estado().dar_objeto(LLAVE)

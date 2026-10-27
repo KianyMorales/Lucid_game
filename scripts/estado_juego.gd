@@ -259,6 +259,56 @@ func datos_estudio() -> Dictionary:
 	}
 
 
+# ------------------------------------------------------------------
+# guardar y continuar la partida (guardado.gd)
+# ------------------------------------------------------------------
+
+# Lo que se guarda de la partida. La niebla no: dura poco.
+func datos_guardado() -> Dictionary:
+	return {
+		"acto": acto,
+		"lucidez": lucidez,
+		"banderas": banderas.duplicate(),
+		"objetos": objetos.duplicate(),
+		"en_mano": en_mano,
+		"conteo_confianza": conteo_confianza.duplicate(),
+		"historial": historial.duplicate(true),
+	}
+
+
+# Deja la partida como estaba al guardarla. Revisa cada dato (el archivo puede
+# venir tocado a mano) y la lucidez nunca queda más baja que ahora ni que el piso del acto.
+func restaurar(datos: Dictionary) -> void:
+	acto = clampi(int(datos.get("acto", 1)), 1, 3)
+	banderas.clear()
+	var guardadas = datos.get("banderas", {})
+	if guardadas is Dictionary:
+		for bandera in guardadas:
+			if guardadas[bandera] == true:
+				banderas[str(bandera)] = true
+	objetos.clear()
+	var lleva = datos.get("objetos", [])
+	if lleva is Array:
+		for objeto in lleva:
+			if objeto is String and not objeto in objetos:
+				objetos.append(objeto)
+	en_mano = datos.get("en_mano", "") if datos.get("en_mano", "") in objetos else ""
+	var conteo = datos.get("conteo_confianza", {})
+	for camino in CAMINOS:
+		conteo_confianza[camino] = maxi(int(conteo.get(camino, 0)), 0) if conteo is Dictionary else 0
+	historial.clear()
+	var pasos = datos.get("historial", [])
+	if pasos is Array:
+		for paso in pasos:
+			if paso is Dictionary and paso.has("puzle") and paso.has("camino"):
+				historial.append(paso)
+	_niebla_restante = 0.0
+	var guardada = datos.get("lucidez", 0.0)
+	_subir_lucidez(maxf(float(guardada) if guardada is float or guardada is int else 0.0, PISO_POR_ACTO[acto]))
+	objetos_cambio.emit()
+	en_mano_cambio.emit(en_mano)
+
+
 func _acto_de(puzle: String) -> int:
 	for numero in PUZLES_POR_ACTO:
 		if puzle in PUZLES_POR_ACTO[numero]:
