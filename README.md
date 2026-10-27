@@ -497,6 +497,28 @@ docs/                diseño del juego y capturas para este README
 
   Las 19 pruebas pasan.
 
+### 31. Los golpes en la puerta (tarea 3.3)
+- **Cuándo** (`scripts/golpes.gd`, nodo `golpes` en la escena principal): una sola vez en el Acto II, después de resolver el puzle 3.
+  - Suenan la primera vez que la persona está dentro de un cuarto (no en un pasillo, el recibidor, la escalera ni el rellano), pasados al menos 15 segundos.
+  - Si en 60 segundos no entró a ninguno, suenan igual.
+- **Los golpes:** tres golpes graves sobre madera, hechos con código como los susurros. Salen desde la puerta de entrada (sonido 3D): se oye de dónde vienen, también desde el piso 2. Enseguida: "Es para la puerta de al lado. No es para ti."
+- **La puerta de entrada** sigue sin abrirse (el amigo no entra hasta que lo aceptan), pero ahora se puede mirar y, después de los golpes, tocar. Textos aprobados el 27/10:
+  - "La puerta de entrada.";
+  - "[E] Tocar la puerta";
+  - después de tocarla: "Del otro lado, alguien espera."
+- **Al tocarla:**
+  - el Compañero aparece en la primera ventana que la persona alcanza a ver. Las ventanas de afuera más cercanas (la sala y la cocina) no se ven desde el recibidor, así que en la práctica aparece en el **vidrio entre el recibidor y la sala**;
+  - pone la palma en el vidrio (gesto nuevo `mano_en_el_vidrio`: el brazo derecho sube con el esqueleto) y la cara pasa de preocupado a neutral: el alivio;
+  - escribe en el chat "¿Me escuchaste? Estoy cerca. No te muevas mucho.", con el aviso si el chat está cerrado;
+  - 4,5 segundos después, "No abras. Te va a ver así. Se irá. Todo el mundo se va." suena 6 dB más fuerte que lo normal, solo esa vez;
+  - a los 25 segundos el Compañero baja el brazo y vuelve a lo de siempre.
+- **El modelo del Compañero** (`herramientas/blender_companero.py`): los vértices de los brazos ahora solo siguen a los huesos de los brazos, y los del cuerpo solo a los del cuerpo. Antes, el costado del pantalón seguía a la mano al levantarla.
+- **Para el estudio:** dónde estaba la persona al oír los golpes, si fue a la puerta y cuánto tardó, cuánto tardó en tocarla o si terminó el Acto II sin tocarla.
+- **Guardado:** las banderas `escucho_golpes` y `toco_la_puerta` quedan en la partida. Si los golpes ya habían sonado, no se repiten al continuar.
+- **Pruebas:** `herramientas/prueba_golpes.gd` (36 comprobaciones).
+
+  Las 20 pruebas pasan.
+
 ## Créditos
 
 - Letra de la nota: **Caveat**, de The Caveat Project Authors, con licencia SIL Open Font License 1.1 (`ui/fuentes/caveat_licencia_OFL.txt`).

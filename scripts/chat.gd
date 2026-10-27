@@ -27,6 +27,7 @@ const ESCRIBIENDO_MAXIMO := 4.0
 const PUNTOS_CADA := 0.4                 # los puntitos cambian así de lento
 const COLOR_COMPANERO := Color(0.16, 0.3, 0.4, 0.95)
 const COLOR_PERSONA := Color(0.28, 0.28, 0.3, 0.95)
+const AVISO_NUEVO := "Nuevo mensaje del Compañero"
 
 # el hilo completo: [{"de": "companero" o "persona", "texto": ...}]
 var mensajes: Array[Dictionary] = []
@@ -188,6 +189,17 @@ func _escribir(texto: String) -> void:
 	aviso_escribiendo.visible = false
 	escribiendo = false
 	_agregar("companero", texto)
+
+
+# Un mensaje suelto del Compañero, fuera de una conversación (por ejemplo, después
+# de los golpes en la puerta, golpes.gd). Llega aunque el chat esté cerrado: un
+# aviso dice que hay un mensaje nuevo.
+func recibir(texto: String) -> void:
+	await _escribir(texto)
+	_registrar("mensaje_companero", {"texto": texto, "chat_abierto": esta_abierto, "acto": _acto()})
+	var interfaz := get_tree().get_first_node_in_group("interfaz")
+	if interfaz and not esta_abierto:
+		interfaz.avisar(AVISO_NUEVO)
 
 
 # Un mensaje cortado del Acto II (mensajes_cortados.gd, tarea 3.2). Llega aunque el

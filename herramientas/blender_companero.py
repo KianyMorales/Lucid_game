@@ -278,12 +278,18 @@ def cara(bm, capa, p):
         bm.faces.new((frente[j], frente[i], atras[i], atras[j]))
 
 
+# desde qué vértice hasta cuál son los brazos (construir() los arma siempre en el mismo orden)
+VERTICES_DE_LOS_BRAZOS = [0, 0]
+
+
 def construir(nombre_cara):
     """Toda la figura con esa cara. Siempre los mismos vértices en el mismo orden."""
     bm = bmesh.new()
     capa = bm.verts.layers.float_color.new("Col")
     cuerpo(bm, capa)
+    VERTICES_DE_LOS_BRAZOS[0] = len(bm.verts)
     brazos(bm, capa)
+    VERTICES_DE_LOS_BRAZOS[1] = len(bm.verts)
     cabeza(bm, capa)
     pelo(bm, capa)
     cara(bm, capa, CARAS[nombre_cara])
@@ -359,11 +365,17 @@ def distancia_a_hueso(p, desde, hasta):
 
 
 grupos = {nombre: companero.vertex_groups.new(name=nombre) for nombre, *_ in HUESOS}
+# los vértices de los brazos solo siguen a los huesos de los brazos, y los del cuerpo
+# solo a los del cuerpo: si no, el costado del pantalón seguiría a la mano al levantarla
+HUESOS_DEL_CUERPO = [h for h in HUESOS if not h[0].split(".")[0] in ("hombro", "brazo", "antebrazo", "mano")]
+HUESOS_DE_LOS_BRAZOS = [h for h in HUESOS if h not in HUESOS_DEL_CUERPO]
 for v in malla.vertices:
-    if v.co.z > 0.36 and abs(v.co.x) < 0.2:
+    es_brazo = VERTICES_DE_LOS_BRAZOS[0] <= v.index < VERTICES_DE_LOS_BRAZOS[1]
+    if not es_brazo and v.co.z > 0.36 and abs(v.co.x) < 0.2:
         mejor = "cabeza" if v.co.z > 0.4 else "cuello"   # cabeza, pelo, cara y orejas
     else:
-        mejor = min(HUESOS, key=lambda h: distancia_a_hueso(v.co, h[1], h[2]))[0]
+        candidatos = HUESOS_DE_LOS_BRAZOS if es_brazo else HUESOS_DEL_CUERPO
+        mejor = min(candidatos, key=lambda h: distancia_a_hueso(v.co, h[1], h[2]))[0]
     grupos[mejor].add([v.index], 1.0, "REPLACE")
 companero.parent = esqueleto
 modificador = companero.modifiers.new("esqueleto", "ARMATURE")

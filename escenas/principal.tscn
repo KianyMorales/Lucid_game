@@ -23,6 +23,7 @@
 [ext_resource type="Script" uid="uid://bgcjbhcl0icrq" path="res://scripts/mensajes_cortados.gd" id="21_mensajes_cortados"]
 [ext_resource type="Script" uid="uid://dl710istrjm5v" path="res://scripts/puzle_3.gd" id="22_puzle_3"]
 [ext_resource type="Script" uid="uid://bf5tjcda2yc3v" path="res://scripts/puzle_4.gd" id="23_puzle_4"]
+[ext_resource type="Script" path="res://scripts/golpes.gd" id="24_golpes"]
 
 [sub_resource type="Environment" id="ambiente"]
 background_mode = 1
@@ -440,3 +441,7 @@ script = ExtResource("23_puzle_4")
 cuadro = NodePath("../cuadro_movil")
 puerta = NodePath("../puertas/tv_libros")
 companero = NodePath("../companero")
+
+[node name="golpes" type="Node3D" parent="."]
+script = ExtResource("24_golpes")
+superficies = NodePath("../superficies")

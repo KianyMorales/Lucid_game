@@ -37,6 +37,13 @@ const ALTO_CAMARA := 0.2         # la cámara de su mundo mira a la altura del p
 # las caras del modelo (shape keys); "neutral" es la forma de base
 const CARAS := ["neutral", "preocupado", "llanto", "boca"]
 const CAMBIO_DE_CARA := 0.8       # segundos
+# hacia dónde apunta cada hueso del brazo derecho con la mano en el vidrio
+# (en el espacio del modelo: +z es hacia la cámara, o sea, hacia el vidrio)
+const BRAZO_ARRIBA := {
+	"brazo.d": Vector3(-0.55, 0.15, 1.0),
+	"antebrazo.d": Vector3(-0.1, 1.0, 0.45),
+	"mano.d": Vector3(0.0, 1.0, 0.2),
+}
 # las fallas del holograma (tarea 1.7), de 0 a 1: con estabilidad 0 y con estabilidad 1
 const FALLA_SIN_ESTABILIDAD := 0.7
 const FALLA_CON_ESTABILIDAD := 0.04
@@ -72,6 +79,9 @@ var _cara := "neutral"
 var _cara_de_la_historia := ""     # la que pidió la historia ("" = la automática)
 var _tween_cara: Tween
 var _tween_gesto: Tween
+var _esqueleto: Skeleton3D
+var _brazo := {}                    # hueso -> [rotación en reposo, rotación con la mano en el vidrio]
+var _peso_brazo := 0.0
 var _mirando := false
 var _segundos_mirada := 0.0    # lo que dura la mirada actual
 var _tiempo := 0.0
@@ -181,7 +191,8 @@ func lo_estan_mirando() -> bool:
 # Gestos para dar pistas sin señalar (los usan los puzles): cuando aparezca en
 # esa superficie hará ese gesto. "mirar_derecha" / "mirar_izquierda" son hacia
 # ese lado de la imagen; "mirar_abajo" inclina la cabeza; "mirar_atras" se da
-# vuelta hacia la pared de atrás; "ninguno", de frente.
+# vuelta hacia la pared de atrás; "mano_en_el_vidrio" apoya la palma en el vidrio
+# (los golpes en la puerta); "ninguno", de frente.
 func poner_gesto(superficie: Node3D, gesto: String) -> void:
 	_gestos[superficie] = gesto
 	if superficie == actual:
@@ -342,8 +353,12 @@ func _hacer_gesto(gesto: String) -> void:
 			giro.y = PI * 0.85
 	if _tween_gesto and _tween_gesto.is_valid():
 		_tween_gesto.kill()
-	_tween_gesto = create_tween()
+	_tween_gesto = create_tween().set_parallel()
 	_tween_gesto.tween_property(figura, "rotation", giro, 0.8).set_trans(Tween.TRANS_SINE)
+	# la mano en el vidrio (los golpes en la puerta): el brazo sube despacio
+	var brazo := 1.0 if gesto == "mano_en_el_vidrio" else 0.0
+	if not _brazo.is_empty() and brazo != _peso_brazo:
+		_tween_gesto.tween_method(_levantar_brazo, _peso_brazo, brazo, 1.2).set_trans(Tween.TRANS_SINE)
 
 
 # ------------------------------------------------------------------
@@ -431,3 +446,42 @@ func _crear_mundo() -> void:
 	luz.set_shader_parameter("estela_arriba", ALTO_CINTURA - 0.05)
 	luz.set_shader_parameter("estela_abajo", ALTO_CINTURA - 0.88 * ESCALA_MODELO)
 	malla_figura.material_override = luz
+	_preparar_brazo(modelo)
+
+
+# ------------------------------------------------------------------
+# la mano en el vidrio (gesto "mano_en_el_vidrio", golpes.gd)
+# ------------------------------------------------------------------
+
+# El brazo derecho sube hacia adelante y la palma queda contra el vidrio. Se
+# calcula una vez: hacia dónde apunta cada hueso con la mano arriba.
+func _preparar_brazo(modelo: Node3D) -> void:
+	var esqueletos := modelo.find_children("*", "Skeleton3D", true, false)
+	if esqueletos.is_empty():
+		return
+	_esqueleto = esqueletos[0]
+	var globales := {}   # hueso -> cómo queda con la mano arriba (en el espacio del modelo)
+	for nombre: String in BRAZO_ARRIBA:
+		var hueso := _esqueleto.find_bone(nombre)
+		if hueso < 0:
+			continue
+		var padre := _esqueleto.get_bone_parent(hueso)
+		var del_padre: Transform3D = globales.get(padre, _esqueleto.get_bone_global_rest(padre)) if padre >= 0 else Transform3D()
+		var reposo := _esqueleto.get_bone_rest(hueso)
+		var global := del_padre * reposo
+		var giro := Quaternion(global.basis.y.normalized(), BRAZO_ARRIBA[nombre].normalized())
+		var arriba := Basis(giro) * global.basis.orthonormalized()
+		globales[hueso] = Transform3D(arriba, global.origin)
+		_brazo[hueso] = [reposo.basis.get_rotation_quaternion(),
+				(del_padre.basis.orthonormalized().inverse() * arriba).get_rotation_quaternion()]
+
+
+# 0 = el brazo abajo, 1 = la mano en el vidrio.
+func _levantar_brazo(peso: float) -> void:
+	_peso_brazo = peso
+	for hueso: int in _brazo:
+		_esqueleto.set_bone_pose_rotation(hueso, _brazo[hueso][0].slerp(_brazo[hueso][1], peso))
+
+
+func peso_del_brazo() -> float:
+	return _peso_brazo
