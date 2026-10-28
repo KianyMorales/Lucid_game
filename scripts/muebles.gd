@@ -149,9 +149,9 @@ func _cama_del_dormitorio() -> void:
 		return
 	var hospital := Node3D.new()
 	hospital.name = "hospital"
+	cama.add_child(hospital)   # primero en la escena, en el mismo lugar que la cama: así las piezas no se mueven
 	for malla in cama.get_children().filter(func(n): return n is GeometryInstance3D):
-		malla.reparent(hospital)
-	cama.add_child(hospital)
+		malla.reparent(hospital, false)
 	var casa := Node3D.new()
 	casa.name = "casa"
 	cama.add_child(casa)

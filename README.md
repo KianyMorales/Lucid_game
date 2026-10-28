@@ -629,6 +629,27 @@ docs/                diseño del juego y capturas para este README
 
   Las 23 pruebas pasan.
 
+### 37. El Compañero en tamaño real y los tres momentos hacia el celular (tarea 4.2)
+- **El celular del Acto III está en el dormitorio**, sobre la mesita de noche: el cuarto donde empezó todo, la "habitación de paciente". En el Acto III su puerta tendrá el candado de cuatro números (puzle 6, tarea 4.6). El celular se apoya sobre la mesita (la de hospital es más alta que la de casa) y vibra muy débil (sonido 3D hecho con código, en bucle, a −24 dB).
+- **El Compañero en tamaño real** (`scripts/companero_real.gd`): por primera vez no está en un vidrio sino en el mundo. Es el mismo modelo con el holograma, del tamaño de una persona (la cabeza a 1,78 m), con la estela que sube desde el suelo. No tiene choque: se lo puede atravesar.
+  - Llora: la cara de llanto, y la boca se abre y se cierra sin sonido.
+  - Extiende el brazo hacia un lugar (con el esqueleto) y se gira despacio hacia la persona.
+  - Aparece y se disuelve con un fundido.
+- **La aparición** (`aparecer_en_tamano_real()` en `scripts/momentos.gd`): frente a la persona, llorando, señala hacia el dormitorio; vibra el celular y los pensamientos tapan todo. Mientras tanto no está en ningún vidrio. Se va si la persona se aleja o a los 14 segundos. La va a llamar el puzle 5 al terminar (tarea 4.5).
+- **El carril** (`scripts/jugador.gd`): durante los tres momentos la persona solo puede avanzar por el camino de la puerta del dormitorio al celular. Puede mirar libre, pero no volver atrás ni salirse más de 30 cm a los costados.
+- **Los tres momentos** (`empezar()`, lo va a llamar el candado del puzle 6):
+  1. "No lo tomes, vas a molestar." El Compañero, en el camino, le extiende la mano a la persona: solo puede avanzar hacia su mano.
+  2. Al llegar a él se disuelve y reaparece detrás, junto a la mesita, señalando el celular. "¿Ves? No está aquí de verdad. Nadie está." En el chat: "Estoy bien. Sigue."
+  3. Frente al celular, el Compañero ya no aparece en ningún lado y los pensamientos suenan seis a la vez, más fuertes que nunca. Ahí sigue la contraseña del puzle 6 (señal `frente_al_celular`; `terminar()` suelta el carril).
+  - Se anota cuánto tardó la persona en cada momento (solo si el equipo encendió la telemetría).
+  - Las frases son de la historia, tal cual.
+- **Al ajustar con capturas:** en el momento 1, si el Compañero señalaba el celular, el brazo quedaba de espaldas a la cámara (el celular está detrás de él). Por eso en el momento 1 le extiende la mano a la persona, y en el momento 2, ya al lado de la mesita, señala el celular.
+- **Escena de prueba** (`herramientas/escena_momentos.tscn`, se abre y se juega con F6): mientras no existan los puzles 5 y 6, empieza en el Acto III en el pasillo con la aparición; al entrar al dormitorio empiezan los tres momentos. No guarda la partida.
+- **Arreglo (muebles, tarea 4.7):** la cama de hospital del dormitorio no se veía al empezar el Acto I. Al separarla de su versión de casa, sus piezas se movían fuera de la casa (al doble de distancia del centro), porque se movían antes de que su nodo nuevo estuviera en la escena. Ahora quedan en su lugar, y `prueba_muebles` (26) comprueba que las piezas de las dos camas estén donde está la cama.
+- **Pruebas:** `herramientas/prueba_momentos.gd` (31 comprobaciones).
+
+  Las 24 pruebas pasan.
+
 ## Créditos
 
 - Letra de la nota: **Caveat**, de The Caveat Project Authors, con licencia SIL Open Font License 1.1 (`ui/fuentes/caveat_licencia_OFL.txt`).

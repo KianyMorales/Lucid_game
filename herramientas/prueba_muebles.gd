@@ -47,6 +47,11 @@ func _probar() -> void:
 	comprobar(cuerpos.all(func(c): return not c.has_method("interactuar")), "son solo decoración: no se miran con E")
 	var cama: Node3D = escena.get_node("acto_1_objetos/cama")
 	comprobar(cama.has_node("hospital") and cama.has_node("casa") and muebles.muebles.has("cama_dormitorio"), "la cama del dormitorio también tiene su versión de casa")
+	var en_su_lugar: bool = cama.get_node("hospital").get_children().size() >= 4
+	for version in ["hospital", "casa"]:
+		for pieza: Node3D in cama.get_node(version).find_children("*", "MeshInstance3D", true, false):
+			en_su_lugar = en_su_lugar and pieza.global_position.distance_to(cama.global_position) < 1.3
+	comprobar(en_su_lugar, "y las piezas de las dos camas están donde está la cama (no se movieron)")
 	for cuarto in CUARTOS:
 		var datos: Array = CUARTOS[cuarto]
 		var cuantos := cuerpos.filter(func(c): return _piso(c) == datos[0] and Rect2(datos[1], datos[2], datos[3] - datos[1], datos[4] - datos[2]).has_point(_plano(c))).size()

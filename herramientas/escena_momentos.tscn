@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://herramientas/escena_momentos.gd" id="1_escena"]
+
+[node name="escena_momentos" type="Node"]
+script = ExtResource("1_escena")

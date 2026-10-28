@@ -30,6 +30,14 @@ var sensibilidad_mouse := 0.002
 # cuánto de la velocidad normal camina (1 = normal). Lo baja la historia: por
 # ejemplo, cerca del celular del Acto II cuesta acercarse (celular.gd).
 var freno := 1.0
+# el carril (tarea 4.2, los tres momentos hacia el celular): mientras está puesto,
+# la persona solo puede avanzar por el camino entre "desde" y "hasta": no puede
+# volver atrás ni salirse más de ANCHO_CARRIL a los costados. Puede mirar libre.
+const ANCHO_CARRIL := 0.3
+var carril_activo := false
+var avance_en_el_carril := 0.0
+var _carril_desde := Vector3.ZERO
+var _carril_hasta := Vector3.ZERO
 
 # true mientras la persona usa el chat del Compañero o lee algo: no se mueve ni mira
 var bloqueado := false:
@@ -113,6 +121,8 @@ func _physics_process(delta: float) -> void:
 		velocity.z = move_toward(velocity.z, 0, FRENADO * delta)
 
 	move_and_slide()
+	if carril_activo:
+		_seguir_carril()
 
 
 # ------------------------------------------------------------------
@@ -231,3 +241,44 @@ func _mostrar_en_mano(objeto: String) -> void:
 		objeto_en_mano.position = Vector3(-0.015, 0.02, -0.01)
 		objeto_en_mano.scale = Vector3.ONE * 0.9
 	mano.add_child(objeto_en_mano)
+
+
+# ------------------------------------------------------------------
+# el carril (tarea 4.2)
+# ------------------------------------------------------------------
+
+func poner_carril(desde: Vector3, hasta: Vector3) -> void:
+	_carril_desde = desde
+	_carril_hasta = hasta
+	carril_activo = true
+	avance_en_el_carril = 0.0
+	_seguir_carril()
+
+
+func quitar_carril() -> void:
+	carril_activo = false
+
+
+# Cuánto del camino ya recorrió (0 a 1).
+func progreso_en_el_carril() -> float:
+	var largo := _largo_carril()
+	return avance_en_el_carril / largo if largo > 0.0 else 1.0
+
+
+# Pone a la persona sobre el carril: nunca más atrás de lo que ya avanzó y nunca
+# más afuera que ANCHO_CARRIL.
+func _seguir_carril() -> void:
+	var largo := _largo_carril()
+	if largo <= 0.0:
+		return
+	var direccion := Vector3(_carril_hasta.x - _carril_desde.x, 0.0, _carril_hasta.z - _carril_desde.z) / largo
+	var costado := Vector3(-direccion.z, 0.0, direccion.x)
+	var relativo := Vector3(global_position.x - _carril_desde.x, 0.0, global_position.z - _carril_desde.z)
+	avance_en_el_carril = clampf(relativo.dot(direccion), avance_en_el_carril, largo)
+	var lado := clampf(relativo.dot(costado), -ANCHO_CARRIL, ANCHO_CARRIL)
+	var lugar := _carril_desde + direccion * avance_en_el_carril + costado * lado
+	global_position = Vector3(lugar.x, global_position.y, lugar.z)
+
+
+func _largo_carril() -> float:
+	return Vector2(_carril_hasta.x - _carril_desde.x, _carril_hasta.z - _carril_desde.z).length()
