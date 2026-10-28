@@ -519,6 +519,55 @@ docs/                diseño del juego y capturas para este README
 
   Las 20 pruebas pasan.
 
+### 32. El celular del Acto II (tarea 3.4)
+- **Dónde y cuándo** (`scripts/celular.gd`, nodo `celular` en la escena principal):
+  - en el cuarto vacío del piso 2, sobre una silla sola que mira a la puerta;
+  - aparece después de los golpes en la puerta, cuando la persona no está en ese cuarto (no aparece de la nada frente a sus ojos);
+  - el cuarto está a oscuras en el Acto II: la pantalla encendida da luz y se ve desde el pasillo.
+- **La pantalla** (textos aprobados el 28/10): "+506 8•••-••12" (un contacto sin nombre), "23 llamadas perdidas" (una por cada día desde la última vez que salió el personaje) y "9 mensajes sin leer".
+- **Cuesta acercarse, pero nunca bloquea:**
+  - a 3 m suena "¿Y qué le vas a decir después de tanto tiempo?";
+  - mientras está cerca, la persona camina a la mitad de la velocidad (`freno` nuevo en `scripts/jugador.gd`) y la vista se mece un poco;
+  - pasa hasta tres veces (cuenta otra vez si se aleja más de 4 m y vuelve); después ya no.
+- **Al tomarlo ("[E] Tomar el celular"):**
+  - los pensamientos se aceleran: tres frases a la vez;
+  - la pantalla se distorsiona 1,5 segundos (`scripts/distorsion.gdshader`); con "Reducir parpadeos" solo ondula despacio, sin saltos;
+  - el celular desaparece y, 2 segundos después, suena "Mejor así. Hiciste bien en no contestar.";
+  - el Compañero aparece en la superficie más cercana que la persona alcanza a ver (primero un espejo; en el cuarto vacío, su ventana) y escribe "Está bien. Lo encontrarás de nuevo.".
+- **Si no lo toma**, al empezar el Acto III desaparece (el Acto III tiene su propio celular).
+- **Para el estudio:** cuándo apareció, cada vez que la persona se acercó y se alejó, si lo tomó y cuánto tardó, o si terminó el Acto II sin tomarlo.
+- **Guardado:** las banderas `celular_aparecio` y `toco_celular` quedan en la partida.
+- **Pruebas:** `herramientas/prueba_celular.gd` (32 comprobaciones).
+
+  Las 21 pruebas pasan.
+
+### 33. El tono, el cable y el cuarto de TV: el cierre del Acto II (tareas 3.4 y 3.5)
+- **El tono de llamada** (`scripts/celular.gd`): 3 segundos después de que aparece el celular (justo después de los golpes), suena desde el cuarto vacío.
+  - Es un tono hecho con código, en sonido 3D, que suena unas cuatro veces (12 segundos). Nadie contesta.
+  - Al terminar, la pantalla pasa de "23 llamadas perdidas" a "24 llamadas perdidas" (texto aprobado el 28/10): era el amigo, mientras golpeaba la puerta.
+  - Para el estudio: cuándo sonó y cuánto tardó la persona en ir hacia el tono.
+- **El cable del cargador:** un tubo blanco y fino sobre el piso, con curvas suaves (no es una línea pintada).
+  - Sale del enchufe del cuarto de TV y libros, pasa por debajo de su puerta, va por el borde oeste del pasillo (no por el medio, donde están las líneas del puzle 4) y llega hasta el celular, subiendo por la pata de la silla.
+  - Aparece con el celular y se queda aunque el celular se vaya: un cable que llega a una silla vacía. En el Acto III, el cable del cargador marca el camino real (puzle 5).
+- **El puzle 4 termina al entrar al cuarto** (`scripts/puzle_4.gd`): sacar la llave de la maceta o abrir la puerta ya no resuelve nada. El puzle se resuelve al entrar, por el camino con el que se abrió la puerta (con la llave: el Compañero; por la línea azul: las voces que ayudan), y ahí empieza el Acto III.
+- **El cuarto de TV y libros** (`scripts/cuarto_tv.gd`, textos aprobados el 28/10):
+  - un sofá contra la pared norte, con una cobija arrugada y una almohada: "Una cobija y una almohada. Aquí se duerme hace días.";
+  - la tele apagada con su marco, sobre un mueble bajo: "La tele apagada.". Mientras la puerta está abierta en el Acto II, el Compañero puede aparecer en su pantalla negra;
+  - tres pilas de libros en el piso: "Libros sin abrir.";
+  - el enchufe donde empieza el cable;
+  - todo con polvo (`capa_real.gd`).
+- **El cierre del Acto II, al entrar** (tarea 3.5):
+  - el primer destello: durante un segundo la capa real se ve del todo (el apartamento con semanas de abandono) y después la imagen se recompone despacio. Con "Reducir parpadeos" entra con un fundido, sin salto;
+  - los pensamientos suenan juntos por primera vez: "Abre la puerta.", "No te muevas.", "Llama a alguien.", "Nadie va a contestar.";
+  - desde ahí el Compañero solo aparece en ventanas grandes (de 1,4 m² o más): deja la tele y pasa a la ventana del cuarto. Al continuar una partida en el Acto III, sigue igual.
+  - Para el estudio: el cierre del acto y el destello.
+- **Pruebas:**
+  - `herramientas/prueba_cuarto_tv.gd` (20 comprobaciones);
+  - la del celular ahora tiene 44 (el tono, las 24 llamadas y el cable);
+  - la del puzle 4 tiene 59 (el puzle se resuelve al entrar al cuarto).
+
+  Las 22 pruebas pasan.
+
 ## Créditos
 
 - Letra de la nota: **Caveat**, de The Caveat Project Authors, con licencia SIL Open Font License 1.1 (`ui/fuentes/caveat_licencia_OFL.txt`).

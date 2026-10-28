@@ -27,6 +27,9 @@ const MUNECA_ARRIBA := Vector3(0.05, -0.2, -0.42)
 @onready var pista: Label = $hud/pista
 
 var sensibilidad_mouse := 0.002
+# cuánto de la velocidad normal camina (1 = normal). Lo baja la historia: por
+# ejemplo, cerca del celular del Acto II cuesta acercarse (celular.gd).
+var freno := 1.0
 
 # true mientras la persona usa el chat del Compañero o lee algo: no se mueve ni mira
 var bloqueado := false:
@@ -103,8 +106,8 @@ func _physics_process(delta: float) -> void:
 	var entrada := Vector2.ZERO if bloqueado else Input.get_vector("left", "right", "forward", "back")
 	var direccion := (transform.basis * Vector3(entrada.x, 0, entrada.y)).normalized()
 	if direccion:
-		velocity.x = direccion.x * VELOCIDAD
-		velocity.z = direccion.z * VELOCIDAD
+		velocity.x = direccion.x * VELOCIDAD * freno
+		velocity.z = direccion.z * VELOCIDAD * freno
 	else:
 		velocity.x = move_toward(velocity.x, 0, FRENADO * delta)
 		velocity.z = move_toward(velocity.z, 0, FRENADO * delta)

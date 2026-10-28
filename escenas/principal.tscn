@@ -24,6 +24,8 @@
 [ext_resource type="Script" uid="uid://dl710istrjm5v" path="res://scripts/puzle_3.gd" id="22_puzle_3"]
 [ext_resource type="Script" uid="uid://bf5tjcda2yc3v" path="res://scripts/puzle_4.gd" id="23_puzle_4"]
 [ext_resource type="Script" path="res://scripts/golpes.gd" id="24_golpes"]
+[ext_resource type="Script" path="res://scripts/celular.gd" id="25_celular"]
+[ext_resource type="Script" path="res://scripts/cuarto_tv.gd" id="26_cuarto_tv"]
 
 [sub_resource type="Environment" id="ambiente"]
 background_mode = 1
@@ -445,3 +447,11 @@ companero = NodePath("../companero")
 [node name="golpes" type="Node3D" parent="."]
 script = ExtResource("24_golpes")
 superficies = NodePath("../superficies")
+
+[node name="celular" type="Node3D" parent="."]
+script = ExtResource("25_celular")
+superficies = NodePath("../superficies")
+
+[node name="cuarto_tv" type="Node3D" parent="."]
+script = ExtResource("26_cuarto_tv")
+puzle_4 = NodePath("../puzle_4")

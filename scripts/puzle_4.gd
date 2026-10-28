@@ -25,6 +25,8 @@ extends Node3D
 #   vuelta y regresa al comienzo; al llegar, el cuadro ya cambió de lugar otra vez.
 #   Se puede volver a intentar.
 #
+# El puzle se resuelve recién al entrar al cuarto de TV y libros, con el camino
+# con el que se abrió la puerta: ahí termina el Acto II (cuarto_tv.gd).
 # Las voces suenan la primera vez que se entra al pasillo en el Acto II.
 # Las posiciones van en metros sobre el plano, como en blender_apartamento.py.
 
@@ -84,6 +86,7 @@ var giro: Array[int] = []
 var seleccionado := -1
 var visor_abierto := false
 var llave_escondida := false      # el plano ya está armado: la llave está en la planta
+var camino_elegido := ""          # con qué camino se abrió la puerta (el puzle se resuelve al entrar)
 
 var _avance := {"azul": 0, "roja": 0}
 var _voces_dichas := false
@@ -102,6 +105,7 @@ func _ready() -> void:
 	lineas.azul = _pintar_linea("linea_azul", LINEA_AZUL, AZUL, 0.0)
 	lineas.roja = _pintar_linea("linea_roja", LINEA_ROJA, ROJO, 0.001)
 	_cuadro().cambio_de_lugar.connect(_al_cambiar_el_cuadro)
+	get_node(puerta).abierta_con_llave.connect(_al_abrir_con_llave)
 	_estado().acto_cambio.connect(_al_cambiar_de_acto)
 	add_to_group("restaurable")
 
@@ -168,7 +172,7 @@ func _seguir(color: String, puntos: Array, donde: Vector2) -> void:
 	_avance[color] = 0
 	_registrar("linea_seguida", {"color": color})
 	if color == "azul":
-		_resolver(_estado().VOCES_AYUDAN)
+		_llegar_por_la_linea_azul()
 	else:
 		# volvió al comienzo: el cuadro ya cambió de lugar otra vez
 		_estado().resolver_puzle(PUZLE, _estado().VOCES_CONFUNDEN)
@@ -179,16 +183,37 @@ func avance(color: String) -> int:
 	return _avance[color]
 
 
+# La línea azul lleva a la puerta y la deja sin llave: el camino largo, sin aprender nada.
+func _llegar_por_la_linea_azul() -> void:
+	if not get_node(puerta).con_llave:
+		return   # ya estaba abierta (con la llave o por una vuelta anterior)
+	if camino_elegido == "":
+		camino_elegido = _estado().VOCES_AYUDAN
+	get_node(puerta).desbloquear(false)
+	_decir("aqui_estas_bien")
+
+
+# Con el Compañero: la puerta se abre con la llave de la planta (en la mano).
+func _al_abrir_con_llave(objeto: String) -> void:
+	if objeto == LLAVE and camino_elegido == "":
+		camino_elegido = _estado().COMPANERO
+
+
+# La persona entra al cuarto de TV y libros (cuarto_tv.gd): el puzle se resuelve
+# por el camino con el que se abrió la puerta y empieza el Acto III. Devuelve true
+# si se resolvió ahora.
+func entrar_al_cuarto() -> bool:
+	if _estado().acto != 2 or esta_resuelto() or camino_elegido == "":
+		return false
+	_resolver(camino_elegido)
+	return true
+
+
 func _resolver(camino: String) -> void:
 	if esta_resuelto():
 		return
-	_estado().resolver_puzle(PUZLE, camino)
 	_companero().quitar_gesto(_cuadro().vidrio)
-	if camino == _estado().VOCES_AYUDAN:
-		# la línea azul lleva a la puerta y la deja sin llave: el camino largo, sin aprender nada
-		get_node(puerta).desbloquear(false)
-		_decir("aqui_estas_bien")
-	# con el Compañero, la puerta se abre con la llave de la planta (en la mano)
+	_estado().resolver_puzle(PUZLE, camino)
 
 
 # ------------------------------------------------------------------
@@ -266,8 +291,6 @@ func _al_buscar_en_la_tierra() -> void:
 	planta.descripcion = TEXTO_PLANTA
 	_estado().dar_objeto(LLAVE)
 	_registrar("objeto_tomado", {"objeto": LLAVE})
-	if _activo() and not pared_blanca:
-		_resolver(_estado().COMPANERO)
 
 
 func _planta() -> Node:
