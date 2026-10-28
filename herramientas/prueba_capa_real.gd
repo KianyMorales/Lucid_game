@@ -102,6 +102,67 @@ func _probar() -> void:
 	mundo.aplicar_ya()
 	comprobar(mundo.penumbra == 0.0, "al prenderlo vuelve la luz")
 
+	print("Acto III: la superposición total (tarea 4.1)")
+	var ajustes := root.get_node("Ajustes")
+	ajustes.reducir_parpadeos = false
+	capa.aplicar_ya()
+	comprobar(capa.mezcla == 0.0, "en el Acto II la capa es pareja: sin mezcla con ruido")
+	comprobar(capa.capa <= 0.5 + 0.001 and mundo.apartamento_oscuro() == 0.0, "y nunca pasa de la mitad: el apartamento no oscurece el Acto II")
+	estado.restaurar({"acto": 3, "lucidez": 70.0})
+	var minimo := 1.0
+	var maximo := 0.0
+	var cambio_mayor := 0.0
+	var anterior := -1.0
+	for i in 600:   # un minuto, de a 0,1 s
+		capa._tiempo = i * 0.1
+		var valor: float = capa.capa_buscada()
+		minimo = minf(minimo, valor)
+		maximo = maxf(maximo, valor)
+		if anterior >= 0.0:
+			cambio_mayor = maxf(cambio_mayor, absf(valor - anterior) / 0.1)
+		anterior = valor
+	comprobar(minimo < 0.25 and maximo > 0.75, "sube y baja sola: a veces domina el hospital y a veces el apartamento (%.2f a %.2f)" % [minimo, maximo])
+	comprobar(minimo >= 0.14 and maximo <= 0.86, "sin llegar a los extremos")
+	comprobar(cambio_mayor < 0.25, "nunca cambia de golpe (como mucho %.2f por segundo)" % cambio_mayor)
+	var por_tiempo := [capa.capa_buscada()]
+	capa._tiempo = 7.3
+	por_tiempo.append(capa.capa_buscada())
+	capa._tiempo = 31.0
+	por_tiempo.append(capa.capa_buscada())
+	comprobar(absf(por_tiempo[0] - por_tiempo[1]) > 0.01 or absf(por_tiempo[1] - por_tiempo[2]) > 0.01, "cambia con el tiempo")
+	ajustes.reducir_parpadeos = true
+	var minimo_suave := 1.0
+	var maximo_suave := 0.0
+	var cambio_suave := 0.0
+	anterior = -1.0
+	for i in 600:
+		capa._tiempo = i * 0.1
+		var valor: float = capa.capa_buscada()
+		minimo_suave = minf(minimo_suave, valor)
+		maximo_suave = maxf(maximo_suave, valor)
+		if anterior >= 0.0:
+			cambio_suave = maxf(cambio_suave, absf(valor - anterior) / 0.1)
+		anterior = valor
+	comprobar(maximo_suave - minimo_suave < maximo - minimo and cambio_suave < cambio_mayor, "con \"Reducir parpadeos\" el vaivén es más chico y más lento")
+	ajustes.reducir_parpadeos = false
+	capa.aplicar_ya()
+	comprobar(is_equal_approx(capa.mezcla, capa.MEZCLA_ACTO_3), "en el Acto III, la mezcla con ruido: unas zonas muestran más el apartamento que otras")
+	comprobar(ProjectSettings.has_setting("shader_globals/capa_mezcla"), "y la variable \"capa_mezcla\" llega a los shaders (está en el proyecto)")
+	capa.forzar(1.0)
+	capa.aplicar_ya()
+	comprobar(capa.capa == 1.0 and capa.mezcla == 0.0, "forzar() detiene el vaivén y la mezcla (el destello, el puzle 5)")
+	comprobar(mundo.apartamento_oscuro() == 1.0, "con el apartamento del todo, la imagen se apaga")
+	mundo.aplicar_ya()
+	var expuesta: float = entorno.tonemap_exposure
+	capa.soltar()
+	capa._tiempo = 0.0
+	capa.aplicar_ya()
+	mundo.aplicar_ya()
+	comprobar(capa.mezcla > 0.0 and entorno.tonemap_exposure > expuesta, "soltar() los devuelve, y vuelve a haber más luz")
+	var codigo: String = load("res://scripts/apartamento.gdshader").code
+	comprobar("capa_mezcla" in codigo and "apartamento_piso" in codigo and "apartamento_techo" in codigo and "papel_tapiz" in codigo,
+			"el shader tiene el apartamento completo: papel tapiz, piso de madera y techo de yeso")
+
 	_terminar()
 
 

@@ -9,7 +9,13 @@ extends Node3D
 # (la usa apartamento.gdshader en paredes, piso y techo):
 # - Acto I: nada. Solo el hospital.
 # - Acto II: empieza leve y crece un poco con la lucidez ganada en el acto.
-# - Acto III: queda a la mitad; el puzle de las dos capas la moverá con forzar().
+# - Acto III (tarea 4.1): la superposición total. Sube y baja sola, despacio,
+#   alrededor de la mitad (más o menos de 0,15 a 0,85): a veces domina el hospital
+#   blanco y a veces el apartamento. Son dos vaivenes de distinto largo, así no se
+#   repite igual, y nunca cambia de golpe. Con "Reducir parpadeos", más lento y
+#   más chico. Además la mezcla con ruido ("capa_mezcla") hace que unas zonas
+#   muestren más el apartamento que otras, y esas zonas se mueven. forzar() detiene
+#   el vaivén y la mezcla (el destello, el puzle de las dos capas); soltar() los devuelve.
 # - Con la niebla de las voces se esconde (todo más blanco); en el recuerdo no se ve.
 # Los cambios son suaves.
 #
@@ -20,6 +26,13 @@ const SUAVIDAD := 1.0
 const CAPA_INICIO_ACTO_2 := 0.25
 const CAPA_FIN_ACTO_2 := 0.5
 const CAPA_ACTO_3 := 0.5
+# el vaivén del Acto III: cuánto sube y baja, y el largo de sus dos vaivenes (segundos)
+const VAIVEN := 0.35
+const VAIVEN_SUAVE := 0.2               # con "Reducir parpadeos"
+const PERIODOS := Vector2(11.0, 17.0)
+const MAS_LENTO_SUAVE := 1.6
+# la mezcla con ruido del Acto III (0 = la capa es pareja en todas partes)
+const MEZCLA_ACTO_3 := 0.5
 const MATERIALES := {"gris_pared": 0, "gris_piso": 1, "gris_techo": 2, "gris_escalera": 3}
 # los platos y las cartas se ven del todo con esta capa
 const OBJETOS_DEL_TODO := 0.2
@@ -33,6 +46,8 @@ const CON_POLVO := ["../acto_1_objetos", "../puzle_1", "../puzle_2", "../cuarto_
 var capa := 0.0
 var objetos: Array[Node3D] = []   # platos y cartas
 var _forzada := -1.0
+var mezcla := 0.0
+var _tiempo := 0.0
 var _materiales_objetos: Array = []
 var polvo: ShaderMaterial
 
@@ -48,7 +63,9 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_tiempo += delta
 	capa = lerpf(capa, capa_buscada(), 1.0 - exp(-delta * SUAVIDAD))
+	mezcla = lerpf(mezcla, mezcla_buscada(), 1.0 - exp(-delta * SUAVIDAD))
 	_aplicar()
 
 
@@ -63,6 +80,7 @@ func soltar() -> void:
 
 func aplicar_ya() -> void:
 	capa = capa_buscada()
+	mezcla = mezcla_buscada()
 	_aplicar()
 
 
@@ -79,8 +97,29 @@ func capa_buscada() -> float:
 			var progreso := clampf((estado.lucidez - 30.0) / 30.0, 0.0, 1.0)
 			valor = lerpf(CAPA_INICIO_ACTO_2, CAPA_FIN_ACTO_2, progreso)
 		3:
-			valor = CAPA_ACTO_3
+			valor = CAPA_ACTO_3 + vaiven(_tiempo)
 	return valor * (1.0 - 0.8 * estado.intensidad_niebla())
+
+
+# El vaivén del Acto III en ese momento (de -VAIVEN a +VAIVEN): dos ondas lentas.
+func vaiven(t: float) -> float:
+	var suave := _reducir_parpadeos()
+	var alto := VAIVEN_SUAVE if suave else VAIVEN
+	var periodos := PERIODOS * (MAS_LENTO_SUAVE if suave else 1.0)
+	return alto * (0.6 * sin(TAU * t / periodos.x) + 0.4 * sin(TAU * t / periodos.y + 1.3))
+
+
+# La mezcla con ruido: solo en el Acto III, y no mientras la capa está forzada.
+func mezcla_buscada() -> float:
+	var estado := get_node_or_null("/root/GameState")
+	if _forzada >= 0.0 or estado == null or estado.acto != 3:
+		return 0.0
+	return MEZCLA_ACTO_3
+
+
+func _reducir_parpadeos() -> bool:
+	var ajustes := get_node_or_null("/root/Ajustes")
+	return ajustes != null and ajustes.reducir_parpadeos
 
 
 # Qué tanto se ven los platos y las cartas (0 a 1).
@@ -90,6 +129,7 @@ func objetos_visibles() -> float:
 
 func _aplicar() -> void:
 	RenderingServer.global_shader_parameter_set("capa_real", capa)
+	RenderingServer.global_shader_parameter_set("capa_mezcla", mezcla)
 	var alfa := objetos_visibles()
 	for objeto in objetos:
 		objeto.visible = alfa > 0.01

@@ -585,6 +585,24 @@ docs/                diseño del juego y capturas para este README
 
   Las 22 pruebas pasan.
 
+### 35. La superposición total del Acto III (tarea 4.1)
+- **El apartamento real completo** (`scripts/apartamento.gdshader`), dibujado con código: donde la capa real pasa de la mitad, el hospital deja lugar al apartamento.
+  - Paredes: todo papel tapiz, sin zócalo ni franja de hospital.
+  - Piso: tablas de madera gastada, cada una con su tono y su veta. El polvo encima es un poco más fino que sobre el vinilo, para que se vea la madera.
+  - Techo: yeso liso amarillento, en lugar de las placas.
+  - Escalera: de madera.
+  - La humedad y el polvo siguen encima. Con la capa al máximo (el destello del cuarto de TV) ya no queda nada del hospital.
+- **Mezcla con ruido** (variable global nueva `capa_mezcla`, en `project.godot`): en el Acto III, unas zonas de cada pared, piso y techo muestran más el apartamento y otras siguen siendo hospital. Esas manchas se mueven despacio. En los actos I y II vale 0: no cambia nada.
+- **Transparencia que oscila** (`scripts/capa_real.gd`): en el Acto III, cuánto se ve el apartamento sube y baja solo, de 0,16 a 0,84, con dos vaivenes de 11 y 17 segundos (así no se repite igual).
+  - Nunca cambia de golpe: como mucho 0,17 por segundo.
+  - Con "Reducir parpadeos" el vaivén es más chico y más lento.
+  - `forzar()` detiene el vaivén y la mezcla (el destello y el puzle 5) y `soltar()` los devuelve.
+- **El apartamento oscuro** (`scripts/lucidez_mundo.gd`): cuando la capa real pasa de la mitad, la imagen se apaga hasta un 30 %. El hospital es blanco y brillante; el apartamento, apagado. En el Acto II la capa nunca pasa de la mitad, así que no cambia.
+- **Pruebas:** la de la capa real tiene 36 comprobaciones (13 nuevas): el vaivén, sus límites, que nunca cambie de golpe, "Reducir parpadeos", la mezcla, `forzar()` y `soltar()`, y que el apartamento oscurezca.
+
+  Las 22 pruebas pasan.
+- **No se pudo probar** con una prueba automática cómo se ve, porque las pruebas corren sin pantalla: se revisó con capturas del pasillo y la sala con el hospital dominando, a la mitad y con el apartamento dominando.
+
 ## Créditos
 
 - Letra de la nota: **Caveat**, de The Caveat Project Authors, con licencia SIL Open Font License 1.1 (`ui/fuentes/caveat_licencia_OFL.txt`).

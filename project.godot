@@ -82,6 +82,10 @@ niebla={
 "type": "float",
 "value": 0.0
 }
+capa_mezcla={
+"type": "float",
+"value": 0.0
+}
 falla={
 "type": "float",
 "value": 0.0

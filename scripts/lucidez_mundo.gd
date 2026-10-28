@@ -23,6 +23,9 @@ const SUAVIDAD_PENUMBRA := 3.0       # los ojos se acostumbran más rápido
 # con el cuarto apagado: cuánta luz llega a la vista y cuánto alumbra la bruma
 const PENUMBRA_EXPOSICION := 0.5
 const PENUMBRA_BRUMA := 0.35
+# cuando domina el apartamento real (la capa real pasa de la mitad, Acto III y
+# destello) la imagen se apaga un poco: el hospital es blanco y el apartamento, oscuro
+const OSCURO_APARTAMENTO := 0.3
 # la bruma blanca del hospital: densidad con lucidez 0 y con lucidez 100
 const BRUMA_SIN_LUCIDEZ := 0.06
 const BRUMA_CON_LUCIDEZ := 0.0
@@ -102,7 +105,7 @@ func _aplicar() -> void:
 	_entorno.fog_density = lerpf(BRUMA_SIN_LUCIDEZ, BRUMA_CON_LUCIDEZ, claridad) + BRUMA_EXTRA_NIEBLA * niebla
 	_entorno.adjustment_saturation = lerpf(SATURACION.x, SATURACION.y, claridad) * (1.0 - 0.4 * niebla)
 	_entorno.adjustment_brightness = lerpf(BRILLO.x, BRILLO.y, claridad) + BRILLO_EXTRA_NIEBLA * niebla
-	_entorno.tonemap_exposure = lerpf(1.0, PENUMBRA_EXPOSICION, penumbra)
+	_entorno.tonemap_exposure = lerpf(1.0, PENUMBRA_EXPOSICION, penumbra) * (1.0 - OSCURO_APARTAMENTO * apartamento_oscuro())
 	_entorno.fog_light_energy = lerpf(1.0, PENUMBRA_BRUMA, penumbra)
 	var canal := AudioServer.get_bus_index("Pensamientos")
 	if canal >= 0:
@@ -113,6 +116,12 @@ func _aplicar() -> void:
 		el_companero.estabilidad = claridad * (1.0 - 0.8 * niebla)   # con la niebla falla mucho
 	RenderingServer.global_shader_parameter_set("lucidez", claridad)
 	RenderingServer.global_shader_parameter_set("niebla", niebla)
+
+
+# Cuánto oscurece el apartamento real: 0 hasta la mitad de la capa real, 1 con todo.
+func apartamento_oscuro() -> float:
+	var capa := get_tree().get_first_node_in_group("capa_real")
+	return smoothstep(0.5, 1.0, capa.capa) if capa else 0.0
 
 
 # El volumen del canal de los pensamientos: baja con la lucidez ganada en el acto
