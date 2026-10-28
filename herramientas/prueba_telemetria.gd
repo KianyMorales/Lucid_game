@@ -19,7 +19,16 @@ func _initialize() -> void:
 func _probar() -> void:
 	var estado: Node = EstadoJuego.new()
 	estado.reiniciar()
+	print("Apagada si no la enciende el equipo")
+	var sin_tocar: Node = Telemetria.new()
+	comprobar(not sin_tocar.activa, "viene apagada: el juego no anota nada de quien juega")
+	sin_tocar.free()
+	comprobar(not Telemetria.encendida_por_el_equipo(PackedStringArray([]), PackedStringArray([])), "sin opciones, sigue apagada")
+	comprobar(Telemetria.encendida_por_el_equipo(PackedStringArray([]), PackedStringArray(["--telemetria"])), "con -- --telemetria se enciende (pruebas del equipo)")
+	comprobar(not Telemetria.encendida_por_el_equipo(PackedStringArray(["--script", "--telemetria"]), PackedStringArray([])), "en las pruebas automáticas nunca se enciende sola")
+
 	var telemetria: Node = Telemetria.new()
+	telemetria.activa = true   # esta prueba la enciende, con su carpeta
 	telemetria.carpeta = CARPETA
 	telemetria.iniciar()
 	telemetria.conectar_estado(estado)

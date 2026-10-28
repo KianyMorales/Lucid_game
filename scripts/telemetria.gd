@@ -1,17 +1,19 @@
 extends Node
 
-# Registro de datos para el estudio (tarea 1.1), autoload "Telemetria".
+# Registro de lo que pasa en la partida (tarea 1.1), autoload "Telemetria".
+#
+# APAGADA: LUCID no se usa para un estudio (decisión del 28/10/2026), así que el
+# juego no anota nada de quien juega. Solo se enciende si el equipo abre el juego
+# con la opción --telemetria, para las pruebas con personas de confianza (por
+# ejemplo, para ver dónde se traban en un puzle):
+#   godot --path . -- --telemetria        (o LUCID.exe -- --telemetria, ya exportado)
 #
 # Guarda en un archivo JSON local lo que pasa en la partida, con la hora de cada
 # cosa, bajo un ID anónimo al azar que se crea al empezar. No guarda nombres,
-# correos ni el texto del chat (el plan dice que el texto solo se guarda si el
-# consentimiento lo cubre; eso se decide en la tarea 3.6).
+# correos ni el texto del chat (en el chat no hay texto libre: son opciones).
 #
 # El archivo queda en la carpeta de datos del juego:
 #   Windows: %APPDATA%\Godot\app_userdata\LUCID\telemetria\lucid_<id>.json
-#
-# Mientras no exista la pantalla de consentimiento (tarea 3.6), el registro queda
-# activo para poder probarlo. Cuando exista, solo se encenderá si la persona acepta.
 #
 # Guardar y continuar (guardado.gd): la sesión no empieza sola. Al elegir
 # "Empezar" en el menú empieza una nueva (ID nuevo); con "Continuar" sigue la
@@ -20,8 +22,9 @@ extends Node
 # "partida continuada". Cada evento dice en qué sesión pasó.
 
 const FORMATO := 2
+const OPCION := "--telemetria"
 
-var activa := true
+var activa := false
 var carpeta := "user://telemetria"
 var id := ""
 var ruta := ""
@@ -34,14 +37,20 @@ var _estado: Node
 
 
 func _ready() -> void:
-	# las pruebas automáticas (godot --script ...) no ensucian la carpeta de datos del estudio
-	if OS.get_cmdline_args().has("--script") or OS.get_cmdline_args().has("-s"):
-		activa = false
+	# las pruebas automáticas (godot --script ...) la encienden ellas mismas, con su carpeta
+	activa = encendida_por_el_equipo(OS.get_cmdline_args(), OS.get_cmdline_user_args())
 	if not activa:
 		return
 	var estado := get_node_or_null("/root/GameState")
 	if estado:
 		conectar_estado(estado)
+
+
+# Solo con la opción --telemetria, y nunca en las pruebas automáticas.
+static func encendida_por_el_equipo(argumentos: PackedStringArray, del_usuario: PackedStringArray) -> bool:
+	if argumentos.has("--script") or argumentos.has("-s"):
+		return false
+	return argumentos.has(OPCION) or del_usuario.has(OPCION)
 
 
 # Cuando el juego se cierra de verdad. (Al tocar la X no se cierra enseguida:

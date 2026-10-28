@@ -137,7 +137,7 @@ footer { margin-top: 56px; color: var(--suave); font-size: 14px; border-top: 1px
     <div class="cifra"><b>33</b><span>entradas de bitácora</span></div>
     <div class="cifra"><b>45</b><span>scripts del juego</span></div>
     <div class="cifra"><b>22</b><span>pruebas automáticas</span></div>
-    <div class="cifra"><b>689</b><span>comprobaciones, todas pasan</span></div>
+    <div class="cifra"><b>696</b><span>comprobaciones, todas pasan</span></div>
   </div>
   <p class="meta">Repositorio: KianyMorales/Lucid_game · Documentos de diseño (historia, plan de trabajo, borradores 0.1 y 0.3) fuera del repositorio, con respaldos antes de cada cambio.</p>
 </header>
@@ -165,7 +165,7 @@ footer { margin-top: 56px; color: var(--suave); font-size: 14px; border-top: 1px
     <div class="tarjeta"><h3>Textos sin género</h3><p>Ningún texto del juego marca el género del personaje ni del Compañero. Una prueba automática lo revisa en todas las conversaciones.</p></div>
     <div class="tarjeta"><h3>Los pensamientos no se controlan</h3><p>La persona puede bajar el volumen general, pero nunca el de los pensamientos: es parte de la experiencia. Lo mueve solo el juego.</p></div>
     <div class="tarjeta"><h3>Siempre se puede salir</h3><p>La pausa segura (Esc) no pide confirmación para salir y siempre muestra los recursos de ayuda (9-1-1 y Línea Aquí Estoy, verificados).</p></div>
-    <div class="tarjeta"><h3>Datos anónimos</h3><p>La telemetría usa un ID al azar. No guarda nombres, correos ni texto escrito. Las pruebas no tocan los datos reales.</p></div>
+    <div class="tarjeta"><h3>Nada se anota de quien juega</h3><p>La telemetría viene apagada: solo el equipo la enciende para sus pruebas. Aun encendida, no guarda nombres, correos ni texto escrito.</p></div>
     <div class="tarjeta"><h3>Cuidado con los parpadeos</h3><p>Las fallas del holograma nunca prenden y apagan la pantalla. "Reducir parpadeos" suaviza todos los efectos: fallas, destellos y distorsiones.</p></div>
     <div class="tarjeta"><h3>Lo de la historia, tal cual</h3><p>Las frases de la historia se usan sin cambios. Lo nuevo se redacta como borrador y se aprueba antes de entrar al juego.</p></div>
     <div class="tarjeta"><h3>Nada sin permiso</h3><p>Ni commit ni subida a GitHub sin pedirlo. Nunca claves ni contraseñas en el repositorio.</p></div>
@@ -213,6 +213,7 @@ footer { margin-top: 56px; color: var(--suave); font-size: 14px; border-top: 1px
         <li><span class="tarea">3.7</span>Puzle 3: los platos. <span class="tarea">3.8</span>Puzle 4: el cuadro, rehecho varias veces (sección 4).</li>
         <li>Un Compañero que ayuda de verdad: menú que siempre está y ayuda por niveles.</li>
         <li><span class="tarea">3.3</span>Los golpes en la puerta. <span class="tarea">3.4</span>El celular, su tono y el cable del cargador. <span class="tarea">3.5</span>El primer destello y el cierre del Acto II en el cuarto de TV.</li>
+        <li><span class="tarea">3.6</span>El aviso de contenido antes de jugar, con los recursos de ayuda.</li>
       </ul>
     </div>
     <div class="semana">
@@ -270,6 +271,16 @@ footer { margin-top: 56px; color: var(--suave); font-size: 14px; border-top: 1px
         <li><small>Vuelta 3</small>Se quitó el recibo de la cocina: se tomaba, pero ningún puzle lo pedía.</li>
         <li class="final"><small>Ahora</small>Cada objeto que se puede tomar sirve para algo.</li>
       </ol>
+    </div>
+
+    <div class="tarjeta iteracion">
+      <h3>Antes de jugar: de varias pantallas a un solo aviso</h3>
+      <ol class="pasos">
+        <li><small>Primera versión</small>Varias pantallas antes de jugar, con preguntas y un código para quien juega.</li>
+        <li><small>Decisión</small>LUCID queda solo como una experiencia para empatizar: esas pantallas no hacen falta.</li>
+        <li class="final"><small>Ahora</small>Un aviso de contenido con los recursos de ayuda, y la telemetría apagada.</li>
+      </ol>
+      <p class="porque">Se quitaron antes de guardarlas en el repositorio: el ciclo de aprobación permitió cambiar de rumbo sin dejar nada a medias.</p>
     </div>
 
     <div class="tarjeta iteracion">
@@ -342,12 +353,12 @@ footer { margin-top: 56px; color: var(--suave); font-size: 14px; border-top: 1px
         <tr><td><code>prueba_puzle_4</code></td><td>El cuadro, el plano, la llave y las líneas</td><td class="num">59</td></tr>
         <tr><td><code>prueba_chat</code></td><td>El chat, todas las conversaciones y la ayuda</td><td class="num">49</td></tr>
         <tr><td><code>prueba_celular</code></td><td>El celular, el tono y el cable</td><td class="num">44</td></tr>
-        <tr><td><code>prueba_guardado</code></td><td>Guardar, continuar, archivos dañados</td><td class="num">44</td></tr>
+        <tr><td><code>prueba_guardado</code></td><td>Guardar, continuar, archivos dañados, el aviso</td><td class="num">47</td></tr>
         <tr><td><code>prueba_companero</code></td><td>Dónde aparece el Compañero</td><td class="num">42</td></tr>
         <tr><td><code>prueba_jugador</code></td><td>Caminar, la escalera, las puertas</td><td class="num">38</td></tr>
         <tr><td><code>prueba_golpes</code></td><td>Los golpes en la puerta</td><td class="num">36</td></tr>
-        <tr><td>14 pruebas más</td><td>Lucidez, luces, pausa, telemetría, holograma, capa real, cuarto de TV…</td><td class="num">303</td></tr>
-        <tr><td><b>Total</b></td><td></td><td class="num"><b>689</b></td></tr>
+        <tr><td>14 pruebas más</td><td>Lucidez, luces, pausa, telemetría, holograma, capa real, cuarto de TV…</td><td class="num">307</td></tr>
+        <tr><td><b>Total</b></td><td></td><td class="num"><b>696</b></td></tr>
       </tbody>
     </table>
   </div>
@@ -360,17 +371,16 @@ footer { margin-top: 56px; color: var(--suave); font-size: 14px; border-top: 1px
     <div class="tarjeta">
       <h3>Qué registra el juego</h3>
       <ul class="lista-limpia">
-        <li>A quién le hace caso la persona en cada puzle (índice de confianza).</li>
-        <li>Cuánto tiempo mira al Compañero.</li>
-        <li>Qué responde en el chat y cuánto tarda; cuántas veces pide ayuda.</li>
-        <li>Momentos clave: si va hacia la puerta después de los golpes, cuánto duda frente al celular.</li>
-        <li>Si una persona juega en días distintos, sus datos siguen juntos, marcados como "partida continuada".</li>
+        <li><b>Nada, por defecto:</b> la telemetría viene apagada y no escribe ningún archivo.</li>
+        <li>Solo el equipo la enciende (<code>--telemetria</code>) para pruebas con personas de confianza, por ejemplo para ver dónde se traban en un puzle.</li>
+        <li>Encendida anota caminos, tiempos, miradas al Compañero y respuestas del chat, con un ID al azar y sin texto personal.</li>
       </ul>
     </div>
     <div class="tarjeta">
       <h3>Cómo se protege a quien juega</h3>
       <ul class="lista-limpia">
-        <li>ID anónimo, sin texto personal; las conversaciones no salen de la computadora.</li>
+        <li>Antes de jugar, un aviso de contenido con los recursos de ayuda.</li>
+        <li>El chat es de opciones: no hay texto personal y nada sale de la computadora.</li>
         <li>Salir siempre es posible y siempre muestra recursos de ayuda.</li>
         <li>En computadoras compartidas, el menú avisa cuándo se empezó la partida, para que nadie continúe la de otra persona.</li>
         <li>Sin avisos que presionen a volver a jugar.</li>
@@ -385,12 +395,11 @@ footer { margin-top: 56px; color: var(--suave); font-size: 14px; border-top: 1px
   <div class="dos">
     <div class="tarjeta">
       <h3>Hecho</h3>
-      <p>Semanas 0, 1 y 2 completas. De la semana 3 están hechas la 3.1 a la 3.5, la 3.7 y la 3.8. También el guardado (5.0). Los actos I y II se pueden jugar de principio a fin.</p>
+      <p>Las semanas 0 a 3 están completas. También el guardado (5.0). Los actos I y II se pueden jugar de principio a fin.</p>
     </div>
     <div class="tarjeta">
       <h3>Lo que sigue</h3>
       <ul class="lista-limpia">
-        <li><span class="tarea">3.6</span>Consentimiento, cuestionario previo y aviso de contenido (plan propuesto, esperando aprobación).</li>
         <li><span class="tarea">4.1 a 4.6</span>El Acto III: la superposición total, el Compañero en tamaño real, los puzles 5 y 6 y el final.</li>
         <li><span class="tarea">5.1 a 5.4</span>Prueba piloto, correcciones y entrega.</li>
       </ul>

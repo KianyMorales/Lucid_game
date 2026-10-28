@@ -160,6 +160,18 @@ func _probar() -> void:
 	comprobar(not menu.confirmar.visible and FileAccess.file_exists(RUTA), "con \"Volver\" no se borra nada")
 	menu.al_tocar_empezar()
 	menu.empezar()
+	await _cuadros(2)
+	var aviso: Control = menu.aviso_contenido
+	var textos_aviso := " ".join(aviso.find_children("*", "Label", true, false).map(func(l): return l.text))
+	comprobar(not entro[0] and FileAccess.file_exists(RUTA) and "salud mental" in textos_aviso and "9-1-1" in textos_aviso and "Esc" in textos_aviso,
+			"antes de jugar va el aviso de contenido, con los recursos de ayuda")
+	comprobar(aviso.find_children("*", "CheckButton", true, false).is_empty() and not "consentimiento" in textos_aviso.to_lower() and not "estudio" in textos_aviso.to_lower(),
+			"sin consentimiento ni estudio")
+	var salio := [false]
+	aviso.al_salir = func(): salio[0] = true
+	aviso.boton_salir.pressed.emit()
+	comprobar(salio[0] and not entro[0], "desde el aviso se puede salir")
+	aviso.boton_seguir.pressed.emit()
 	menu.queue_free()
 	comprobar(entro[0] and not FileAccess.file_exists(RUTA), "al confirmar se borra la partida guardada")
 	comprobar(estado.acto == 1 and estado.lucidez == 0.0 and estado.banderas.is_empty() and estado.objetos.is_empty() \

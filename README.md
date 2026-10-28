@@ -568,6 +568,23 @@ docs/                diseño del juego y capturas para este README
 
   Las 22 pruebas pasan.
 
+### 34. Sin estudio: solo el aviso de contenido (tarea 3.6)
+- **Decisión del 28/10/2026:** LUCID no se usará para un estudio psicológico. Queda solo como una experiencia para empatizar. Por eso no hay consentimiento, código de participante ni cuestionarios (se llegaron a hacer y se quitaron antes del commit).
+- **El aviso de contenido sí queda** (`scripts/aviso_contenido.gd`): al tocar "Empezar" en el menú, antes de jugar, dice de qué trata el juego (la soledad, el aislamiento y la salud mental; voces que dicen cosas duras; sin violencia ni sustos), que se puede pausar y salir con Esc, y muestra los recursos de ayuda (9-1-1 y Línea Aquí Estoy, de `scripts/recursos_ayuda.gd`). Botones "Seguir" y "Salir". Al continuar una partida no se repite. Textos aprobados el 28/10.
+- **La telemetría queda apagada** (`scripts/telemetria.gd`): el juego no anota nada de quien juega y no escribe ningún archivo.
+  - Solo se enciende si el equipo abre el juego con la opción `--telemetria`, para las pruebas con personas de confianza (por ejemplo, para ver dónde se traban en un puzle):
+    ```bash
+    godot --path . -- --telemetria
+    ```
+  - El código que anota cada cosa sigue en los scripts; sin la opción no hace nada.
+  - Sin telemetría, la partida guardada no lleva ID.
+- **El menú de inicio** sigue avisando cuándo se empezó una partida guardada, para que en una computadora compartida nadie continúe la de otra persona.
+- **Pruebas:**
+  - la de la telemetría (18) comprueba que viene apagada, que se enciende solo con `--telemetria` y que nunca se enciende sola en las pruebas;
+  - la del guardado (47) pasa por el aviso de contenido y revisa que no tenga consentimiento ni estudio.
+
+  Las 22 pruebas pasan.
+
 ## Créditos
 
 - Letra de la nota: **Caveat**, de The Caveat Project Authors, con licencia SIL Open Font License 1.1 (`ui/fuentes/caveat_licencia_OFL.txt`).

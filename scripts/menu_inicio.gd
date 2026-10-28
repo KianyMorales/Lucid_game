@@ -4,15 +4,16 @@ extends Control
 # y "Empezar de nuevo"; si no, solo "Empezar".
 #
 # - "Continuar" dice cuándo se empezó la partida: en una computadora compartida,
-#   quien no la empezó puede darse cuenta y empezar la suya (así los datos del
-#   estudio de dos personas no se mezclan).
+#   quien no la empezó puede darse cuenta y empezar la suya (así no juega la partida
+#   de otra persona).
 # - "Empezar de nuevo" pide confirmación antes de borrar la partida.
 # - Si la partida guardada está dañada o es de otra versión, no se rompe nada:
 #   un mensaje tranquilo y "Empezar".
 # - Sin avisos para que la persona vuelva ("¡no terminaste!"): es un juego sobre
 #   la soledad y volver tiene que ser una elección libre.
 #
-# Aquí irá también la pantalla de consentimiento (tarea 3.6).
+# - Al empezar una partida nueva, antes de jugar: el aviso de contenido
+#   (aviso_contenido.gd, tarea 3.6).
 # Textos aprobados el 27/10/2026.
 
 const MUNDO := "res://escenas/principal.tscn"
@@ -29,6 +30,7 @@ var aviso: Label
 var confirmar: Control
 var boton_si: Button
 var boton_volver: Button
+var aviso_contenido: Control
 
 var _principal: Control
 # qué hacer al elegir (las pruebas lo cambian para no cargar el mundo)
@@ -80,7 +82,17 @@ func al_tocar_empezar() -> void:
 		empezar()
 
 
+# Partida nueva: primero el aviso de contenido; con "Seguir", al juego.
 func empezar() -> void:
+	_principal.visible = false
+	confirmar.visible = false
+	aviso_contenido = AvisoContenido.new()
+	aviso_contenido.name = "aviso_contenido"
+	add_child(aviso_contenido)
+	aviso_contenido.terminado.connect(_al_seguir)
+
+
+func _al_seguir() -> void:
 	_guardado().empezar_de_nuevo()
 	al_entrar.call()
 
