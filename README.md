@@ -603,6 +603,32 @@ docs/                diseño del juego y capturas para este README
   Las 22 pruebas pasan.
 - **No se pudo probar** con una prueba automática cómo se ve, porque las pruebas corren sin pantalla: se revisó con capturas del pasillo y la sala con el hospital dominando, a la mitad y con el apartamento dominando.
 
+### 36. Muebles para la casa y el hospital (tarea 4.7)
+- **28 muebles nuevos** (`scripts/muebles.gd`, nodo `muebles` en la escena principal), hechos con cajas y cilindros. Cada uno tiene **dos versiones en el mismo lugar**: la del hospital (metal, blanco, clínico) y la de la casa (madera, telas). La cama de hospital del dormitorio también tiene su versión de casa: una cama de madera con cabecera.
+- **Qué hay en cada cuarto** (hospital → casa):
+  - **Dormitorio:** mesita con ruedas, silla de plástico, portasuero y armario de metal → mesita de noche con lámpara, silla con ropa, perchero con abrigo y cómoda.
+  - **Sala y comedor:** fila de sillas de plástico, estantería de metal, mesa plegable y sillas → sofá, estante con libros, mesa de comedor y sillas de madera. La mesa quedó junto a la silla del recuerdo.
+  - **Cocina:** gabinetes blancos con pileta de acero, armario de medicamentos y carro de curaciones → mesada de madera con platos en la pileta, refrigerador y cocina con una olla.
+  - **Lavado:** carro de ropa sucia y carro de sábanas → lavadora y tendedero con ropa.
+  - **Baño:** lavamanos e inodoro con barras → lavamanos con mueble, toalla e inodoro.
+  - **Estudio:** archivador, camilla de consultorio y taburete → librero, sillón con una mesita y silla de escritorio.
+  - **Recibidor:** banca de espera con alcohol en gel → zapatero.
+  - **Ático:** estantes de metal, sillas apiladas y cajas de insumos → cajas de mudanza, bicicleta, maleta y cajas.
+  - **Baño con bañera:** bañera con barandas y silla de ducha, y lavamanos → bañera con cortina y lavamanos con mueble.
+  - **Rellano:** una planta de plástico → una lámpara de pie.
+  - **Huéspedes:** cama sin sábanas y mesita con ruedas → cama de huéspedes con una maleta encima y una maleta abierta.
+  - El cuarto vacío, el cuarto de TV y el armario quedan como estaban.
+- **Cuándo se ve cada versión:** según la capa real, igual que las paredes. En los actos I y II, solo el hospital (la capa nunca pasa de la mitad). En el Acto III se disuelven de una a la otra con el vaivén. En el destello del cuarto de TV, todo de casa.
+- **Solo decoración:** no se miran con E. Tienen choque y llevan polvo en el Acto II.
+- **No tapan nada:** ni las puertas, ni los interruptores, ni los números del puzle 1, ni el calendario, ni las paredes donde se esconde el cuadro, ni las líneas del puzle 4, ni el cable del cargador, ni las rejillas del ducto.
+- **Arreglos al probar:**
+  - la mesa del comedor cortaba el paso entre la sala y el comedor: se movió al norte, junto a la silla del recuerdo;
+  - las sillas de espera del rellano cortaban el paso al pasillo alto: el rellano tiene solo una planta en un rincón, porque las líneas del puzle 4 lo recorren entero;
+  - la silla del escritorio tapaba el escritorio (no se podía leer): quedó corrida al costado.
+- **Pruebas:** `herramientas/prueba_muebles.gd` (25 comprobaciones): están todos con sus dos versiones, cambian con la capa real, no se encima uno con otro y ninguno queda sobre una puerta, un interruptor o una pista de un puzle (solo cuenta lo que está en el mismo cuarto). Las pruebas del jugador, las luces, el Compañero y los puzles revisan que se pueda recorrer todo.
+
+  Las 23 pruebas pasan.
+
 ## Créditos
 
 - Letra de la nota: **Caveat**, de The Caveat Project Authors, con licencia SIL Open Font License 1.1 (`ui/fuentes/caveat_licencia_OFL.txt`).

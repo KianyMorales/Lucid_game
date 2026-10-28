@@ -1,0 +1,192 @@
+extends SceneTree
+
+# Prueba automática de los muebles de la casa y del hospital (tarea 4.7):
+#   godot --headless --path . --script res://herramientas/prueba_muebles.gd
+#
+# (Que el jugador pueda recorrer todo con los muebles puestos lo revisan las
+# pruebas del jugador, de las luces, del Compañero y de los puzles.)
+
+const CENTRO := Vector2(7.0, 6.0)
+const ESPACIO_LIBRE := 0.45   # metros entre un mueble y una puerta, un interruptor o una pista
+# los cuartos que tienen que tener muebles nuevos (piso, x0, y0, x1, y1)
+const CUARTOS := {
+	"dormitorio": [1, 7.5, 8.0, 14.0, 12.0], "sala y comedor": [1, 0.0, 0.0, 6.0, 9.0], "cocina": [1, 7.5, 0.0, 14.0, 5.0],
+	"lavado": [1, 7.5, 5.0, 10.5, 8.0], "baño": [1, 3.0, 5.0, 6.0, 7.5], "estudio": [1, 0.0, 9.0, 6.0, 12.0],
+	"recibidor": [1, 6.0, 0.0, 7.5, 5.0], "ático": [2, 0.0, 0.0, 6.0, 9.0], "baño con bañera": [2, 3.0, 5.0, 6.0, 9.0],
+	"rellano": [2, 7.5, 5.0, 10.5, 8.0], "huéspedes": [2, 7.5, 8.0, 14.0, 12.0],
+}
+
+var fallas := 0
+var total := 0
+var escena: Node
+var muebles: Node3D
+var capa: Node3D
+
+
+func _initialize() -> void:
+	_probar.call_deferred()
+
+
+func _probar() -> void:
+	var estado := root.get_node("GameState")
+	estado.reiniciar()
+	escena = load("res://escenas/principal.tscn").instantiate()
+	root.add_child(escena)
+	escena.get_node("pensamientos").ambiente_activo = false
+	muebles = escena.get_node("muebles")
+	capa = escena.get_node("capa_real")
+	for i in 5:
+		await process_frame
+
+	print("Los muebles")
+	var cuerpos: Array = muebles.get_children().filter(func(n): return n is StaticBody3D)
+	comprobar(cuerpos.size() == muebles.MUEBLES.size(), "están los %d muebles de la tabla" % cuerpos.size())
+	comprobar(cuerpos.all(func(c): return c.has_node("hospital") and c.has_node("casa") and c.get_node("hospital").get_child_count() > 0 \
+			and c.get_node("casa").get_child_count() > 0), "cada uno tiene su versión de hospital y su versión de casa")
+	comprobar(cuerpos.all(func(c): return c.find_children("*", "CollisionShape3D", false, false).size() == 1), "cada uno tiene choque: no se atraviesan")
+	comprobar(cuerpos.all(func(c): return not c.has_method("interactuar")), "son solo decoración: no se miran con E")
+	var cama: Node3D = escena.get_node("acto_1_objetos/cama")
+	comprobar(cama.has_node("hospital") and cama.has_node("casa") and muebles.muebles.has("cama_dormitorio"), "la cama del dormitorio también tiene su versión de casa")
+	for cuarto in CUARTOS:
+		var datos: Array = CUARTOS[cuarto]
+		var cuantos := cuerpos.filter(func(c): return _piso(c) == datos[0] and Rect2(datos[1], datos[2], datos[3] - datos[1], datos[4] - datos[2]).has_point(_plano(c))).size()
+		comprobar(cuantos > 0, "%s: %d" % [cuarto, cuantos])
+	var mallas: Array = muebles.find_children("*", "MeshInstance3D", true, false)
+	comprobar(mallas.all(func(m): return m.material_overlay != null), "todos llevan polvo encima (%d piezas)" % mallas.size())
+
+	print("Hospital o casa, según la capa real")
+	capa.forzar(0.0)
+	await _cuadros(2)
+	comprobar(_se_ve("hospital") and not _se_ve("casa"), "Acto I: solo el hospital")
+	capa.soltar()
+	estado.restaurar({"acto": 2, "lucidez": 60.0})
+	capa.aplicar_ya()
+	await _cuadros(2)
+	comprobar(capa.capa >= 0.49 and _se_ve("hospital") and not _se_ve("casa"), "Acto II, con la capa al máximo (%.2f): sigue siendo el hospital" % capa.capa)
+	capa.forzar(0.68)
+	capa.aplicar_ya()
+	await _cuadros(2)
+	var una: Node3D = muebles.muebles["sofa"].casa
+	var otra: Node3D = muebles.muebles["sofa"].hospital
+	var malla_casa: GeometryInstance3D = una.find_children("*", "GeometryInstance3D", true, false)[0]
+	var malla_hospital: GeometryInstance3D = otra.find_children("*", "GeometryInstance3D", true, false)[0]
+	comprobar(una.visible and otra.visible and malla_casa.transparency > 0.05 and malla_hospital.transparency > 0.05, "a mitad de camino se ven las dos, disolviéndose")
+	capa.forzar(1.0)
+	capa.aplicar_ya()
+	await _cuadros(2)
+	comprobar(_se_ve("casa") and not _se_ve("hospital"), "con la capa al máximo (el destello): todo de casa")
+	comprobar(malla_casa.transparency < 0.01, "y del todo")
+	capa.soltar()
+	estado.restaurar({"acto": 3, "lucidez": 70.0})
+	var hubo_hospital := false
+	var hubo_casa := false
+	for i in 300:
+		capa._tiempo = i * 0.2
+		capa.aplicar_ya()
+		muebles._process(0.0)
+		hubo_hospital = hubo_hospital or muebles.real < 0.1
+		hubo_casa = hubo_casa or muebles.real > 0.9
+	comprobar(hubo_hospital and hubo_casa, "Acto III: con el vaivén van y vienen entre hospital y casa")
+
+	print("No tapan nada")
+	var puntos := _lugares_a_respetar()
+	var tapados := []
+	for c in cuerpos:
+		for punto in puntos:
+			if punto[1] == _piso(c) and _distancia(c, punto[2]) < ESPACIO_LIBRE and not _pared_en_el_medio(c, punto[2]):
+				tapados.append("%s tapa %s" % [c.name, punto[0]])
+	comprobar(tapados.is_empty(), "ningún mueble queda sobre una puerta, un interruptor o una pista de un puzle (%d lugares)%s" % [puntos.size(), "" if tapados.is_empty() else ": " + ", ".join(tapados)])
+	var encimados := []
+	for i in cuerpos.size():
+		for j in range(i + 1, cuerpos.size()):
+			if _piso(cuerpos[i]) == _piso(cuerpos[j]) and _rect(cuerpos[i]).intersects(_rect(cuerpos[j])):
+				encimados.append("%s y %s" % [cuerpos[i].name, cuerpos[j].name])
+	comprobar(encimados.is_empty(), "ningún mueble se encima con otro" + ("" if encimados.is_empty() else ": " + ", ".join(encimados)))
+
+	_terminar()
+
+
+# Los lugares que no se pueden tapar: [qué, piso, (x, y) en el plano].
+func _lugares_a_respetar() -> Array:
+	var puntos := []
+	for puerta in escena.get_tree().get_nodes_in_group("puertas"):
+		if escena.is_ancestor_of(puerta):
+			puntos.append(["la puerta " + puerta.name, 2 if puerta.global_position.y > 2.5 else 1, _plano(puerta)])
+	for n in escena.find_children("*", "Node3D", true, false):
+		if n.get_script() and String(n.get_script().resource_path).ends_with("interruptor.gd"):
+			puntos.append(["el interruptor " + n.name, 2 if n.global_position.y > 2.5 else 1, _plano(n)])
+	for dato in escena.get_node("puzle_1").NUMEROS:
+		puntos.append(["el número " + dato[1], 1, Vector2(dato[2], dato[3])])
+	puntos.append(["el calendario", 1, Vector2(4.8, 11.93)])
+	for lugar in escena.get_node("cuadro_movil").LUGARES:
+		puntos.append(["el cuadro (%s)" % lugar[0], 2, lugar[1]])
+	for ruta in ["puzle_3/candado", "puzle_1/teclado", "golpes/puerta_entrada"]:
+		var n: Node3D = escena.get_node(ruta)
+		puntos.append([ruta, 2 if n.global_position.y > 2.5 else 1, _plano(n)])
+	for lado in escena.get_node("puzle_3").REJILLAS:
+		var r: Dictionary = escena.get_node("puzle_3").REJILLAS[lado]
+		puntos.append(["la rejilla " + lado, 1, Vector2(r.x, r.y)])
+	for punto in escena.get_node("celular").CABLE:
+		puntos.append(["el cable", 2, punto])
+	for linea in [escena.get_node("puzle_4").LINEA_AZUL, escena.get_node("puzle_4").LINEA_ROJA]:
+		for punto in linea:
+			puntos.append(["la línea del piso", 2, punto])
+	return puntos
+
+
+func _se_ve(version: String) -> bool:
+	return muebles.muebles.values().any(func(m): return m[version].visible)
+
+
+# true si entre el punto y el mueble hay una pared (están en cuartos distintos).
+func _pared_en_el_medio(cuerpo: Node3D, punto: Vector2) -> bool:
+	var alto := cuerpo.global_position.y + 1.0
+	var desde := Vector3(punto.x - CENTRO.x, alto, CENTRO.y - punto.y)
+	var hasta := Vector3(cuerpo.global_position.x, alto, cuerpo.global_position.z)
+	var consulta := PhysicsRayQueryParameters3D.create(desde, hasta)
+	consulta.exclude = [cuerpo.get_rid()]
+	var choque := cuerpo.get_world_3d().direct_space_state.intersect_ray(consulta)
+	return not choque.is_empty() and escena.get_node("apartamento").is_ancestor_of(choque.collider)
+
+
+# La distancia en el plano desde un punto hasta el borde del choque del mueble.
+func _distancia(cuerpo: Node3D, punto: Vector2) -> float:
+	var forma: BoxShape3D = cuerpo.find_children("*", "CollisionShape3D", false, false)[0].shape
+	var local := cuerpo.global_transform.affine_inverse() * Vector3(punto.x - CENTRO.x, cuerpo.global_position.y, CENTRO.y - punto.y)
+	var afuera := Vector2(maxf(absf(local.x) - forma.size.x / 2.0, 0.0), maxf(absf(local.z) - forma.size.z / 2.0, 0.0))
+	return afuera.length()
+
+
+func _rect(cuerpo: Node3D) -> Rect2:
+	var forma: BoxShape3D = cuerpo.find_children("*", "CollisionShape3D", false, false)[0].shape
+	var giro := absf(sin(cuerpo.rotation.y)) > 0.7
+	var tam := Vector2(forma.size.z, forma.size.x) if giro else Vector2(forma.size.x, forma.size.z)
+	return Rect2(_plano(cuerpo) - tam / 2.0, tam).grow(-0.01)
+
+
+func _plano(n: Node3D) -> Vector2:
+	return Vector2(n.global_position.x + CENTRO.x, CENTRO.y - n.global_position.z)
+
+
+func _piso(n: Node3D) -> int:
+	return 2 if n.global_position.y > 2.5 else 1
+
+
+func _cuadros(n: int) -> void:
+	for i in n:
+		await process_frame
+
+
+func _terminar() -> void:
+	print("")
+	print("%d de %d comprobaciones pasaron" % [total - fallas, total])
+	quit(1 if fallas > 0 else 0)
+
+
+func comprobar(condicion: bool, descripcion: String) -> void:
+	total += 1
+	if condicion:
+		print("  ok    ", descripcion)
+	else:
+		fallas += 1
+		print("  FALLA ", descripcion)

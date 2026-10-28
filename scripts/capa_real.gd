@@ -39,7 +39,7 @@ const OBJETOS_DEL_TODO := 0.2
 const CARTAS := 8
 const PLATOS := 23   # los días desde la última vez que salió (puzle 3)
 # dónde se pone polvo encima (material_overlay): los muebles y objetos de estos nodos
-const CON_POLVO := ["../acto_1_objetos", "../puzle_1", "../puzle_2", "../cuarto_tv"]
+const CON_POLVO := ["../acto_1_objetos", "../puzle_1", "../puzle_2", "../cuarto_tv", "../muebles"]
 
 @export var apartamento: NodePath
 
