@@ -21,6 +21,9 @@ const PENDIENTE_MAXIMA := 50.0             # grados
 const TEXTO_PULSERA := "PACIENTE\nNac.: 20/06"
 const MUNECA_ABAJO := Vector3(0.05, -0.75, -0.45)
 const MUNECA_ARRIBA := Vector3(0.05, -0.2, -0.42)
+# capa de choque de lo que solo se mira: el rayo lo ve, pero nadie choca con ello
+# (por ejemplo, el celular sobre la mesita: puzle_6.gd)
+const SOLO_PARA_MIRAR := 2
 
 @onready var camara_pivot: Node3D = $camara_pivot
 @onready var rayo: RayCast3D = $camara_pivot/camara/rayo
@@ -38,6 +41,9 @@ var carril_activo := false
 var avance_en_el_carril := 0.0
 var _carril_desde := Vector3.ZERO
 var _carril_hasta := Vector3.ZERO
+# el empujón (puzle 6): mientras no es cero, la persona se mueve con esta
+# velocidad sin poder controlarlo (el celular la rechaza; puzle_6.gd)
+var empuje := Vector3.ZERO
 
 # true mientras la persona usa el chat del Compañero o lee algo: no se mueve ni mira
 var bloqueado := false:
@@ -61,6 +67,7 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	floor_max_angle = deg_to_rad(PENDIENTE_MAXIMA)
 	rayo.add_exception(self)
+	rayo.collision_mask |= SOLO_PARA_MIRAR
 	add_to_group("jugador")
 	_crear_muneca()
 	_crear_mano()
@@ -113,7 +120,10 @@ func _physics_process(delta: float) -> void:
 
 	var entrada := Vector2.ZERO if bloqueado else Input.get_vector("left", "right", "forward", "back")
 	var direccion := (transform.basis * Vector3(entrada.x, 0, entrada.y)).normalized()
-	if direccion:
+	if empuje != Vector3.ZERO:
+		velocity.x = empuje.x
+		velocity.z = empuje.z
+	elif direccion:
 		velocity.x = direccion.x * VELOCIDAD * freno
 		velocity.z = direccion.z * VELOCIDAD * freno
 	else:

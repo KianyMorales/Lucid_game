@@ -650,6 +650,50 @@ docs/                diseño del juego y capturas para este README
 
   Las 24 pruebas pasan.
 
+### 38. Puzle 5: las dos capas (tarea 4.5)
+
+- **El camino real** (`scripts/puzle_5.gd`): empieza al salir del cuarto de TV en el Acto III. Va por el pasillo alto y el rellano, baja la escalera de caracol, cruza la cocina y llega al recibidor, a las cartas sin abrir de la entrada. Lo marca el cable blanco del cargador sobre el piso.
+- **Las capas se turnan:** primero domina el apartamento unos 5 segundos y se ve el cable. Después vuelve el hospital unos 20 segundos y el cable ya no se ve: hay que recordar el camino. Así una y otra vez. Los cambios tardan algo más de un segundo, y con "Reducir parpadeos" unos tres.
+- **Paredes del hospital** (5): blancas, de piso a techo. Se ven solo cuando domina el hospital y se atraviesan. Están justo sobre el camino real: al salir del cuarto de TV, en la entrada del rellano, en el rellano, en la cocina y delante de las cartas.
+- **Cosas del apartamento:** cajas apiladas en el pasillo alto, un estante caído en el rellano y bolsas de basura dispersas por la cocina. Se ven solo cuando domina el apartamento, pero chocan. Están en los caminos que el hospital muestra libres.
+- **Las voces:** al volver el hospital suenan "Por aquí." y "No, por allá." desde lados opuestos. A veces la primera viene del lado correcto y a veces no. También suenan cuando la persona choca con algo que no veía.
+- **El Compañero** se queda en la ventana grande donde sigue el camino: la del rellano arriba y la de la cocina abajo. No señala.
+- **No se puede perder:** si la persona se aleja más de 2,5 m del camino, el apartamento vuelve a dominar para que vea el cable otra vez.
+- **Al llegar a las cartas** se resuelve con el Compañero y sube la lucidez. Las paredes y las cosas se disuelven, la capa vuelve a su vaivén y, dos segundos después, aparece el Compañero en tamaño real en el recibidor, hacia el pasillo (`aparecer_en_tamano_real()` ahora acepta el lugar).
+- **El cable del Acto III** sigue después de las cartas por el pasillo, por debajo de la puerta del dormitorio, hasta la mesita del celular (puzle 6). Se ve durante todo el Acto III cuando domina el apartamento. El cable del Acto II (hasta el cuarto vacío) ya no está en el Acto III.
+- **En el Acto III no se guarda a mitad** (regla del guardado, tarea 5.0): al continuar, el puzle empieza de nuevo.
+- **Telemetría** (solo si el equipo la encendió): cuánto tardó, cuántas veces chocó con algo que no veía y cuántas veces se alejó del camino.
+- **Al ajustar con la prueba de caminar:** en la escalera, el camino iba muy pegado a la baranda y la persona no cabía (ahora va a 1 m del centro). En la cocina, la hoja abierta de la puerta del candado tapaba el paso: el camino la rodea.
+- **Escena de prueba** (`herramientas/escena_puzle_5.tscn`, se abre y se juega con F6): empieza en el Acto III dentro del cuarto de TV, con las puertas del camino abiertas. No guarda la partida.
+- **El Compañero no se pisa:** el puzle lo manda a su ventana solo al cambiar de tramo. Así, si la historia lo lleva a otro lado, el puzle no lo vuelve a mover. La prueba y la escena de los momentos (tarea 4.2) ahora empiezan con el puzle 5 resuelto, como en el juego.
+- **Las bolsas de la cocina,** después de probarlo: eran esferas negras y brillantes, y parecían bolas. Ahora son cinco bolsas sueltas, dispersas por la cocina (cada una choca por su cuenta), mates, aplastadas y torcidas (cada una distinta), con el cuello del nudo blanco y algo de ropa tirada al lado. Siguen lejos del camino real.
+- **Arreglo, después de probarlo:** el tramo del cable que sigue de las cartas hasta el celular se veía desde antes, y en el recibidor parecía que el cable seguía hacia el dormitorio. La persona lo seguía sin pasar por las cartas, el puzle no se resolvía y el celular no se podía tomar. Ahora ese tramo aparece solo al resolver el puzle.
+- **Pruebas:** `herramientas/prueba_puzle_5.gd` (39 comprobaciones). Entre otras cosas, una persona camina el camino entero, de punto en punto, hasta las cartas.
+
+  Las 25 pruebas pasan (805 comprobaciones).
+
+### 39. Puzle 6, el comienzo: el celular la rechaza (tarea 4.6, primera parte)
+
+Al probar el puzle 5 se llegaba al celular y no pasaba nada. Ahora, al intentar tomarlo, el celular rechaza a la persona y la puerta del dormitorio se cierra con candado: así empieza el puzle 6.
+
+- **Al intentar tomarlo** (`scripts/puzle_6.gd`): después del puzle 5, el celular de la mesita muestra "[E] Tomar el celular". Al usarlo:
+  - la pantalla se distorsiona (como el celular del Acto II; con "Reducir parpadeos", suave);
+  - suenan cuatro pensamientos a la vez;
+  - la persona pierde el control y la empujan hacia atrás, mirando el celular, hasta el pasillo (unos 2 segundos);
+  - al salir, la puerta del dormitorio se cierra de golpe (un portazo hecho con código) y aparece un candado de cuatro números en la pared del pasillo, junto a la puerta;
+  - después suena un pensamiento nuevo, aprobado el 29/10/2026: "Eso no es para ti." El celular sigue vibrando del otro lado.
+- **El candado** abre con 1203 (el día que se conocieron, de la historia). Al abrirlo, la puerta se abre y empiezan los tres momentos hacia el celular (tarea 4.2). La puerta no se abre con la mano: "Tiene un candado."
+- **Cambio en la historia, aprobado:** el paso 1 del puzle 6 (la ventana, la planta y la lluvia) ya no sirve para descubrir dónde está el celular, porque la persona ya lo sabe. Ahora servirá para calmar los pensamientos, que quedan al máximo después del empujón, y poder volver a la puerta. El documento de la historia se actualiza en la 4.6.
+- **Falta (tarea 4.6):** el paso 1, las cartas y la foto del paso 2, y el paso 3 (la contraseña CERCA).
+- **Otros cambios:** `jugador.gd` tiene `empuje` (mientras no es cero, la persona se mueve sin control); `puerta.gd` puede cerrarse más rápido (`cerrar(segundos)`), para el portazo.
+- **Bandera:** `celular_rechazado`. En el Acto III no se guarda a mitad: al continuar, vuelve a pasar.
+- **Telemetría** (solo si el equipo la encendió): cuánto tardó desde el puzle 5 en intentar tomarlo, y cada número probado en el candado.
+- **Escena de prueba** (`herramientas/escena_puzle_6.tscn`, con F6): empieza en el Acto III con el puzle 5 resuelto, en el pasillo frente al dormitorio. No guarda la partida.
+- **Arreglo, después de probarlo:** el celular no se podía tomar cuando dominaba la casa. La mesita de casa es más baja y el celular baja con ella, pero lo que choca de la mesita sigue a la altura de la del hospital y lo tapaba. Ahora lo que se mira para tomarlo cubre toda la mesita y sube más arriba, y va en una capa de choque nueva, "solo para mirar" (`jugador.gd`): el rayo de la mirada lo ve, pero nadie choca con ello.
+- **Pruebas:** `herramientas/prueba_puzle_6.gd` (36 comprobaciones; mira el celular con el rayo de verdad desde varios lugares, con el hospital y con la casa). `prueba_pensamientos` ahora cuenta 42 frases.
+
+  Las 26 pruebas pasan (841 comprobaciones).
+
 ## Créditos
 
 - Letra de la nota: **Caveat**, de The Caveat Project Authors, con licencia SIL Open Font License 1.1 (`ui/fuentes/caveat_licencia_OFL.txt`).

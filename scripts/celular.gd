@@ -25,7 +25,8 @@ extends Node3D
 #   por debajo de su puerta, va por el borde del pasillo (no por el medio, donde
 #   están las líneas del puzle 4) y llega hasta el celular. Aparece con el celular
 #   y se queda aunque el celular se vaya: un cable que llega a una silla vacía. En
-#   el Acto III el cable del cargador marca el camino real (puzle 5).
+#   el Acto III se va: el cable del cargador marca el camino real por otro lado
+#   (puzle_5.gd).
 # - Si no lo toma, al empezar el Acto III desaparece (el Acto III tiene su celular).
 # - Telemetría: cuándo apareció y sonó, cuánto tardó la persona en ir hacia el
 #   tono, cada vez que se acercó y se alejó, si lo tomó y cuánto tardó, o si
@@ -107,7 +108,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_tiempo += delta
 	var estado := _estado()
-	cable.visible = estado.tiene("celular_aparecio")
+	cable.visible = estado.tiene("celular_aparecio") and estado.acto == 2
 	if superficie_del_companero:
 		_con_el_companero += delta
 		if _con_el_companero >= SEGUNDOS_EL_COMPANERO:

@@ -25,7 +25,7 @@ func _ready() -> void:
 	var estado := get_node("/root/GameState")
 	estado.reiniciar()
 	estado.restaurar({"acto": 3, "lucidez": 70.0, "banderas": {"puzle_puerta_codigo": true, "puzle_habitacion_cerrada": true,
-			"puzle_platos": true, "puzle_cuadro": true, "escucho_golpes": true, "toco_la_puerta": true}})
+			"puzle_platos": true, "puzle_cuadro": true, "escucho_golpes": true, "toco_la_puerta": true, "puzle_dos_capas": true}})
 	escena = load("res://escenas/principal.tscn").instantiate()
 	add_child(escena)
 	momentos = escena.get_node("momentos")

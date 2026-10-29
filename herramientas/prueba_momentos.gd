@@ -37,7 +37,7 @@ func _probar() -> void:
 
 	print("El celular del Acto III, en el dormitorio")
 	comprobar(not momentos.celular.visible and not real.visible, "en el Acto I no está, y el Compañero en tamaño real tampoco")
-	estado.restaurar({"acto": 3, "lucidez": 70.0})
+	estado.restaurar({"acto": 3, "lucidez": 70.0, "banderas": {"puzle_dos_capas": true}})   # después del puzle 5
 	await _cuadros(2)
 	var donde := _plano(momentos.celular)
 	comprobar(momentos.celular.visible and Rect2(7.5, 8.0, 6.5, 4.0).has_point(donde), "en el Acto III está en el dormitorio (%.2f, %.2f)" % [donde.x, donde.y])

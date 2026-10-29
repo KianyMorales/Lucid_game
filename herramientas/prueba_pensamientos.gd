@@ -35,7 +35,7 @@ func _probar() -> void:
 	print("Las frases")
 	var frases: Dictionary = PensamientosFrases.FRASES
 	var borrador: Dictionary = PensamientosFrases.BORRADOR
-	comprobar(frases.size() == 41, "hay 41 frases: 26 de la historia y 15 nuevas aprobadas (%d)" % frases.size())
+	comprobar(frases.size() == 42, "hay 42 frases: 26 de la historia y 16 nuevas aprobadas (%d)" % frases.size())
 	comprobar(frases.keys().all(func(id): return not borrador.has(id)), "los borradores tienen sus propios nombres")
 	var con_genero := []
 	for id in frases.keys() + borrador.keys():

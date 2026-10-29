@@ -28,6 +28,8 @@
 [ext_resource type="Script" path="res://scripts/cuarto_tv.gd" id="26_cuarto_tv"]
 [ext_resource type="Script" path="res://scripts/muebles.gd" id="27_muebles"]
 [ext_resource type="Script" path="res://scripts/momentos.gd" id="28_momentos"]
+[ext_resource type="Script" path="res://scripts/puzle_5.gd" id="29_puzle_5"]
+[ext_resource type="Script" path="res://scripts/puzle_6.gd" id="30_puzle_6"]
 
 [sub_resource type="Environment" id="ambiente"]
 background_mode = 1
@@ -463,3 +465,11 @@ script = ExtResource("27_muebles")
 
 [node name="momentos" type="Node3D" parent="."]
 script = ExtResource("28_momentos")
+
+[node name="puzle_5" type="Node3D" parent="."]
+script = ExtResource("29_puzle_5")
+superficies = NodePath("../superficies")
+
+[node name="puzle_6" type="Node3D" parent="."]
+script = ExtResource("30_puzle_6")
+puerta = NodePath("../puertas/dormitorio")

@@ -158,11 +158,12 @@ func abrir() -> void:
 	_registrar("puerta", {"puerta": String(name), "abierta": true})
 
 
-func cerrar() -> void:
+# segundos: cuánto tarda en cerrarse (un portazo es más rápido; puzle_6.gd).
+func cerrar(segundos := SEGUNDOS_GIRO) -> void:
 	if not abierta:
 		return
 	abierta = false
-	_girar(0.0)
+	_girar(0.0, segundos)
 	abierta_cambio.emit(false)
 
 
@@ -199,12 +200,12 @@ func _uso_en_la_mano() -> String:
 	return estado.en_mano if estado != null and _usos.has(estado.en_mano) else ""
 
 
-func _girar(grados: float) -> void:
+func _girar(grados: float, segundos := SEGUNDOS_GIRO) -> void:
 	if _tween and _tween.is_valid():
 		_tween.kill()
 	_tween = create_tween()
-	_tween.tween_property(bisagra, "rotation:y", deg_to_rad(grados), SEGUNDOS_GIRO) \
-			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_tween.tween_property(bisagra, "rotation:y", deg_to_rad(grados), segundos) \
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT if segundos >= SEGUNDOS_GIRO else Tween.EASE_IN)
 
 
 func _avisar(texto: String) -> void:

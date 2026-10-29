@@ -3,13 +3,15 @@ extends Node3D
 # El Compañero en tamaño real y los tres momentos hacia el celular (tarea 4.2, Acto III).
 #
 # El celular del Acto III está en el dormitorio (la "habitación de paciente", donde
-# empezó todo), sobre la mesita de noche. En el Acto III la puerta del dormitorio
-# tiene un candado de cuatro números (puzle 6, tarea 4.6).
+# empezó todo), sobre la mesita de noche. Cuando la persona intenta tomarlo, el
+# celular la rechaza y la puerta del dormitorio se cierra con un candado de cuatro
+# números (puzle 6, puzle_6.gd).
 #
 # - aparecer_en_tamano_real(): el Compañero aparece frente a la persona, en el aire,
 #   en tamaño real (companero_real.gd). Llora, mueve la boca sin sonido y señala
 #   hacia el dormitorio, donde el celular vibra muy débil. Los pensamientos tapan
-#   todo. (Lo llama el puzle 5 al terminar, tarea 4.5.)
+#   todo. (Lo llama el puzle 5 al terminar, en el recibidor: puzle_5.gd.) Se le
+#   puede dar el lugar; si no, aparece delante de la persona.
 # - empezar(): los tres momentos, desde la puerta del dormitorio hasta el celular
 #   (lo llama el candado del puzle 6 al abrirse). No hay elección: la persona va por
 #   un carril que solo deja avanzar (jugador.gd).
@@ -95,16 +97,17 @@ func _physics_process(delta: float) -> void:
 # el Compañero en tamaño real (después del puzle 5)
 # ------------------------------------------------------------------
 
-func aparecer_en_tamano_real() -> void:
+func aparecer_en_tamano_real(lugar := Vector3.INF) -> void:
 	var jugador := _jugador()
 	if jugador == null:
 		return
-	var camara: Camera3D = jugador.get_node("camara_pivot/camara")
-	var adelante := -camara.global_basis.z
-	adelante.y = 0.0
-	adelante = adelante.normalized()
-	var lugar := jugador.global_position + adelante * DELANTE_DE_LA_PERSONA
-	lugar.y = jugador.global_position.y - 0.05
+	if lugar == Vector3.INF:
+		var camara: Camera3D = jugador.get_node("camara_pivot/camara")
+		var adelante := -camara.global_basis.z
+		adelante.y = 0.0
+		adelante = adelante.normalized()
+		lugar = jugador.global_position + adelante * DELANTE_DE_LA_PERSONA
+		lugar.y = jugador.global_position.y - 0.05
 	_ocultar_el_companero_de_los_vidrios(true)
 	companero_real.aparecer_en(lugar, jugador.global_position)
 	companero_real.llorar()

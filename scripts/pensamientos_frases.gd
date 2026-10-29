@@ -50,6 +50,7 @@ const FRASES := {
 	"a3_son_cuentas": {"acto": 3, "tipo": "reaccion", "texto": "No las abras. Son cuentas."},
 	"a3_vas_a_molestar": {"acto": 3, "tipo": "reaccion", "texto": "No lo tomes, vas a molestar."},
 	"a3_nadie_esta": {"acto": 3, "tipo": "reaccion", "texto": "¿Ves? No está aquí de verdad. Nadie está."},
+	"a3_no_es_para_ti": {"acto": 3, "tipo": "reaccion", "texto": "Eso no es para ti."},
 	# cualquier acto: cuando la persona sigue a las voces (párrafo "La lucidez")
 	"aqui_estas_bien": {"acto": 0, "tipo": "reaccion", "texto": "¿Ves? Aquí estás bien."},
 
