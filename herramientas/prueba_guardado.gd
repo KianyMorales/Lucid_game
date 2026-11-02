@@ -73,14 +73,29 @@ func _probar() -> void:
 	await _cuadros(3)
 	comprobar(_leer().punto == "puzle_platos", "al resolver el puzle 3 se guarda")
 	estado.marcar("escucho_golpes")
-	estado.marcar("niebla_que_no_se_guarda")   # se marca después del punto de guardado: no queda
-	var guardado_estado: Dictionary = _leer().estado
+	await _cuadros(3)
+	comprobar(_leer().estado.banderas.has("escucho_golpes"), "cada avance que se anota se guarda en el momento (escucho_golpes)")
+	jugador.global_position = Vector3(3.6, 0.05, -1.4)
+	jugador.rotation.y = 0.8
+	guardado._desde_el_ultimo = guardado.segundos_entre_guardados
+	await _cuadros(3)
+	var donde: Array = _leer().jugador.posicion
+	comprobar(_leer().punto == "camino" and Vector2(donde[0], donde[2]).distance_to(Vector2(3.6, -1.4)) < 0.05,
+			"cada %d segundos se guarda dónde está, aunque no pase nada" % guardado.segundos_entre_guardados)
+	var pausa: CanvasLayer = escena.get_node("pausa")
+	estado.dar_objeto("objeto_de_prueba")
+	await _cuadros(3)
+	comprobar(_leer().punto == "objetos" and "objeto_de_prueba" in _leer().estado.objetos, "al tomar un objeto se guarda")
+	estado.quitar_objeto("objeto_de_prueba")
+	await _cuadros(3)
+	pausa.pausar()
+	comprobar(_leer().punto == "pausa", "al abrir la pausa se guarda")
+	pausa.continuar()
 	var antes := {
 		"acto": estado.acto, "lucidez": estado.lucidez, "objetos": estado.objetos.duplicate(),
 		"conteo": estado.conteo_confianza.duplicate(), "historial": estado.historial.size(),
 		"posicion": jugador.global_position, "puertas": _puertas(),
 	}
-	comprobar(not guardado_estado.banderas.has("escucho_golpes"), "lo que pasa después del punto de guardado no se guarda (no se guarda al abrir la pausa)")
 
 	print("Salir y volver otro día")
 	await _salir()
@@ -97,7 +112,7 @@ func _probar() -> void:
 	comprobar(estado.objetos == antes.objetos and estado.conteo_confianza == antes.conteo, "el inventario y la confianza vuelven como estaban")
 	comprobar(estado.historial.size() == antes.historial and estado.puzle_esta_resuelto("puerta_codigo") and estado.puzle_esta_resuelto("platos") \
 			and estado.historial[0].camino == "companero", "los puzles resueltos vuelven, con su camino")
-	comprobar(estado.tiene("siguio_pista_companero") and estado.tiene("llave_sacada") and not estado.tiene("escucho_golpes"), "las banderas del punto de guardado vuelven")
+	comprobar(estado.tiene("siguio_pista_companero") and estado.tiene("llave_sacada") and estado.tiene("escucho_golpes"), "las banderas vuelven, también las anotadas después del puzle")
 	comprobar(telemetria.id == id_primero and telemetria.sesion() == 2, "la telemetría sigue con el mismo ID, en la sesión 2")
 	var datos_estudio = JSON.parse_string(FileAccess.get_file_as_string(telemetria.ruta))
 	comprobar(datos_estudio.partida_continuada == true and datos_estudio.eventos.any(func(e): return e.evento == "sesion_inicio") \
@@ -105,7 +120,7 @@ func _probar() -> void:
 
 	await _cargar_mundo()
 	jugador = escena.get_node("jugador")
-	comprobar(jugador.global_position.distance_to(antes.posicion) < 0.05, "la persona aparece en el último punto de guardado")
+	comprobar(jugador.global_position.distance_to(antes.posicion) < 0.05, "la persona aparece donde estaba")
 	comprobar(_puertas() == antes.puertas, "las puertas quedan abiertas o sin llave como estaban")
 	puzle_2 = escena.get_node("puzle_2")
 	comprobar(not is_instance_valid(puzle_2.copia) and not is_instance_valid(puzle_2.gancho) and not is_instance_valid(puzle_2.llave_adentro), "lo que ya se tomó no vuelve a aparecer")
@@ -186,10 +201,51 @@ func _probar() -> void:
 	comprobar(estado.acto == 3 and _leer().punto == "acto_3", "al empezar el Acto III se guarda")
 	estado.resolver_puzle("dos_capas", "companero")
 	await _cuadros(3)
-	comprobar(_leer().punto == "acto_3", "en el Acto III no se guarda a mitad: si sale, vuelve al inicio del acto")
+	comprobar(_leer().punto == "puzle_dos_capas", "en el Acto III también se guarda a mitad")
+	var puzle_6: Node3D = escena.get_node("puzle_6")
+	var jugador_3: CharacterBody3D = escena.get_node("jugador")
+	jugador_3.global_position = Vector3(3.3, 0.05, -5.0)   # frente al celular
+	await _cuadros(2)
+	puzle_6.intentar_tomar()
+	await _cuadros(3)
+	comprobar(puzle_6.empujando and _leer().punto == "celular_rechazado", "el rechazo se guarda en el momento, en pleno empujón")
+	var donde_3: Array = _leer().jugador.posicion
+	comprobar(Vector2(donde_3[0] + 7.0, 6.0 - donde_3[2]).distance_to(puzle_6.EMPUJE[-1]) < 0.05, "con la persona donde termina el empujón: en el pasillo, no encerrada")
+	for bandera in ["sentido_mirar", "sentido_tocar", "sentido_escuchar"]:
+		estado.marcar(bandera)
+	await _cuadros(3)
+	comprobar(_leer().estado.banderas.has("sentido_escuchar"), "los sentidos se guardan")
+	await _salir()
+	menu = await _menu()
+	menu.al_entrar = func(): pass
+	menu.continuar()
+	menu.queue_free()
+	await _cargar_mundo()
+	puzle_6 = escena.get_node("puzle_6")
+	jugador_3 = escena.get_node("jugador")
+	comprobar(puzle_6.paso() == 2 and puzle_6.candado.visible and puzle_6.candado.bloqueado_con == "", "al continuar: los sentidos siguen hechos y el candado se puede usar")
+	comprobar(_plano(jugador_3).distance_to(puzle_6.EMPUJE[-1]) < 0.3 and escena.get_node("puertas/dormitorio").con_llave, "en el pasillo, con la puerta del dormitorio cerrada")
+	comprobar(escena.get_node("momentos").vibracion.playing, "el celular sigue vibrando")
+	estado.marcar("cartas_ordenadas")
+	estado.marcar("candado_del_celular_abierto")
+	await _cuadros(3)
+	await _salir()
+	menu = await _menu()
+	menu.al_entrar = func(): pass
+	menu.continuar()
+	menu.queue_free()
+	await _cargar_mundo()
+	puzle_6 = escena.get_node("puzle_6")
+	var momentos: Node3D = escena.get_node("momentos")
+	comprobar(puzle_6.paso() == 3 and momentos.momento == 1 and escena.get_node("jugador").carril_activo, "con el candado abierto, los tres momentos vuelven a empezar desde la puerta")
 	estado.resolver_puzle("celular", "companero")
 	await _cuadros(3)
 	comprobar(_leer().terminada == true and not guardado.hay_partida(), "al terminar, la partida queda marcada como terminada y ya no se ofrece continuarla")
+	estado.marcar("algo_despues_del_final")
+	escena.get_node("pausa").salir()
+	await _cuadros(3)
+	comprobar(_leer().terminada == true and not _leer().estado.banderas.has("algo_despues_del_final"), "después del final ya no se guarda más")
+	escena.get_node("pausa").get_tree().paused = false
 	menu = await _menu()
 	comprobar(not menu.boton_continuar.visible and menu.boton_empezar.text == "Empezar", "el menú vuelve a mostrar solo \"Empezar\"")
 	menu.queue_free()
@@ -264,6 +320,10 @@ func _escribir(texto: String) -> void:
 func _borrar(ruta: String) -> void:
 	if FileAccess.file_exists(ruta):
 		DirAccess.remove_absolute(ruta)
+
+
+func _plano(n: Node3D) -> Vector2:
+	return Vector2(n.global_position.x + 7.0, 6.0 - n.global_position.z)
 
 
 func _cuadros(n: int) -> void:

@@ -28,6 +28,7 @@ var _tiempo_aviso := 0.0
 
 func _ready() -> void:
 	# la pausa tiene que seguir funcionando con el juego detenido
+	add_to_group("pausa")   # final.gd muestra los recursos al terminar
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	layer = 10
 	get_tree().auto_accept_quit = false
@@ -71,6 +72,7 @@ func pausar() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	boton_continuar.grab_focus()
 	_registrar("pausa", {"abierta": true})
+	_guardar("pausa")
 
 
 func continuar() -> void:
@@ -91,6 +93,7 @@ func salir() -> void:
 	var estado := get_node_or_null("/root/GameState")
 	_registrar("salida", {"acto": estado.acto if estado else 0,
 			"termino_el_juego": estado.tiene("final") if estado else false})
+	_guardar("salida")   # también con la X de la ventana (_notification)
 
 
 func esta_en_pausa() -> bool:
@@ -111,6 +114,13 @@ func _registrar(evento: String, datos := {}) -> void:
 	var telemetria := get_node_or_null("/root/Telemetria")
 	if telemetria:
 		telemetria.registrar(evento, datos)
+
+
+# la partida queda guardada tal como está (guardado.gd)
+func _guardar(punto: String) -> void:
+	var guardado := get_node_or_null("/root/Guardado")
+	if guardado:
+		guardado.guardar_ahora(punto)
 
 
 func _ajustes() -> Node:

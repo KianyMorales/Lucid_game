@@ -720,6 +720,49 @@ Los tres pasos del mega puzle final, después del empujón (entrada 39). Textos 
 
   Las 26 pruebas pasan (891 comprobaciones).
 
+### 41. El final: la llamada y «...ayuda.» (tarea 4.3)
+
+Empieza al escribir CERCA en el celular (puzle 6, paso 3). Los textos son los de la historia; "[E] Contestar" y el aviso de la barra se aprobaron el 02/11/2026.
+
+- **La llamada** (`scripts/final.gd`, lo crea `puzle_6.gd`): la pantalla del celular titila y suena un timbre. Después aparece "[E] Contestar" sobre el celular.
+- **Silencio:** al contestar, los pensamientos callan por primera vez en todo el juego y no vuelven. La persona ya no se mueve. Se oye la línea de la llamada y aparece «¿Estás ahí? ¿Puedes escucharme?» (no hay voz grabada: solo el texto).
+- **La barra de silencio:** "Mantén presionada la barra espaciadora" (nueva acción `barra` en `project.godot`). Mientras se mantiene presionada se llena en unos 4 segundos. Si se suelta antes, se vacía despacio y no pasa nada; se puede intentar sin límite. Si se suelta llena: «...ayuda.».
+- **Corte a negro:** pasos que suben la escalera, una llave en la cerradura y una puerta que se abre. Una luz blanca entra como una franja que se ensancha, con «Luz que entra.» en letras oscuras; después, en negro, «Manos que sostienen.».
+- **Al terminar** se ve la pantalla de recursos de ayuda (`pausa.gd`, que ahora está en el grupo `pausa`). El epílogo será la tarea 4.4.
+- Los pasos son una grabación (`sonidos/final/pasos.wav`): un audio de WhatsApp pasado a WAV con el conversor de Windows y recortado a los 4,4 segundos de pasos que vienen después del click, con una entrada y una salida suaves. El timbre, la línea, la llave y la puerta están hechos con código.
+- Si se restaura la partida antes de terminar, el final vuelve a empezar desde cero.
+- **La mesita del celular ya no cambia:** es siempre la de hospital, en los tres actos (`SIEMPRE_DE_HOSPITAL` en `muebles.gd`; no tiene versión de casa). Al cambiar entre la de hospital y la de casa, el celular cambiaba de altura y muchas veces no se podía tomar. Ahora el celular está siempre a la misma altura (`momentos.gd`), y el arreglo de la entrada 40 (ponerlo sobre la mesita que más se veía) ya no hace falta.
+- **Bandera:** `final`. **Telemetría** (solo si el equipo la encendió): `final_llamada`, `final_contestada`, `final_barra_soltada_antes` (segundos y cuánto se llenó), `final_ayuda` (segundos de la barra y cuántas veces se soltó antes) y `final_terminado`.
+- **Escena de prueba** (`herramientas/escena_final.tscn`, con F6): empieza frente al celular; E, CERCA y sigue el final.
+- **Pruebas:** `herramientas/prueba_final.gd` (36 comprobaciones). `prueba_puzle_6.gd` comprueba que al restaurar el final no empezó y que la mesita del celular no cambia (87). `prueba_muebles.gd` (28) y `prueba_momentos.gd` ahora esperan la mesita fija.
+
+  Las 27 pruebas pasan (930 comprobaciones).
+
+### 42. Guardar todo lo que se hizo (cambio a la tarea 5.0)
+
+Antes se guardaba solo al empezar cada acto y al resolver cada puzle, y en el Acto III nada a mitad: al salir se perdía lo hecho después. Desde el 02/11/2026 se guarda con cada avance, esté donde esté la persona (`scripts/guardado.gd`).
+
+- **Cuándo se guarda:** al empezar cada acto, al resolver cada puzle, cada vez que se anota algo nuevo (una bandera: un sentido, las cartas, el candado, el rechazo del celular...; nueva señal `bandera_marcada` en `estado_juego.gd`), al tomar o dejar un objeto, cada 30 segundos (dónde está), al abrir la pausa y al salir (también con la X de la ventana, `pausa.gd`). También en el Acto III.
+- **El empujón del celular:** si se guarda en pleno empujón, la persona queda guardada donde termina, en el pasillo con la puerta cerrada (`lugar_al_guardar()` en `puzle_6.gd`): nunca encerrada en el dormitorio.
+- **Al continuar en el Acto III:** el celular sigue vibrando y, si el candado ya se abrió, los tres momentos vuelven a empezar desde la puerta (antes la contraseña no se habría podido escribir).
+- **Después del final** no se guarda más: la partida queda como terminada.
+- **Lo que todavía no se guarda:** el avance a medias dentro de un puzle que el juego no anota (las líneas del puzle 4, los pedazos del plano, las cartas elegidas sin terminar el orden...). Ese puzle empieza de nuevo.
+- **Pruebas:** `herramientas/prueba_guardado.gd` (58 comprobaciones; ahora también el guardado con cada avance, cada 30 segundos, con la pausa, en el empujón y al continuar en el Acto III).
+
+  Las 27 pruebas pasan (941 comprobaciones).
+
+### 43. La barra de los pensamientos (puzle 6, paso 1)
+
+En el paso 1 no se veía cuánto faltaba para calmar los pensamientos, y parecía que el candado seguía bloqueado aunque ya estuvieran calmados.
+
+- Arriba de la pantalla, mientras los pensamientos no dejan pensar, aparece la barra «Los pensamientos» (`puzle_6.gd`). Cada sentido (mirar, tocar, escuchar) la llena un tercio.
+- Llena: dice «Los pensamientos se callan.», los pensamientos que sonaban se callan y la barra se va. Desde ese momento el candado acepta el código.
+- Textos aprobados el 02/11/2026: «Los pensamientos» y «Los pensamientos se callan.».
+- **La taza de café, un cuarto sentido (oler):** la taza vieja de la sala dice "[E] Oler el café" en el paso 1 y, al usarla, «El café está frío. Ya no huele a nada.» (aprobado el 02/11/2026). Alcanza con **tres de los cuatro** sentidos para llenar la barra. Bandera `sentido_oler`. Cambia la historia y el plan, que hablaban de tres cosas.
+- **Pruebas:** `prueba_puzle_6.gd` (96 comprobaciones: la barra aparece vacía, se llena un tercio por sentido, llena dice que se callan y después se va; la taza se mira con el rayo de verdad y, con mirar y escuchar hechos, oler el café llena la barra).
+
+  Las 27 pruebas pasan (950 comprobaciones).
+
 ## Créditos
 
 - Letra de la nota: **Caveat**, de The Caveat Project Authors, con licencia SIL Open Font License 1.1 (`ui/fuentes/caveat_licencia_OFL.txt`).

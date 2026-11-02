@@ -2,12 +2,18 @@ extends Node
 
 # Guardar y continuar la partida (tarea 5.0), autoload "Guardado".
 #
-# Se guarda solo, en puntos de guardado: al empezar la partida, al empezar cada
-# acto y al resolver cada puzle. No hay guardado manual (la persona no elige
-# cuándo, para no romper la historia) y no se guarda al abrir la pausa: si la
-# persona sale a mitad de un puzle, al continuar vuelve al último punto de
-# guardado y ese puzle empieza de nuevo. En el Acto III no se guarda a mitad:
-# si sale, vuelve al inicio del acto.
+# Se guarda solo, con cada avance (02/11/2026: no importa dónde, nada de lo
+# hecho se pierde): al empezar la partida, al empezar cada acto, al resolver cada
+# puzle, cada vez que se anota algo nuevo (una bandera de GameState: un sentido,
+# las cartas, el candado...), al tomar o dejar un objeto, cada 30 segundos (dónde
+# está la persona), al abrir la pausa y al salir (también con la X de la
+# ventana). También en el Acto III. No hay guardado manual.
+# - En el empujón del celular (puzle 6) se guarda el lugar donde termina, en el
+#   pasillo: nunca queda encerrada en el dormitorio.
+# - Después de llegar al final no se guarda más (queda como terminada).
+# - Lo que se pierde al salir es solo lo que el juego no anota: el avance a medias
+#   dentro de un puzle (las líneas del puzle 4, los pedazos del plano, las cartas
+#   elegidas sin terminar el orden...).
 #
 # El archivo es un JSON en la carpeta de datos del juego:
 #   Windows: %APPDATA%\Godot\app_userdata\LUCID\partida.json
@@ -19,7 +25,7 @@ extends Node
 # puertas quedaron abiertas o sin llave, qué mensajes cortados llegaron, lo que
 # el Compañero recuerda de las conversaciones y el ID anónimo de la telemetría
 # (para que al continuar los datos sigan juntos). No se guarda: la niebla, la
-# conversación que se ve en el chat ni el avance a medias de un puzle.
+# conversación que se ve en el chat ni el avance a medias dentro de un puzle.
 #
 # Si el archivo está dañado o es de otra versión, no se borra: se le cambia el
 # nombre a partida_danada.json y el menú ofrece empezar de nuevo.
@@ -36,8 +42,12 @@ var en_curso := false
 # lo que falló al leer la partida ("", DANADA o VIEJA)
 var problema := ""
 
+# cada cuánto se guarda dónde está la persona, aunque no pase nada
+var segundos_entre_guardados := 30.0
+
 var _por_aplicar := {}       # la partida que se está continuando, hasta que el mundo esté listo
 var _guardado_pendiente := ""
+var _desde_el_ultimo := 0.0
 
 
 func _ready() -> void:
@@ -46,8 +56,19 @@ func _ready() -> void:
 	var estado := _estado()
 	estado.acto_cambio.connect(func(numero): _guardar_pronto("acto_%d" % numero))
 	estado.puzle_resuelto.connect(func(puzle, _camino): _guardar_pronto("puzle_" + puzle))
+	estado.bandera_marcada.connect(func(bandera): _guardar_pronto(bandera))
+	estado.objetos_cambio.connect(func(): _guardar_pronto("objetos"))
 	estado.final_alcanzado.connect(_al_terminar)
 	get_tree().node_added.connect(_al_agregar_nodo)
+
+
+# Cada tanto, aunque no pase nada: dónde está la persona. Con la pausa abierta no
+# corre (el juego está detenido).
+func _process(delta: float) -> void:
+	_desde_el_ultimo += delta
+	if _desde_el_ultimo >= segundos_entre_guardados:
+		_desde_el_ultimo = 0.0
+		_guardar_pronto("camino")
 
 
 # ------------------------------------------------------------------
@@ -140,12 +161,10 @@ func fecha_de_inicio(datos: Dictionary) -> String:
 # ------------------------------------------------------------------
 
 func _guardar_pronto(punto: String) -> void:
-	if not activo or not en_curso:
+	if not _se_puede_guardar():
 		return
-	# en el Acto III no se guarda a mitad: solo al empezarlo
-	if _estado().acto == 3 and punto != "acto_3":
-		return
-	# al final del cuadro, para que el puzle termine de abrir su puerta antes de guardar
+	# al final del cuadro, para que el puzle termine de abrir su puerta antes de
+	# guardar (y si en un cuadro pasan varias cosas, se guarda una sola vez)
 	if _guardado_pendiente == "":
 		_guardar_al_final_del_cuadro.call_deferred()
 	_guardado_pendiente = punto
@@ -154,7 +173,20 @@ func _guardar_pronto(punto: String) -> void:
 func _guardar_al_final_del_cuadro() -> void:
 	var punto := _guardado_pendiente
 	_guardado_pendiente = ""
-	guardar(punto)
+	if _se_puede_guardar():
+		guardar(punto)
+
+
+# Guarda ya (la pausa, al abrirse y al salir del juego).
+func guardar_ahora(punto: String) -> void:
+	if _se_puede_guardar():
+		guardar(punto)
+
+
+# Solo con una partida en curso, con el mundo ya puesto como estaba y antes del
+# final (al llegar, queda guardada como terminada y no se toca más).
+func _se_puede_guardar() -> bool:
+	return activo and en_curso and _por_aplicar.is_empty() and not _estado().tiene("final")
 
 
 # Guarda la partida ahora, con el nombre del punto de guardado.
@@ -206,6 +238,10 @@ func datos_del_mundo(mundo: Node) -> Dictionary:
 	var jugador: Node3D = mundo.get_node_or_null("jugador")
 	if jugador:
 		var p := jugador.global_position
+		# en medio del empujón del celular: donde termina (puzle_6.gd)
+		var puzle_6 := get_tree().get_first_node_in_group("puzle_6")
+		if puzle_6 and mundo.is_ancestor_of(puzle_6) and puzle_6.lugar_al_guardar() != Vector3.INF:
+			p = puzle_6.lugar_al_guardar()
 		datos["jugador"] = {"posicion": [p.x, p.y, p.z], "giro": jugador.rotation.y,
 				"mirada": jugador.get_node("camara_pivot").rotation.x}
 	var puertas := {}

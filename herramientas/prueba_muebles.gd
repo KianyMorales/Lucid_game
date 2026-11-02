@@ -41,8 +41,11 @@ func _probar() -> void:
 	print("Los muebles")
 	var cuerpos: Array = muebles.get_children().filter(func(n): return n is StaticBody3D)
 	comprobar(cuerpos.size() == muebles.MUEBLES.size(), "están los %d muebles de la tabla" % cuerpos.size())
-	comprobar(cuerpos.all(func(c): return c.has_node("hospital") and c.has_node("casa") and c.get_node("hospital").get_child_count() > 0 \
-			and c.get_node("casa").get_child_count() > 0), "cada uno tiene su versión de hospital y su versión de casa")
+	var fijos: Array = muebles.SIEMPRE_DE_HOSPITAL
+	comprobar(cuerpos.all(func(c): return c.name in fijos or (c.has_node("hospital") and c.has_node("casa") and c.get_node("hospital").get_child_count() > 0 \
+			and c.get_node("casa").get_child_count() > 0)), "cada uno tiene su versión de hospital y su versión de casa")
+	comprobar(fijos == ["mesita_dormitorio"] and fijos.all(func(n): return muebles.has_node(n + "/hospital") and not muebles.has_node(n + "/casa")),
+			"menos la mesita del celular: solo tiene la de hospital")
 	comprobar(cuerpos.all(func(c): return c.find_children("*", "CollisionShape3D", false, false).size() == 1), "cada uno tiene choque: no se atraviesan")
 	comprobar(cuerpos.all(func(c): return not c.has_method("interactuar")), "son solo decoración: no se miran con E")
 	var cama: Node3D = escena.get_node("acto_1_objetos/cama")
@@ -81,6 +84,9 @@ func _probar() -> void:
 	await _cuadros(2)
 	comprobar(_se_ve("casa") and not _se_ve("hospital"), "con la capa al máximo (el destello): todo de casa")
 	comprobar(malla_casa.transparency < 0.01, "y del todo")
+	var mesita: Node3D = muebles.muebles["mesita_dormitorio"].hospital
+	comprobar(mesita.visible and mesita.find_children("*", "GeometryInstance3D", true, false).all(func(m): return m.transparency == 0.0),
+			"la mesita del celular no cambia, ni con todo de casa")
 	capa.soltar()
 	estado.restaurar({"acto": 3, "lucidez": 70.0})
 	var hubo_hospital := false
@@ -140,7 +146,7 @@ func _lugares_a_respetar() -> Array:
 
 
 func _se_ve(version: String) -> bool:
-	return muebles.muebles.values().any(func(m): return m[version].visible)
+	return muebles.muebles.keys().any(func(n): return not n in muebles.SIEMPRE_DE_HOSPITAL and muebles.muebles[n][version].visible)
 
 
 # true si entre el punto y el mueble hay una pared (están en cuartos distintos).

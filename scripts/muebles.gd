@@ -7,6 +7,7 @@ extends Node3D
 # - Actos I y II: solo la del hospital (la capa real nunca pasa de la mitad).
 # - Acto III: se disuelven de una a la otra con el vaivén de la superposición.
 # - El destello del cuarto de TV: todo de casa.
+# - Menos los de SIEMPRE_DE_HOSPITAL (la mesita del celular): nunca cambian.
 # La cama del dormitorio (acto_1_objetos.gd) también tiene su versión de casa.
 #
 # Son solo decoración: no se miran con E, para no confundirse con los puzles.
@@ -24,6 +25,9 @@ const ALTO_PISO := 3.0
 # la capa real desde la que el mueble ya es de casa (como el "real" del shader)
 const CASA_DESDE := 0.5
 const CASA_HASTA := 0.85
+# Nunca cambian: siempre la versión del hospital. La mesita del celular, para que
+# el celular no cambie de altura ni de lugar (al cambiar, a veces no se podía tomar).
+const SIEMPRE_DE_HOSPITAL := ["mesita_dormitorio"]
 
 # nombre, piso, lugar (x, y), giro (grados), choque (ancho, alto, fondo), hospital, casa
 const MUEBLES := [
@@ -106,8 +110,9 @@ func _process(_delta: float) -> void:
 func _aplicar(valor: float) -> void:
 	real = valor
 	for nombre in muebles:
-		_mostrar(muebles[nombre].hospital, 1.0 - real)
-		_mostrar(muebles[nombre].casa, real)
+		var casa := 0.0 if nombre in SIEMPRE_DE_HOSPITAL else real
+		_mostrar(muebles[nombre].hospital, 1.0 - casa)
+		_mostrar(muebles[nombre].casa, casa)
 
 
 func _mostrar(version: Node3D, cuanto: float) -> void:
@@ -132,7 +137,10 @@ func _crear(nombre: String, piso: int, en: Vector2, giro: float, choque: Vector3
 	forma.position.y = choque.y / 2.0
 	cuerpo.add_child(forma)
 	var versiones := {}
+	versiones["casa"] = null   # (los de SIEMPRE_DE_HOSPITAL no tienen)
 	for lado in [["hospital", hospital], ["casa", casa]]:
+		if lado[0] == "casa" and nombre in SIEMPRE_DE_HOSPITAL:
+			continue
 		var version := Node3D.new()
 		version.name = lado[0]
 		cuerpo.add_child(version)

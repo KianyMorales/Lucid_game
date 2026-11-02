@@ -12,11 +12,15 @@ extends Node3D
 #   El celular sigue vibrando del otro lado, muy débil.
 # - Paso 1, volver al presente: los pensamientos quedan a su volumen máximo, no
 #   dejan pensar (el candado no se puede usar) y cuesta acercarse a la puerta
-#   (camina más lento y la vista se mece). En la sala hay tres cosas, una por cada
-#   sentido: la ventana grande (mirar), la tierra de la planta marchita (tocar) y la
-#   lluvia contra la ventana oeste (escuchar). Cada una baja el volumen ("Esto no
+#   (camina más lento y la vista se mece). En la sala hay cuatro cosas, una por cada
+#   sentido: la ventana grande (mirar), la tierra de la planta marchita (tocar), la
+#   lluvia contra la ventana oeste (escuchar) y la taza de café (oler, agregada el
+#   02/11/2026). Alcanza con tres de las cuatro. Cada una baja el volumen ("Esto no
 #   sirve de nada."). El Compañero, en la ventana grande de la sala, mira hacia la
-#   siguiente sin señalarla. Con las tres hay silencio y la puerta ya no cuesta.
+#   siguiente sin señalarla. Con tres hay silencio y la puerta ya no cuesta.
+#   Arriba de la pantalla, la barra de los pensamientos (02/11/2026): cada sentido
+#   la llena un tercio; llena, "Los pensamientos se callan.", se va y el candado
+#   acepta el código. Así se ve cuánto falta.
 # - Paso 2, las cartas: las ocho cartas de la entrada (cartas.gd), ordenadas por la
 #   fecha del sello, dicen "La clave es el día que nos conocimos." Detrás de la foto
 #   de la sala: 12 de marzo. El candado abre con 1203 y empiezan los tres momentos
@@ -24,11 +28,11 @@ extends Node3D
 # - Paso 3, lo que no llegó: frente al celular, "[E] Desbloquear el celular" pide
 #   una contraseña: CERCA, las letras que faltaban en los mensajes cortados del Acto
 #   II. Con ella el puzle se resuelve (la lucidez llega a 100) y empieza el final
-#   (tarea 4.3): señal desbloqueado.
+#   (final.gd, tarea 4.3): entra una llamada y "[E] Contestar" sale sobre el celular.
 # - La ayuda del Compañero cambia según el paso (companero_dialogos.gd).
-# - Banderas: celular_rechazado, sentido_mirar, sentido_tocar, sentido_escuchar,
-#   cartas_ordenadas, vio_la_foto, candado_del_celular_abierto. En el Acto III solo
-#   se guarda al empezarlo (guardado.gd): al continuar, todo esto vuelve a pasar.
+# - Banderas: celular_rechazado, sentido_mirar, sentido_tocar, sentido_escuchar, sentido_oler,
+#   cartas_ordenadas, vio_la_foto, candado_del_celular_abierto. Cada una se guarda
+#   en el momento (guardado.gd).
 # - Telemetría: celular_rechazo, sentido, pensamientos_calmados, cartas_mirar,
 #   cartas_polvo, cartas_orden, foto_atras, codigo_probado, contrasena_probada,
 #   celular_desbloqueado.
@@ -68,12 +72,23 @@ const CANDADO := {"x": 7.43, "y": 10.2, "alto": 1.1, "mira": "O"}
 const PUERTA := Vector2(7.5, 9.5)
 
 # paso 1: los tres sentidos. El orden en que el Compañero los mira.
+# (oler, la taza de café de la sala, se agregó el 02/11/2026: alcanza con tres de los cuatro)
 const SENTIDOS := {
 	"mirar": {"pista": "[E] Mirar por la ventana", "dice": "Una luz gris. Afuera es de día, aunque no se note."},
 	"tocar": {"pista": "[E] Tocar la tierra", "dice": "La tierra está seca. Se deshace entre los dedos."},
 	"escuchar": {"pista": "[E] Escuchar", "dice": "Llueve. Cada gota pega en el vidrio, una por una."},
+	"oler": {"pista": "[E] Oler el café", "dice": "El café está frío. Ya no huele a nada."},   # aprobado el 02/11/2026
 }
+const SENTIDOS_PARA_CALMAR := 3
+# los sentidos que se hacen con un objeto de la sala (examinable.gd): cambian su texto en el paso 1
+const OBJETOS_DE_LOS_SENTIDOS := {"tocar": "planta_marchita", "oler": "taza_vieja"}
 const NO_DEJAN_PENSAR := "Los pensamientos no dejan pensar."
+# la barra de los pensamientos (textos aprobados el 02/11/2026)
+const TEXTO_BARRA := "Los pensamientos"
+const SE_CALLAN := "Los pensamientos se callan."
+const SUAVIDAD_BARRA := 4.0
+const SEGUNDOS_BARRA_LLENA := 2.5            # llena, con "se callan", antes de irse
+const SEGUNDOS_BARRA_SALE := 1.0
 # en Godot: el alféizar de la ventana grande de la sala (debajo del vidrio: el
 # vidrio sigue siendo del Compañero, "[E] Hablar") y el vidrio de la ventana oeste
 # (debajo está el sofá; en el paso 1 el Compañero no usa esa ventana)
@@ -100,6 +115,9 @@ var tomar: StaticBody3D
 var alfeizares := {}                           # "mirar" / "escuchar" -> StaticBody3D
 var mirar_cartas: StaticBody3D
 var cartas: CanvasLayer
+var final_del_juego: Node                       # final.gd (tarea 4.3)
+var barra_pensamientos: CanvasLayer
+var lleno_pensamientos := 0.0                  # de 0 a 1: un tercio por sentido
 var lluvia: AudioStreamPlayer3D
 var empujando := false
 var golpe: AudioStreamPlayer3D
@@ -117,9 +135,13 @@ var _paso := 0
 var _frenando := false
 var _tiempo := 0.0
 var _cartas_vistas := false
-var _planta_cambiada := false
+var _cambiados := {}                           # sentido -> true: el objeto tiene el texto del sentido
 var _foto_cambiada := false
-var _textos_originales := {}                   # planta / foto -> [pista, descripción]
+var _textos_originales := {}                   # sentido / "foto" -> [pista, descripción]
+var _barra_fondo: ColorRect
+var _barra: ColorRect
+var _etiqueta_barra: Label
+var _llena_desde := -1.0
 
 
 func _ready() -> void:
@@ -131,6 +153,11 @@ func _ready() -> void:
 	_crear_distorsion()
 	_crear_alfeizares()
 	_crear_cartas()
+	_crear_barra_pensamientos()
+	final_del_juego = Node.new()
+	final_del_juego.name = "final"
+	final_del_juego.set_script(load("res://scripts/final.gd"))
+	add_child(final_del_juego)
 	golpe = AudioStreamPlayer3D.new()
 	golpe.name = "portazo"
 	golpe.stream = sonido_de_portazo()
@@ -153,8 +180,12 @@ func _ready() -> void:
 # la puerta está cerrada con candado (hasta que se abrió con 1203).
 func restaurar() -> void:
 	empujando = false
+	if not _estado().tiene("final"):
+		final_del_juego.reiniciar()
 	_cerro = false
 	frente_al_celular = false
+	_llena_desde = -1.0
+	_etiqueta_barra.text = TEXTO_BARRA
 	var jugador := _jugador()
 	if jugador:
 		jugador.empuje = Vector3.ZERO
@@ -174,6 +205,24 @@ func restaurar() -> void:
 	_ruido = _ruido_buscado()
 	_paso = paso()
 	_poner_al_companero()
+	# al continuar una partida: el celular sigue vibrando y, si el candado ya se
+	# abrió, los tres momentos vuelven a empezar desde la puerta (si no, la
+	# contraseña no se podría escribir nunca)
+	var momentos := _momentos()
+	if momentos and estado.acto == 3 and estado.puzle_esta_resuelto("dos_capas") and not estado.puzle_esta_resuelto(PUZLE):
+		if not momentos.vibracion.playing:
+			momentos.vibracion.play()
+		if paso() == 3 and momentos.momento == 0:
+			momentos.empezar()
+
+
+# Dónde guardar a la persona (guardado.gd): en medio del empujón, donde termina
+# (en el pasillo, con la puerta ya cerrada); si no, Vector3.INF (donde está).
+func lugar_al_guardar() -> Vector3:
+	if not empujando:
+		return Vector3.INF
+	var final: Vector2 = EMPUJE[-1]
+	return _en_plano(final.x, final.y, _jugador().global_position.y if _jugador() else 0.05)
 
 
 func fue_rechazada() -> bool:
@@ -212,7 +261,7 @@ func sentidos_hechos() -> int:
 
 
 func calmado() -> bool:
-	return sentidos_hechos() == SENTIDOS.size()
+	return sentidos_hechos() >= SENTIDOS_PARA_CALMAR
 
 
 # Cuánto más fuerte suenan los pensamientos (lucidez_mundo.gd lo suma al canal).
@@ -229,6 +278,8 @@ func _physics_process(delta: float) -> void:
 		tomar.texto_pista = TEXTO_TOMAR
 	elif se_puede_desbloquear():
 		tomar.texto_pista = TEXTO_DESBLOQUEAR
+	elif final_del_juego.se_puede_contestar():
+		tomar.texto_pista = final_del_juego.TEXTO_CONTESTAR
 	else:
 		tomar.texto_pista = ""
 	tomar.get_node("forma").disabled = tomar.texto_pista == ""
@@ -240,6 +291,7 @@ func _physics_process(delta: float) -> void:
 	_ruido = lerpf(_ruido, _ruido_buscado(), 1.0 - exp(-delta * SUAVIDAD_RUIDO))
 	candado.bloqueado_con = NO_DEJAN_PENSAR if ahora == 1 else ""
 	_poner_los_sentidos(ahora == 1)
+	_mover_la_barra(delta, ahora)
 	_cuesta_acercarse(ahora == 1 and not empujando)
 	var con_cartas: bool = fue_rechazada() and not _estado().puzle_esta_resuelto(PUZLE)
 	mirar_cartas.texto_pista = TEXTO_CARTAS if con_cartas else ""
@@ -254,7 +306,7 @@ func _physics_process(delta: float) -> void:
 func _ruido_buscado() -> float:
 	if paso() != 1:
 		return 0.0
-	return RUIDO_MAXIMO_DB * float(SENTIDOS.size() - sentidos_hechos()) / SENTIDOS.size()
+	return RUIDO_MAXIMO_DB * float(SENTIDOS_PARA_CALMAR - mini(sentidos_hechos(), SENTIDOS_PARA_CALMAR)) / SENTIDOS_PARA_CALMAR
 
 
 # Al pasar de un paso a otro, la ayuda del Compañero empieza otra vez por la menos clara.
@@ -271,6 +323,9 @@ func _cambio_de_paso(ahora: int) -> void:
 # ------------------------------------------------------------------
 
 func intentar_tomar() -> void:
+	if final_del_juego.se_puede_contestar():
+		final_del_juego.contestar()
+		return
 	if se_puede_desbloquear():
 		contrasena.abrir()
 		return
@@ -366,42 +421,75 @@ func sentir(sentido: String) -> void:
 	if paso() != 1 or _estado().tiene("sentido_" + sentido):
 		return
 	_estado().marcar("sentido_" + sentido)
-	if sentido != "tocar":   # la planta ya lo muestra (examinable.gd)
+	if not sentido in OBJETOS_DE_LOS_SENTIDOS:   # el objeto ya lo muestra (examinable.gd)
 		_avisar(SENTIDOS[sentido].dice)
 	_registrar("sentido", {"cual": sentido, "hechos": sentidos_hechos()})
 	_poner_al_companero()
 	if calmado():
 		_registrar("pensamientos_calmados", {})
+		_llena_desde = _tiempo
+		_etiqueta_barra.text = SE_CALLAN
+		var pensamientos := get_tree().get_first_node_in_group("pensamientos")
+		if pensamientos:
+			pensamientos.callar()
 		return
 	await get_tree().create_timer(SEGUNDOS_ANTES_DE_PROTESTAR, false).timeout
 	if paso() == 1:
 		_decir("a3_no_sirve")
 
 
-# Las tres cosas de la sala se pueden usar solo en el paso 1, y cada una una vez.
+# Las cuatro cosas de la sala se pueden usar solo en el paso 1, y cada una una vez.
 func _poner_los_sentidos(en_el_paso_1: bool) -> void:
 	for sentido in alfeizares:
 		var activo: bool = en_el_paso_1 and not _estado().tiene("sentido_" + sentido)
 		alfeizares[sentido].texto_pista = SENTIDOS[sentido].pista if activo else ""
 		alfeizares[sentido].get_node("forma").disabled = not activo
-	var planta := _objeto("planta_marchita")
-	if planta == null:
-		return
-	var tocar: bool = en_el_paso_1 and not _estado().tiene("sentido_tocar")
-	if tocar and not _planta_cambiada:
-		_planta_cambiada = true
-		_textos_originales["planta"] = [planta.texto_pista, planta.descripcion]
-		planta.texto_pista = SENTIDOS.tocar.pista
-		planta.descripcion = SENTIDOS.tocar.dice
-	elif not tocar and _planta_cambiada:
-		_planta_cambiada = false
-		planta.texto_pista = _textos_originales.planta[0]
-		planta.descripcion = _textos_originales.planta[1]
+	for sentido in OBJETOS_DE_LOS_SENTIDOS:
+		var objeto := _objeto(OBJETOS_DE_LOS_SENTIDOS[sentido])
+		if objeto == null:
+			continue
+		var activo: bool = en_el_paso_1 and not _estado().tiene("sentido_" + sentido)
+		if activo and not _cambiados.has(sentido):
+			_cambiados[sentido] = true
+			_textos_originales[sentido] = [objeto.texto_pista, objeto.descripcion]
+			objeto.texto_pista = SENTIDOS[sentido].pista
+			objeto.descripcion = SENTIDOS[sentido].dice
+		elif not activo and _cambiados.has(sentido):
+			_cambiados.erase(sentido)
+			objeto.texto_pista = _textos_originales[sentido][0]
+			objeto.descripcion = _textos_originales[sentido][1]
 
 
-func _al_mirar_la_planta() -> void:
-	if _planta_cambiada:
-		sentir("tocar")
+# La barra de los pensamientos, arriba de la pantalla: se ve en el paso 1 y se
+# llena un tercio con cada sentido (alcanza con tres). Llena, dice "Los pensamientos se callan." un
+# momento y se va.
+func _mover_la_barra(delta: float, ahora: int) -> void:
+	var buscado := float(mini(sentidos_hechos(), SENTIDOS_PARA_CALMAR)) / SENTIDOS_PARA_CALMAR
+	var alfa := 0.0
+	if _llena_desde >= 0.0:
+		buscado = 1.0
+		var pasaron := _tiempo - _llena_desde
+		alfa = 1.0 - clampf((pasaron - SEGUNDOS_BARRA_LLENA) / SEGUNDOS_BARRA_SALE, 0.0, 1.0)
+		if alfa == 0.0:
+			_llena_desde = -1.0
+	elif ahora == 1 and not empujando:
+		alfa = 1.0
+	else:
+		lleno_pensamientos = buscado
+	lleno_pensamientos = lerpf(lleno_pensamientos, buscado, 1.0 - exp(-delta * SUAVIDAD_BARRA))
+	_barra.size.x = _barra_fondo.size.x * lleno_pensamientos
+	_barra_fondo.modulate.a = alfa
+	_etiqueta_barra.modulate.a = alfa
+	barra_pensamientos.visible = alfa > 0.0
+
+
+func barra_llena() -> bool:
+	return _llena_desde >= 0.0
+
+
+func _al_mirar_un_objeto(sentido: String) -> void:
+	if _cambiados.has(sentido):
+		sentir(sentido)
 
 
 # Cerca de la puerta del dormitorio, mientras los pensamientos no dejan pensar,
@@ -530,6 +618,7 @@ func _al_probar_contrasena(palabra: String) -> void:
 		momentos.terminar()
 	_registrar("celular_desbloqueado", {})
 	desbloqueado.emit()
+	final_del_juego.empezar()
 
 
 func _al_resolver_un_puzle(nombre: String, _camino: String) -> void:
@@ -542,9 +631,10 @@ func _al_resolver_un_puzle(nombre: String, _camino: String) -> void:
 # ------------------------------------------------------------------
 
 func _conectar_objetos() -> void:
-	var planta := _objeto("planta_marchita")
-	if planta:
-		planta.mirado.connect(_al_mirar_la_planta)
+	for sentido in OBJETOS_DE_LOS_SENTIDOS:
+		var objeto := _objeto(OBJETOS_DE_LOS_SENTIDOS[sentido])
+		if objeto:
+			objeto.mirado.connect(_al_mirar_un_objeto.bind(sentido))
 	var foto := _objeto("foto")
 	if foto:
 		foto.mirado.connect(_al_mirar_la_foto)
@@ -582,6 +672,40 @@ func _crear_alfeizares() -> void:
 	alfeizares["escuchar"] = _para_mirar("escuchar_la_lluvia", VIDRIO_LLUVIA.centro, VIDRIO_LLUVIA.tamano)
 	for sentido in alfeizares:
 		alfeizares[sentido].presionado.connect(sentir.bind(sentido))
+
+
+func _crear_barra_pensamientos() -> void:
+	barra_pensamientos = CanvasLayer.new()
+	barra_pensamientos.name = "barra_pensamientos"
+	barra_pensamientos.layer = 8                  # debajo del final (9) y de la pausa (10)
+	barra_pensamientos.visible = false
+	add_child(barra_pensamientos)
+	_etiqueta_barra = Label.new()
+	_etiqueta_barra.text = TEXTO_BARRA
+	_etiqueta_barra.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_etiqueta_barra.anchor_right = 1.0
+	_etiqueta_barra.anchor_top = 0.05
+	_etiqueta_barra.anchor_bottom = 0.05
+	_etiqueta_barra.offset_top = -14
+	_etiqueta_barra.offset_bottom = 14
+	_etiqueta_barra.add_theme_font_size_override("font_size", 18)
+	_etiqueta_barra.add_theme_color_override("font_color", Color(0.85, 0.85, 0.85))
+	_etiqueta_barra.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.7))
+	barra_pensamientos.add_child(_etiqueta_barra)
+	_barra_fondo = ColorRect.new()
+	_barra_fondo.color = Color(1, 1, 1, 0.18)
+	_barra_fondo.anchor_left = 0.5
+	_barra_fondo.anchor_right = 0.5
+	_barra_fondo.anchor_top = 0.09
+	_barra_fondo.anchor_bottom = 0.09
+	_barra_fondo.offset_left = -180
+	_barra_fondo.offset_right = 180
+	_barra_fondo.offset_bottom = 8
+	barra_pensamientos.add_child(_barra_fondo)
+	_barra = ColorRect.new()
+	_barra.color = Color(1, 1, 1, 0.85)
+	_barra.size = Vector2(0, 8)
+	_barra_fondo.add_child(_barra)
 
 
 func _crear_cartas() -> void:

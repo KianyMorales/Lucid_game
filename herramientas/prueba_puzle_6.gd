@@ -58,8 +58,10 @@ func _probar() -> void:
 		capa.aplicar_ya()
 		await _fisica(2)
 		var alto: float = momentos.celular.global_position.y
-		var real: float = escena.get_tree().get_first_node_in_group("muebles").real
-		encima = encima and (absf(alto - 0.765) < 0.01 if real < 0.5 else absf(alto - 0.555) < 0.01)
+		var mesita: Node = escena.get_node("muebles/mesita_dormitorio")
+		encima = encima and absf(alto - 0.765) < 0.01 and mesita.get_node("hospital").visible and not mesita.has_node("casa")
+		for malla: GeometryInstance3D in mesita.get_node("hospital").find_children("*", "GeometryInstance3D", true, false):
+			encima = encima and malla.transparency == 0.0
 		if valor in [0.4, 0.6]:
 			continue
 		for lugar in [Vector2(10.45, 10.85), Vector2(10.0, 10.9), Vector2(10.9, 11.0), Vector2(10.45, 10.4)]:
@@ -68,7 +70,7 @@ func _probar() -> void:
 			await _mirar(momentos.celular.global_position)
 			se_mira = se_mira and jugador.objeto_mirado() == puzle.tomar
 	capa.soltar()
-	comprobar(encima, "el celular queda encima de la mesita que más se ve, no a media altura dentro del cajón")
+	comprobar(encima, "la mesita del celular nunca cambia (siempre la de hospital) y el celular queda encima, a la misma altura")
 	comprobar(se_mira,"se puede mirar el celular desde varios lugares, con el hospital y con la casa")
 	comprobar(puzle.tomar.collision_layer & 1 == 0, "lo que se mira para tomarlo no choca con nadie")
 	var espacio := jugador.get_world_3d().direct_space_state
@@ -126,6 +128,8 @@ func _probar() -> void:
 	var mundo: Node = escena.get_node("lucidez_mundo")
 	var respuestas: Node = escena.get_node("chat").respuestas
 	comprobar(puzle.paso() == 1, "después del empujón empieza el paso 1")
+	await _fisica(2)
+	comprobar(puzle.barra_pensamientos.visible and puzle._etiqueta_barra.text == "Los pensamientos" and puzle.lleno_pensamientos < 0.05, "arriba aparece la barra de los pensamientos, vacía")
 	await _segundos(2.0)
 	comprobar(puzle.ruido_db() > 6.0, "los pensamientos suenan más fuerte (+%.1f dB)" % puzle.ruido_db())
 	var sin_ruido: float = -mundo.BAJA_PENSAMIENTOS_DB * mundo.progreso_en_el_acto() + mundo.SUBE_PENSAMIENTOS_NIEBLA_DB * mundo.niebla
@@ -155,9 +159,15 @@ func _probar() -> void:
 	await _ir_a(Vector2(1.2, 2.5))
 	await _mirar(puzle.alfeizares.escuchar.global_position)
 	comprobar(jugador.objeto_mirado() == puzle.alfeizares.escuchar and jugador.objeto_mirado().texto_pista == "[E] Escuchar", "\"[E] Escuchar\", en la ventana oeste")
+	var taza: Node = escena.get_node("acto_1_objetos/taza_vieja")
+	await _ir_a(Vector2(5.2, 1.3))
+	await _mirar(taza.global_position + Vector3(0, 0.65, 0))
+	comprobar(jugador.objeto_mirado() == taza and taza.texto_pista == "[E] Oler el café", "\"[E] Oler el café\", en la taza de café")
 	puzle.alfeizares.mirar.interactuar()
 	await _fisica(3)
 	comprobar(estado.tiene("sentido_mirar") and puzle.alfeizares.mirar.texto_pista == "", "mirar por la ventana: se usa una sola vez")
+	await _segundos(1.0)
+	comprobar(absf(puzle.lleno_pensamientos - 1.0 / 3.0) < 0.05, "cada sentido llena un tercio de la barra (%.2f)" % puzle.lleno_pensamientos)
 	comprobar(companero.gesto_actual() == "mirar_derecha", "el Compañero mira hacia la siguiente (%s)" % companero.gesto_actual())
 	await _segundos(1.4)
 	comprobar(_voz("a3_no_sirve") != null, "\"Esto no sirve de nada.\"")
@@ -168,8 +178,13 @@ func _probar() -> void:
 	puzle.alfeizares.escuchar.interactuar()
 	await _fisica(3)
 	comprobar(puzle.calmado() and puzle.paso() == 2, "con las tres hay silencio: empieza el paso 2")
+	comprobar(taza.texto_pista == "[E] Mirar" and not estado.tiene("sentido_oler"), "con tres alcanza: la taza vuelve a ser la de antes")
+	comprobar(puzle.barra_llena() and puzle._etiqueta_barra.text == "Los pensamientos se callan." and puzle.barra_pensamientos.visible, "la barra se llena: \"Los pensamientos se callan.\"")
+	comprobar(escena.get_node("pensamientos").sonando() == 0, "los pensamientos que sonaban se callan")
 	await _segundos(2.5)
 	comprobar(puzle.ruido_db() < 1.5, "los pensamientos vuelven a su volumen (+%.1f dB)" % puzle.ruido_db())
+	await _segundos(1.5)
+	comprobar(not puzle.barra_pensamientos.visible, "y después la barra se va")
 	comprobar(companero.modo_automatico and companero.gesto_actual() != "mirar_derecha", "el Compañero vuelve a moverse solo")
 	await _ir_a(Vector2(6.6, 9.6))
 	await _fisica(2)
@@ -242,7 +257,7 @@ func _probar() -> void:
 	comprobar(estado.puzle_esta_resuelto("celular") and estado.lucidez >= 100.0, "con CERCA se resuelve y la lucidez llega a 100 (%.0f)" % estado.lucidez)
 	comprobar(desbloqueos[0] == 1 and not clave.esta_abierto, "avisa que empieza el final")
 	comprobar(momentos.momento == 4 and not jugador.carril_activo, "terminan los tres momentos y se suelta el carril")
-	comprobar(puzle.paso() == 0 and puzle.tomar.texto_pista == "" and puzle.mirar_cartas.texto_pista == "", "después ya no hay nada más que hacer con el celular ni con las cartas")
+	comprobar(puzle.paso() == 0 and puzle.tomar.texto_pista == "" and puzle.mirar_cartas.texto_pista == "", "después ya no hay nada más que hacer con las cartas ni con el celular (hasta la llamada del final)")
 
 	print("Reducir parpadeos")
 	root.get_node("Ajustes").reducir_parpadeos = true
@@ -258,6 +273,7 @@ func _probar() -> void:
 	await _fisica(3)
 	comprobar(not puerta.abierta and puerta.con_llave and puzle.candado.visible, "si ya la rechazó: la puerta con candado")
 	comprobar(puzle.tomar.texto_pista == "", "y el celular no se puede tomar otra vez")
+	comprobar(puzle.final_del_juego.etapa == "", "y el final no empezó")
 	comprobar(puzle.paso() == 1 and companero.actual == escena.get_node("superficies/ventana_sala"), "y vuelve al paso 1, con el Compañero en la sala")
 	estado.restaurar({"acto": 3, "lucidez": 70.0, "banderas": {"puzle_dos_capas": true, "celular_rechazado": true,
 			"sentido_mirar": true, "sentido_tocar": true, "sentido_escuchar": true, "cartas_ordenadas": true}})
@@ -272,6 +288,15 @@ func _probar() -> void:
 	puerta.interactuar()
 	await _fisica(3)
 	comprobar(puerta.abierta, "y la puerta se abre normal")
+	print("La taza de café: cualquiera de los cuatro sentidos sirve")
+	estado.restaurar({"acto": 3, "lucidez": 70.0, "banderas": {"puzle_dos_capas": true, "celular_rechazado": true, "sentido_mirar": true, "sentido_escuchar": true}})
+	puzle.restaurar()
+	await _fisica(3)
+	var la_taza: Node = escena.get_node("acto_1_objetos/taza_vieja")
+	comprobar(puzle.paso() == 1 and la_taza.texto_pista == "[E] Oler el café", "con mirar y escuchar hechos, la taza se puede oler")
+	la_taza.interactuar()
+	await _fisica(3)
+	comprobar(estado.tiene("sentido_oler") and puzle.paso() == 2 and puzle.barra_llena() and puzle.candado.bloqueado_con == "", "oler el café es el tercero: la barra se llena y el candado se puede usar")
 	_terminar()
 
 

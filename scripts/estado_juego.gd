@@ -18,6 +18,8 @@ signal puzle_resuelto(puzle: String, camino: String)
 signal camino_elegido(puzle: String, camino: String, resuelto: bool)
 signal final_alcanzado
 signal objetos_cambio
+# cada vez que se anota algo nuevo (el guardado lo escucha: guarda cada avance)
+signal bandera_marcada(bandera: String)
 signal en_mano_cambio(objeto: String)
 
 # los tres caminos de cada puzle
@@ -195,7 +197,10 @@ func _subir_lucidez(nuevo_valor: float) -> void:
 
 # Banderas de progreso: cosas que ya pasaron ("vio_espejo", "escucho_golpes"...).
 func marcar(bandera: String) -> void:
+	if banderas.get(bandera, false):
+		return
 	banderas[bandera] = true
+	bandera_marcada.emit(bandera)
 
 
 func tiene(bandera: String) -> bool:

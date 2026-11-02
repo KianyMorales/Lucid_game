@@ -46,7 +46,7 @@ func _probar() -> void:
 	var alto_hospital: float = momentos.celular.position.y
 	escena.get_node("muebles")._aplicar(1.0)
 	await physics_frame
-	comprobar(alto_hospital > momentos.celular.position.y + 0.1, "sobre la mesita: la de hospital es más alta que la de casa")
+	comprobar(absf(alto_hospital - momentos.celular.position.y) < 0.01, "sobre la mesita, que nunca cambia: siempre a la misma altura")
 	var vibracion: AudioStreamWAV = momentos.vibracion.stream
 	comprobar(vibracion.loop_mode == AudioStreamWAV.LOOP_FORWARD and momentos.vibracion.volume_db <= -20.0, "su vibración se repite y es muy débil (%.0f dB)" % momentos.vibracion.volume_db)
 
