@@ -33,6 +33,7 @@ const AYUDA := "...ayuda."
 const LUZ := "Luz que entra."
 const MANOS := "Manos que sostienen."
 const PASOS_GRABADOS := "res://sonidos/final/pasos.wav"
+const PUERTA_GRABADA := "res://sonidos/final/puerta.wav"
 
 const SEGUNDOS_TITILA := 1.4                   # la pantalla titila antes de la llamada
 const SEGUNDOS_HASTA_LA_VOZ := 1.5             # silencio antes de la voz
@@ -384,15 +385,10 @@ static func sonido_de_llave() -> AudioStreamWAV:
 		return valor * 0.45)
 
 
-# Una puerta que se abre: el pestillo y un crujido lento.
-static func sonido_de_puerta() -> AudioStreamWAV:
-	return _hacer(1.8, false, func(t: float, azar: RandomNumberGenerator) -> float:
-		var pestillo := sin(TAU * 300.0 * t) * exp(-t * 35.0) + azar.randf_range(-1.0, 1.0) * exp(-t * 60.0) * 0.5
-		var crujido := 0.0
-		if t > 0.25:
-			var c := t - 0.25
-			crujido = sin(TAU * (190.0 + 40.0 * sin(c * 9.0)) * c) * 0.25 * sin(PI * clampf(c / 1.5, 0.0, 1.0))
-		return pestillo * 0.7 + crujido)
+# Una puerta que se abre: una grabación (no es de código), recortada a la puerta
+# (2 segundos).
+static func sonido_de_puerta() -> AudioStream:
+	return load(PUERTA_GRABADA)
 
 
 static func _hacer(duracion: float, en_bucle: bool, muestra: Callable) -> AudioStreamWAV:

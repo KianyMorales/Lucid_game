@@ -763,6 +763,14 @@ En el paso 1 no se veía cuánto faltaba para calmar los pensamientos, y parecí
 
   Las 27 pruebas pasan (950 comprobaciones).
 
+### 44. La puerta del final, grabada
+
+- En el corte a negro del final, la puerta que se abre ahora es una grabación (`sonidos/final/puerta.wav`), como los pasos: un audio de WhatsApp pasado a WAV con el conversor de Windows y recortado a los 2 segundos de la puerta (de 1,5 a 3,5 s del original, sin el click del principio), con una entrada y una salida suaves. Termina justo cuando entra la luz.
+- El timbre, la línea y la llave siguen hechos con código.
+- **Pruebas:** `prueba_final.gd` (38 comprobaciones).
+
+  Las 27 pruebas pasan (952 comprobaciones).
+
 ## Créditos
 
 - Letra de la nota: **Caveat**, de The Caveat Project Authors, con licencia SIL Open Font License 1.1 (`ui/fuentes/caveat_licencia_OFL.txt`).

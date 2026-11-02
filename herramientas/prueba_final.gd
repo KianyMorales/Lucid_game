@@ -128,6 +128,9 @@ func _probar() -> void:
 	var pasos: AudioStream = final.sonido_de_pasos()
 	comprobar(pasos.resource_path == "res://sonidos/final/pasos.wav" and absf(pasos.get_length() - 4.4) < 0.05, "los pasos son la grabación, recortada (%.2f s)" % pasos.get_length())
 	comprobar(final.PASOS_EN + pasos.get_length() < final.LLAVE_EN, "los pasos terminan antes de la llave")
+	var puerta: AudioStream = final.sonido_de_puerta()
+	comprobar(puerta.resource_path == "res://sonidos/final/puerta.wav" and absf(puerta.get_length() - 2.0) < 0.05, "la puerta es la grabación, recortada (%.2f s)" % puerta.get_length())
+	comprobar(final.PUERTA_EN + puerta.get_length() <= final.LUZ_DESDE + 0.5, "la puerta termina cuando entra la luz")
 	comprobar(visto.has("luz") and final._texto_luz.text == "Luz que entra.", "una luz entra: «Luz que entra.»")
 	comprobar(visto.has("manos") and final._texto_manos.text == "Manos que sostienen.", "después, solo: «Manos que sostienen.»")
 
