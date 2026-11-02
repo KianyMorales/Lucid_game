@@ -114,7 +114,8 @@ func _physics_process(delta: float) -> void:
 		if _con_el_companero >= SEGUNDOS_EL_COMPANERO:
 			_soltar_al_companero()
 	if estado.acto != 2 or estado.tiene("toco_celular"):
-		_alejarse()
+		if esta_cerca:   # solo lo suyo: en el Acto III el puzle 6 también frena a la persona
+			_alejarse()
 		return
 	if not estado.tiene("celular_aparecio"):
 		if estado.tiene("escucho_golpes") and not persona_en_el_cuarto():

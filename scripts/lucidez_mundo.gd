@@ -125,9 +125,11 @@ func apartamento_oscuro() -> float:
 
 
 # El volumen del canal de los pensamientos: baja con la lucidez ganada en el acto
-# actual y sube con la niebla.
+# actual y sube con la niebla y, en el puzle 6, después del empujón.
 func volumen_pensamientos_db() -> float:
-	return -BAJA_PENSAMIENTOS_DB * progreso_en_el_acto() + SUBE_PENSAMIENTOS_NIEBLA_DB * niebla
+	var puzle_6 := get_tree().get_first_node_in_group("puzle_6") if is_inside_tree() else null
+	var ruido: float = puzle_6.ruido_db() if puzle_6 else 0.0   # después del empujón (puzle_6.gd)
+	return -BAJA_PENSAMIENTOS_DB * progreso_en_el_acto() + SUBE_PENSAMIENTOS_NIEBLA_DB * niebla + ruido
 
 
 # Cuánta lucidez se ganó dentro del acto actual: 0 al empezar el acto, 1 al llegar al siguiente piso.

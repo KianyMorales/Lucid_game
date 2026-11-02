@@ -31,7 +31,7 @@ extends Node3D
 signal frente_al_celular
 
 const CENTRO := Vector2(7.0, 6.0)
-const CELULAR := Vector2(10.45, 11.55)          # sobre la mesita de noche del dormitorio
+const CELULAR := Vector2(10.36, 11.51)          # sobre la mesita de noche del dormitorio, al lado de la lámpara
 const CARRIL_DESDE := Vector2(7.9, 9.5)          # recién entrando por la puerta
 const CARRIL_HASTA := Vector2(10.45, 10.85)      # frente a la mesita
 const EN_EL_CAMINO_1 := 0.45                     # dónde está el Compañero en el momento 1 (parte del camino)
@@ -230,10 +230,12 @@ func _mostrar_celular() -> void:
 
 
 # Sobre la mesita: la de hospital es más alta que la de casa, y en el Acto III cambian.
+# Va sobre la que más se ve (a media altura quedaba escondido dentro del cajón de
+# la de hospital).
 func _poner_celular_sobre_la_mesita() -> void:
 	var muebles := get_tree().get_first_node_in_group("muebles")
 	var real: float = muebles.real if muebles else 0.0
-	var alto := lerpf(0.765, 0.555, real)
+	var alto := 0.555 if real >= 0.5 else 0.765
 	celular.position.y = alto + (0.003 * sin(Time.get_ticks_msec() * 0.06) if vibracion.playing else 0.0)
 
 

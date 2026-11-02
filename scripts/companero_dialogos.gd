@@ -325,6 +325,16 @@ const AYUDA_CUADRO_ARMADO := [   # el plano armado: falta la llave de la planta
 	"La cruz está en la planta marchita de la sala. Podrías buscar en la tierra.",
 	"En la tierra hay una llave pequeña. Con la llave en la mano (Tab), podrías probar la tercera puerta a la izquierda.",
 ]
+# el puzle 6 cambia la ayuda según el paso (puzle_6.gd); en el paso 3, la de la historia
+const AYUDA_CELULAR_PASO_1 := [   # volver al presente: los tres sentidos
+	"Hay tres cosas en la sala que traen de vuelta: algo para mirar, algo para tocar y algo para escuchar.",
+	"La ventana, la tierra de la planta y la lluvia contra el vidrio.",
+]
+const AYUDA_CELULAR_PASO_2 := [   # las cartas y la foto: el candado
+	"Las cartas de la entrada tienen fechas.",
+	"Si las ordenas de la más vieja a la más nueva, las palabras subrayadas dicen algo.",
+	"Detrás de la foto de la sala hay una fecha.",
+]
 const AYUDA_CUADRO_LINEA_AZUL := ["Estás siguiendo la línea azul. Te lleva a la puerta, por el camino largo."]
 const AYUDA_CON_GANCHO := "Ya tienes el gancho. Con el gancho en la mano (Tab), podrías mirar la puerta de la sala y usarlo."
 const AYUDA_SIN_PUZLE := "Por ahora no hay nada que resolver. Puedes seguir adelante; yo te sigo."
@@ -374,8 +384,13 @@ static func de_ayuda(pista: String, hay_mas: bool) -> Dictionary:
 
 
 # Las pistas del puzle según lo que ya pasó. pedazos: los del plano (puzle 4);
-# linea_azul: si se está siguiendo la línea azul; con_gancho: si lo tiene.
-static func pistas(puzle: String, pedazos := 0, linea_azul := false, con_gancho := false, armado := false) -> Array:
+# linea_azul: si se está siguiendo la línea azul; con_gancho: si lo tiene;
+# paso_celular: en qué paso del puzle 6 está (0 = antes del empujón).
+static func pistas(puzle: String, pedazos := 0, linea_azul := false, con_gancho := false, armado := false, paso_celular := 0) -> Array:
+	if puzle == "celular" and paso_celular == 1:
+		return AYUDA_CELULAR_PASO_1
+	if puzle == "celular" and paso_celular == 2:
+		return AYUDA_CELULAR_PASO_2
 	if puzle == "cuadro":
 		if linea_azul:
 			return AYUDA_CUADRO_LINEA_AZUL

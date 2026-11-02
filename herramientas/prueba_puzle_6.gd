@@ -14,6 +14,7 @@ var puzle: Node3D
 var puerta: Node3D
 var momentos: Node3D
 var jugador: CharacterBody3D
+var companero: Node3D
 
 
 func _initialize() -> void:
@@ -30,6 +31,7 @@ func _probar() -> void:
 	puerta = escena.get_node("puertas/dormitorio")
 	momentos = escena.get_node("momentos")
 	jugador = escena.get_node("jugador")
+	companero = escena.get_node("companero")
 	await _cuadros(5)
 
 	print("Antes")
@@ -50,16 +52,24 @@ func _probar() -> void:
 	var capa: Node = escena.get_node("capa_real")
 	puerta.poner_como_estaba(false, true)
 	var se_mira := true
-	for valor in [0.0, 1.0]:
+	var encima := true
+	for valor in [0.0, 0.4, 0.6, 1.0]:
 		capa.forzar(valor)
 		capa.aplicar_ya()
+		await _fisica(2)
+		var alto: float = momentos.celular.global_position.y
+		var real: float = escena.get_tree().get_first_node_in_group("muebles").real
+		encima = encima and (absf(alto - 0.765) < 0.01 if real < 0.5 else absf(alto - 0.555) < 0.01)
+		if valor in [0.4, 0.6]:
+			continue
 		for lugar in [Vector2(10.45, 10.85), Vector2(10.0, 10.9), Vector2(10.9, 11.0), Vector2(10.45, 10.4)]:
 			await _ir_a(lugar)
 			await _cuadros(3)
 			await _mirar(momentos.celular.global_position)
 			se_mira = se_mira and jugador.objeto_mirado() == puzle.tomar
 	capa.soltar()
-	comprobar(se_mira, "se puede mirar el celular desde varios lugares, con el hospital y con la casa")
+	comprobar(encima, "el celular queda encima de la mesita que más se ve, no a media altura dentro del cajón")
+	comprobar(se_mira,"se puede mirar el celular desde varios lugares, con el hospital y con la casa")
 	comprobar(puzle.tomar.collision_layer & 1 == 0, "lo que se mira para tomarlo no choca con nadie")
 	var espacio := jugador.get_world_3d().direct_space_state
 	var desde: Vector3 = puzle.candado.global_position + Vector3(-0.4, 0, 0)
@@ -112,7 +122,87 @@ func _probar() -> void:
 	await _fisica(3)
 	comprobar(not puerta.abierta, "la puerta no se abre con la mano")
 
-	print("El candado")
+	print("Paso 1: volver al presente")
+	var mundo: Node = escena.get_node("lucidez_mundo")
+	var respuestas: Node = escena.get_node("chat").respuestas
+	comprobar(puzle.paso() == 1, "después del empujón empieza el paso 1")
+	await _segundos(2.0)
+	comprobar(puzle.ruido_db() > 6.0, "los pensamientos suenan más fuerte (+%.1f dB)" % puzle.ruido_db())
+	var sin_ruido: float = -mundo.BAJA_PENSAMIENTOS_DB * mundo.progreso_en_el_acto() + mundo.SUBE_PENSAMIENTOS_NIEBLA_DB * mundo.niebla
+	comprobar(absf(mundo.volumen_pensamientos_db() - sin_ruido - puzle.ruido_db()) < 0.01, "el canal de los pensamientos sube con ese ruido (%.1f dB)" % mundo.volumen_pensamientos_db())
+	puzle.candado.interactuar()
+	await _fisica(2)
+	comprobar(not puzle.candado.esta_abierto and puzle.candado.bloqueado_con == "Los pensamientos no dejan pensar.", "el candado no se puede usar: \"Los pensamientos no dejan pensar.\"")
+	await _ir_a(Vector2(6.6, 9.6))
+	await _fisica(2)
+	comprobar(jugador.freno == puzle.FRENO_CERCA, "cerca de la puerta cuesta acercarse (camina más lento)")
+	await _ir_a(Vector2(3.0, 1.5))
+	await _fisica(2)
+	comprobar(jugador.freno == 1.0 and jugador.camara_pivot.rotation.z == 0.0, "lejos de la puerta, camina normal")
+	var ventana: Node3D = escena.get_node("superficies/ventana_sala")
+	comprobar(companero.actual == ventana and companero.gesto_actual() == "mirar_abajo", "el Compañero está en la ventana grande de la sala y mira la luz (%s)" % companero.gesto_actual())
+	comprobar(respuestas._pistas("celular") == CompaneroDialogos.AYUDA_CELULAR_PASO_1, "la ayuda del Compañero habla de las tres cosas de la sala")
+	comprobar(puzle.lluvia.playing, "se oye la lluvia contra la ventana oeste")
+	# con el rayo de verdad: las tres cosas se pueden mirar, y el vidrio sigue libre
+	await _mirar(puzle.alfeizares.mirar.global_position)
+	comprobar(jugador.objeto_mirado() == puzle.alfeizares.mirar and jugador.objeto_mirado().texto_pista == "[E] Mirar por la ventana", "\"[E] Mirar por la ventana\", en el alféizar")
+	await _mirar(ventana.global_position)
+	comprobar(jugador.objeto_mirado() == ventana.cristal, "el vidrio de la ventana sigue siendo del Compañero")
+	var planta: Node = escena.get_node("acto_1_objetos/planta_marchita")
+	await _ir_a(Vector2(1.3, 1.4))
+	await _mirar(planta.global_position + Vector3(0, 0.3, 0))
+	comprobar(jugador.objeto_mirado() == planta and planta.texto_pista == "[E] Tocar la tierra", "\"[E] Tocar la tierra\", en la planta marchita")
+	await _ir_a(Vector2(1.2, 2.5))
+	await _mirar(puzle.alfeizares.escuchar.global_position)
+	comprobar(jugador.objeto_mirado() == puzle.alfeizares.escuchar and jugador.objeto_mirado().texto_pista == "[E] Escuchar", "\"[E] Escuchar\", en la ventana oeste")
+	puzle.alfeizares.mirar.interactuar()
+	await _fisica(3)
+	comprobar(estado.tiene("sentido_mirar") and puzle.alfeizares.mirar.texto_pista == "", "mirar por la ventana: se usa una sola vez")
+	comprobar(companero.gesto_actual() == "mirar_derecha", "el Compañero mira hacia la siguiente (%s)" % companero.gesto_actual())
+	await _segundos(1.4)
+	comprobar(_voz("a3_no_sirve") != null, "\"Esto no sirve de nada.\"")
+	planta.interactuar()
+	await _fisica(3)
+	comprobar(estado.tiene("sentido_tocar") and planta.texto_pista == "[E] Mirar", "tocar la tierra; después la planta vuelve a ser la de antes")
+	comprobar(puzle._ruido_buscado() < 3.0 and puzle.paso() == 1, "cada una baja el volumen (%.1f dB)" % puzle._ruido_buscado())
+	puzle.alfeizares.escuchar.interactuar()
+	await _fisica(3)
+	comprobar(puzle.calmado() and puzle.paso() == 2, "con las tres hay silencio: empieza el paso 2")
+	await _segundos(2.5)
+	comprobar(puzle.ruido_db() < 1.5, "los pensamientos vuelven a su volumen (+%.1f dB)" % puzle.ruido_db())
+	comprobar(companero.modo_automatico and companero.gesto_actual() != "mirar_derecha", "el Compañero vuelve a moverse solo")
+	await _ir_a(Vector2(6.6, 9.6))
+	await _fisica(2)
+	comprobar(jugador.freno == 1.0 and puzle.candado.bloqueado_con == "", "la puerta ya no cuesta y el candado se puede usar")
+
+	print("Paso 2: las cartas y la foto")
+	comprobar(respuestas._pistas("celular") == CompaneroDialogos.AYUDA_CELULAR_PASO_2, "la ayuda del Compañero habla de las cartas")
+	comprobar(respuestas.nivel_de_ayuda.get("celular", 0) == 0, "y empieza otra vez por la menos clara")
+	comprobar(puzle.mirar_cartas.texto_pista == "[E] Mirar las cartas", "las cartas de la entrada se pueden mirar")
+	puzle.mirar_cartas.interactuar()
+	await _fisica(2)
+	var cartas: CanvasLayer = puzle.cartas
+	comprobar(cartas.esta_abierto and cartas.visible and jugador.bloqueado, "se abre el panel de las cartas; la persona no se mueve")
+	comprobar(_voz("a3_son_cuentas") != null, "\"No las abras. Son cuentas.\"")
+	comprobar(not cartas.fecha_visible(1) and not cartas.fecha_visible(4) and not cartas.fecha_visible(6) and cartas.fecha_visible(0), "tres sellos están tapados por el polvo")
+	cartas.limpiar(1)
+	comprobar(cartas.fecha_visible(1) and cartas._sellos[1].text == "21 de agosto", "al limpiar el polvo se ve la fecha")
+	for carta in [1, 0, 2, 3, 4, 5, 6, 7]:
+		cartas.elegir(carta)
+	comprobar(not cartas.bien_ordenadas and cartas._mensaje.text == "Así no se lee nada." and not estado.tiene("cartas_ordenadas"), "en otro orden: \"Así no se lee nada.\"")
+	cartas.volver_a_empezar()
+	comprobar(cartas.elegidas.is_empty(), "se puede volver a empezar")
+	for carta in 8:
+		cartas.elegir(carta)
+	comprobar(cartas.bien_ordenadas and cartas._orden.text == "La clave es el día que nos conocimos" and cartas._mensaje.text == "La clave es el día que nos conocimos.", "de la más vieja a la más nueva: \"La clave es el día que nos conocimos.\"")
+	comprobar(estado.tiene("cartas_ordenadas"), "queda la bandera cartas_ordenadas")
+	cartas.cerrar()
+	await _fisica(2)
+	comprobar(not cartas.visible and not jugador.bloqueado, "al cerrar, la persona se mueve otra vez")
+	var foto: Node = escena.get_node("acto_1_objetos/foto")
+	comprobar(foto.texto_pista == "[E] Dar vuelta la foto", "la foto de la sala se puede dar vuelta")
+	foto.interactuar()
+	comprobar(estado.tiene("vio_la_foto") and foto.descripcion == "Atrás, escrito a mano: 12 de marzo.", "atrás: \"12 de marzo\"")
 	puzle.candado.abrir()
 	for d in "0000":
 		puzle.candado.escribir(d)
@@ -124,7 +214,35 @@ func _probar() -> void:
 	comprobar(not puzle.candado.visible and not puzle.candado.esta_abierto, "el candado se va")
 	await _segundos(0.9)
 	comprobar(momentos.momento == 1, "empiezan los tres momentos hacia el celular")
-	momentos.terminar()
+
+	print("Paso 3: lo que no llegó")
+	comprobar(puzle.paso() == 3 and respuestas._pistas("celular") == ["Lee lo que no llegó."], "la ayuda del Compañero: solo \"Lee lo que no llegó.\"")
+	comprobar(puzle.tomar.texto_pista == "", "antes de llegar frente al celular no se puede desbloquear")
+	momentos._momento_3()
+	await _fisica(2)
+	comprobar(puzle.tomar.texto_pista == "[E] Desbloquear el celular", "frente al celular: \"[E] Desbloquear el celular\"")
+	var desbloqueos := [0]
+	puzle.desbloqueado.connect(func(): desbloqueos[0] += 1)
+	puzle.tomar.interactuar()
+	var clave: StaticBody3D = puzle.contrasena
+	comprobar(clave.esta_abierto and clave.letras and jugador.bloqueado, "se abre la pantalla de la contraseña, con letras")
+	comprobar(not clave.find_children("*", "VisualInstance3D", false, false).any(func(v): return v.visible), "la contraseña no se ve en el mundo")
+	var tecla := InputEventKey.new()
+	tecla.keycode = KEY_C
+	tecla.pressed = true
+	clave._input(tecla)
+	comprobar(clave.codigo == "C", "se escribe con las letras del teclado")
+	clave.borrar()
+	for letra in "CASAS":
+		clave.escribir(letra)
+	comprobar(clave.mensaje.text == "No es esa." and not estado.puzle_esta_resuelto("celular"), "con otra palabra: \"No es esa.\"")
+	for letra in "CERCA":
+		clave.escribir(letra)
+	await _fisica(2)
+	comprobar(estado.puzle_esta_resuelto("celular") and estado.lucidez >= 100.0, "con CERCA se resuelve y la lucidez llega a 100 (%.0f)" % estado.lucidez)
+	comprobar(desbloqueos[0] == 1 and not clave.esta_abierto, "avisa que empieza el final")
+	comprobar(momentos.momento == 4 and not jugador.carril_activo, "terminan los tres momentos y se suelta el carril")
+	comprobar(puzle.paso() == 0 and puzle.tomar.texto_pista == "" and puzle.mirar_cartas.texto_pista == "", "después ya no hay nada más que hacer con el celular ni con las cartas")
 
 	print("Reducir parpadeos")
 	root.get_node("Ajustes").reducir_parpadeos = true
@@ -140,6 +258,12 @@ func _probar() -> void:
 	await _fisica(3)
 	comprobar(not puerta.abierta and puerta.con_llave and puzle.candado.visible, "si ya la rechazó: la puerta con candado")
 	comprobar(puzle.tomar.texto_pista == "", "y el celular no se puede tomar otra vez")
+	comprobar(puzle.paso() == 1 and companero.actual == escena.get_node("superficies/ventana_sala"), "y vuelve al paso 1, con el Compañero en la sala")
+	estado.restaurar({"acto": 3, "lucidez": 70.0, "banderas": {"puzle_dos_capas": true, "celular_rechazado": true,
+			"sentido_mirar": true, "sentido_tocar": true, "sentido_escuchar": true, "cartas_ordenadas": true}})
+	puzle.restaurar()
+	await _fisica(3)
+	comprobar(puzle.paso() == 2 and puzle.cartas.bien_ordenadas and puzle.candado.visible, "en el paso 2: las cartas ya ordenadas y el candado")
 	estado.restaurar({"acto": 3, "lucidez": 70.0, "banderas": {"puzle_dos_capas": true}})
 	puerta.poner_como_estaba(false, false)
 	puzle.restaurar()

@@ -694,6 +694,32 @@ Al probar el puzle 5 se llegaba al celular y no pasaba nada. Ahora, al intentar 
 
   Las 26 pruebas pasan (841 comprobaciones).
 
+### 40. Puzle 6: el celular, de punta a punta (tarea 4.6)
+
+Los tres pasos del mega puzle final, después del empujón (entrada 39). Textos aprobados el 30/10/2026.
+
+- **Paso 1, volver al presente** (`scripts/puzle_6.gd`):
+  - Después del empujón los pensamientos suenan 8 dB más fuerte (`lucidez_mundo.gd` lo suma al canal de los pensamientos). El candado no se puede usar ("Los pensamientos no dejan pensar.") y cerca de la puerta del dormitorio cuesta acercarse: camina más lento y la vista se mece, como con el celular del Acto II.
+  - En la sala hay tres cosas, cada una se usa una vez y baja un tercio del ruido: "[E] Mirar por la ventana" en el alféizar de la ventana grande ("Una luz gris. Afuera es de día, aunque no se note."), "[E] Tocar la tierra" en la planta marchita ("La tierra está seca. Se deshace entre los dedos.") y "[E] Escuchar" en la ventana oeste, donde se oye la lluvia ("Llueve. Cada gota pega en el vidrio, una por una."). Después de cada una: "Esto no sirve de nada."
+  - El Compañero se queda en la ventana grande de la sala y mira hacia la siguiente cosa, sin señalarla. El vidrio sigue siendo suyo ("[E] Hablar"): lo que se mira para la luz está en el alféizar, debajo.
+  - La lluvia es un sonido hecho con código (un murmullo y gotas sueltas), en la ventana oeste.
+  - Con las tres hay silencio: la puerta ya no cuesta y el Compañero vuelve a moverse solo.
+- **Paso 2, las cartas y la foto:**
+  - "[E] Mirar las cartas" en la entrada abre un panel (`scripts/cartas.gd`) con las ocho cartas, todas firmadas "A.". Cada una tiene la fecha del sello y una frase con una palabra subrayada; tres sellos están tapados por el polvo ("Limpiar el polvo"). La primera vez: "No las abras. Son cuentas."
+  - Se eligen una por una, de la más vieja a la más nueva. Bien ordenadas, las palabras dicen "La clave es el día que nos conocimos."; si no, "Así no se lee nada." y se puede volver a empezar.
+  - La foto de la sala: "[E] Dar vuelta la foto" → "Atrás, escrito a mano: 12 de marzo."
+  - El candado abre con 1203 y empiezan los tres momentos (tarea 4.2).
+- **Paso 3, lo que no llegó:** frente al celular, "[E] Desbloquear el celular" abre la pantalla de la contraseña: el mismo panel del teclado, con letras (`teclado.gd` ahora acepta letras). Con otra palabra, "No es esa."; con CERCA se resuelve el puzle (la lucidez llega a 100), terminan los tres momentos y se avisa que empieza el final (señal `desbloqueado`, para la tarea 4.3).
+- **La ayuda del Compañero** cambia según el paso: las tres cosas de la sala, después las cartas y la foto, y en el paso 3 solo "Lee lo que no llegó." Al pasar de un paso a otro, la ayuda empieza otra vez por la menos clara.
+- **Arreglo:** en el Acto III, `celular.gd` devolvía la velocidad normal a la persona en cada cuadro (aunque otra parte del juego la frenara). Ahora solo lo hace si fue él quien la frenó.
+- **Arreglo, el celular no se veía:** con las dos capas mezcladas quedaba a media altura entre la mesita de hospital y la de casa, escondido dentro del cajón de la de hospital y pegado a la base de la lámpara. Ahora va encima de la mesita que más se ve y un poco al lado de la lámpara (`momentos.gd`).
+- **Banderas:** `sentido_mirar`, `sentido_tocar`, `sentido_escuchar`, `cartas_ordenadas`, `vio_la_foto`, `candado_del_celular_abierto`. En el Acto III no se guarda a mitad.
+- **Telemetría** (solo si el equipo la encendió): cada sentido, cuándo se calmaron los pensamientos, las cartas (mirarlas, limpiar el polvo, el orden), la foto, el candado y cada contraseña probada.
+- **Escena de prueba** (`herramientas/escena_puzle_6.tscn`, con F6): ahora sirve para todo el puzle. Con `-- --paso2` o `-- --paso3` (en los argumentos de la escena) empieza en ese paso.
+- **Pruebas:** `herramientas/prueba_puzle_6.gd` (86 comprobaciones; las tres cosas de la sala se miran con el rayo de verdad).
+
+  Las 26 pruebas pasan (891 comprobaciones).
+
 ## Créditos
 
 - Letra de la nota: **Caveat**, de The Caveat Project Authors, con licencia SIL Open Font License 1.1 (`ui/fuentes/caveat_licencia_OFL.txt`).

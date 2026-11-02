@@ -1,10 +1,13 @@
 extends StaticBody3D
 
-# Teclado de una puerta con código (puzle 1) o candado de números (puzle 3). Al
+# Teclado de una puerta con código (puzle 1) o candado de números (puzles 3 y 6). Al
 # usarlo con E se abre un panel para escribir los números (con el mouse o con el
 # teclado). Cada vez que se completan "largo" números avisa con la señal
 # "codigo_probado"; el puzle decide si abre. Esc o el botón "Cerrar" cierran el panel.
-# El puzle puede cambiar "largo", "cartel_texto" y "texto_pista" antes de agregarlo a la escena.
+# El puzle puede cambiar "largo", "cartel_texto", "texto_pista" y "letras" antes de
+# agregarlo a la escena. Con letras = true se escriben letras en vez de números
+# (la contraseña del celular, puzle 6). Si "bloqueado_con" no está vacío, al usarlo
+# solo muestra ese aviso y no se abre (el puzle 6, mientras los pensamientos no dejan pensar).
 
 signal abierto
 signal codigo_probado(codigo: String)
@@ -12,6 +15,8 @@ signal codigo_probado(codigo: String)
 var largo := 4
 var cartel_texto := "CÓDIGO"
 var texto_pista := "[E] Usar el teclado"
+var letras := false
+var bloqueado_con := ""
 var panel: CanvasLayer
 var pantalla: Label
 var mensaje: Label
@@ -57,6 +62,11 @@ func _crear_cuerpo() -> void:
 
 
 func interactuar() -> void:
+	if bloqueado_con != "":
+		var interfaz := get_tree().get_first_node_in_group("interfaz")
+		if interfaz:
+			interfaz.avisar(bloqueado_con)
+		return
 	abrir()
 
 
@@ -112,9 +122,11 @@ func _input(event: InputEvent) -> void:
 		cerrar()
 		get_viewport().set_input_as_handled()
 	elif event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode >= KEY_0 and event.keycode <= KEY_9:
+		if letras and event.keycode >= KEY_A and event.keycode <= KEY_Z:
+			escribir(char(event.keycode))
+		elif event.keycode >= KEY_0 and event.keycode <= KEY_9 and not letras:
 			escribir(str(event.keycode - KEY_0))
-		elif event.keycode >= KEY_KP_0 and event.keycode <= KEY_KP_9:
+		elif event.keycode >= KEY_KP_0 and event.keycode <= KEY_KP_9 and not letras:
 			escribir(str(event.keycode - KEY_KP_0))
 		elif event.keycode == KEY_BACKSPACE:
 			borrar()
@@ -154,6 +166,11 @@ func _crear_panel() -> void:
 	columna.custom_minimum_size = Vector2(260, 0)
 	columna.add_theme_constant_override("separation", 10)
 	caja.add_child(columna)
+	if letras:   # la pantalla del celular dice qué pide
+		var titulo := Label.new()
+		titulo.text = cartel_texto
+		titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		columna.add_child(titulo)
 	pantalla = Label.new()
 	pantalla.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	pantalla.add_theme_font_size_override("font_size", 36)
@@ -163,14 +180,20 @@ func _crear_panel() -> void:
 	mensaje.add_theme_color_override("font_color", Color(0.95, 0.6, 0.55))
 	columna.add_child(mensaje)
 	var grilla := GridContainer.new()
-	grilla.columns = 3
+	grilla.columns = 7 if letras else 3
 	grilla.add_theme_constant_override("h_separation", 8)
 	grilla.add_theme_constant_override("v_separation", 8)
 	columna.add_child(grilla)
-	for etiqueta in ["1", "2", "3", "4", "5", "6", "7", "8", "9", "<", "0", ""]:
+	var teclas := ["1", "2", "3", "4", "5", "6", "7", "8", "9", "<", "0", ""]
+	if letras:
+		teclas = []
+		for i in 26:
+			teclas.append(char(KEY_A + i))
+		teclas.append("<")
+	for etiqueta in teclas:
 		var boton := Button.new()
 		boton.text = etiqueta
-		boton.custom_minimum_size = Vector2(76, 52)
+		boton.custom_minimum_size = Vector2(52, 46) if letras else Vector2(76, 52)
 		boton.add_theme_font_size_override("font_size", 22)
 		if etiqueta == "<":
 			boton.pressed.connect(borrar)

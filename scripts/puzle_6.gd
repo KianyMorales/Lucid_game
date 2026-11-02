@@ -1,32 +1,51 @@
 extends Node3D
 
-# Puzle 6: el celular (tarea 4.6, Acto III). Por ahora solo el comienzo: el
-# celular rechaza a la persona y la puerta del dormitorio se cierra con candado.
+# Puzle 6: el celular, el mega puzle final (tarea 4.6, Acto III).
 #
 # - Después del puzle 5, el Compañero en tamaño real señala el dormitorio y el
 #   cable blanco llega hasta la mesita. La puerta no tiene llave: la persona entra
 #   y ve el celular vibrando ("[E] Tomar el celular").
-# - Al intentar tomarlo, no puede: la pantalla se distorsiona, los pensamientos
-#   suenan todos a la vez y algo la empuja hacia atrás, sin control, hasta el
-#   pasillo (sigue mirando el celular mientras se aleja). La puerta se cierra de
-#   golpe y aparece un candado de cuatro números. "Eso no es para ti." El celular
-#   sigue vibrando del otro lado, muy débil.
-# - El candado abre con 1203 (el día que se conocieron, puzle 6 paso 2). Al
-#   abrirlo empiezan los tres momentos hacia el celular (momentos.gd).
-# - Falta (tarea 4.6): el paso 1 (los tres sentidos calman los pensamientos para
-#   poder volver a la puerta), las cartas y la foto del paso 2, y el paso 3 (la
-#   contraseña CERCA).
-# - Bandera: "celular_rechazado". En el Acto III solo se guarda al empezarlo
-#   (guardado.gd): al continuar, todo esto vuelve a pasar.
-# - Telemetría: celular_rechazo (cuánto tardó desde el puzle 5), codigo_probado.
+# - El rechazo: al intentar tomarlo, no puede. La pantalla se distorsiona, los
+#   pensamientos suenan todos a la vez y algo la empuja hacia atrás, sin control,
+#   hasta el pasillo (sigue mirando el celular mientras se aleja). La puerta se
+#   cierra de golpe y aparece un candado de cuatro números. "Eso no es para ti."
+#   El celular sigue vibrando del otro lado, muy débil.
+# - Paso 1, volver al presente: los pensamientos quedan a su volumen máximo, no
+#   dejan pensar (el candado no se puede usar) y cuesta acercarse a la puerta
+#   (camina más lento y la vista se mece). En la sala hay tres cosas, una por cada
+#   sentido: la ventana grande (mirar), la tierra de la planta marchita (tocar) y la
+#   lluvia contra la ventana oeste (escuchar). Cada una baja el volumen ("Esto no
+#   sirve de nada."). El Compañero, en la ventana grande de la sala, mira hacia la
+#   siguiente sin señalarla. Con las tres hay silencio y la puerta ya no cuesta.
+# - Paso 2, las cartas: las ocho cartas de la entrada (cartas.gd), ordenadas por la
+#   fecha del sello, dicen "La clave es el día que nos conocimos." Detrás de la foto
+#   de la sala: 12 de marzo. El candado abre con 1203 y empiezan los tres momentos
+#   hacia el celular (momentos.gd).
+# - Paso 3, lo que no llegó: frente al celular, "[E] Desbloquear el celular" pide
+#   una contraseña: CERCA, las letras que faltaban en los mensajes cortados del Acto
+#   II. Con ella el puzle se resuelve (la lucidez llega a 100) y empieza el final
+#   (tarea 4.3): señal desbloqueado.
+# - La ayuda del Compañero cambia según el paso (companero_dialogos.gd).
+# - Banderas: celular_rechazado, sentido_mirar, sentido_tocar, sentido_escuchar,
+#   cartas_ordenadas, vio_la_foto, candado_del_celular_abierto. En el Acto III solo
+#   se guarda al empezarlo (guardado.gd): al continuar, todo esto vuelve a pasar.
+# - Telemetría: celular_rechazo, sentido, pensamientos_calmados, cartas_mirar,
+#   cartas_polvo, cartas_orden, foto_atras, codigo_probado, contrasena_probada,
+#   celular_desbloqueado.
 #
+# Textos aprobados el 29 y el 30/10/2026.
 # Las posiciones van en metros sobre el plano, como en blender_apartamento.py.
+
+signal desbloqueado
 
 const Jugador := preload("res://scripts/jugador.gd")
 const PUZLE := "celular"
 const CODIGO := "1203"
+const CONTRASENA := "CERCA"
 const CENTRO := Vector2(7.0, 6.0)
 const TEXTO_TOMAR := "[E] Tomar el celular"
+const TEXTO_DESBLOQUEAR := "[E] Desbloquear el celular"
+const NO_ES_ESA := "No es esa."
 # Lo que se mira para tomarlo cubre toda la mesita y sube hasta más arriba de la
 # del hospital: con la casa, la mesita es más baja y el celular baja con ella, pero
 # lo que choca de la mesita sigue a la altura de la del hospital y lo tapaba. Va
@@ -46,13 +65,45 @@ const SEGUNDOS_DISTORSION_SALE := 1.2
 const SEGUNDOS_ANTES_DE_LOS_MOMENTOS := 0.7    # que la puerta termine de abrirse
 # el candado, en la pared del pasillo junto a la puerta del dormitorio
 const CANDADO := {"x": 7.43, "y": 10.2, "alto": 1.1, "mira": "O"}
+const PUERTA := Vector2(7.5, 9.5)
+
+# paso 1: los tres sentidos. El orden en que el Compañero los mira.
+const SENTIDOS := {
+	"mirar": {"pista": "[E] Mirar por la ventana", "dice": "Una luz gris. Afuera es de día, aunque no se note."},
+	"tocar": {"pista": "[E] Tocar la tierra", "dice": "La tierra está seca. Se deshace entre los dedos."},
+	"escuchar": {"pista": "[E] Escuchar", "dice": "Llueve. Cada gota pega en el vidrio, una por una."},
+}
+const NO_DEJAN_PENSAR := "Los pensamientos no dejan pensar."
+# en Godot: el alféizar de la ventana grande de la sala (debajo del vidrio: el
+# vidrio sigue siendo del Compañero, "[E] Hablar") y el vidrio de la ventana oeste
+# (debajo está el sofá; en el paso 1 el Compañero no usa esa ventana)
+const ALFEIZAR_MIRAR := {"centro": Vector3(-4.0, 0.78, 5.88), "tamano": Vector3(2.0, 0.25, 0.25)}
+const VIDRIO_LLUVIA := {"centro": Vector3(-6.85, 1.5, 3.5), "tamano": Vector3(0.15, 1.2, 1.4)}
+const VENTANA_DEL_COMPANERO := "ventana_sala"
+const RUIDO_MAXIMO_DB := 8.0                   # después del empujón, sobre el volumen del acto
+const SUAVIDAD_RUIDO := 1.5
+const CERCA_DE_LA_PUERTA := 2.5                # metros: aquí cuesta acercarse
+const FRENO_CERCA := 0.5
+const MECER := 0.035
+const SEGUNDOS_ANTES_DE_PROTESTAR := 1.2
+# paso 2: las cartas y la foto
+const CARTAS := Vector2(6.75, 0.5)
+const TEXTO_CARTAS := "[E] Mirar las cartas"
+const TEXTO_FOTO := "[E] Dar vuelta la foto"
+const DETRAS_DE_LA_FOTO := "Atrás, escrito a mano: 12 de marzo."
 
 @export var puerta: NodePath
 
 var candado: StaticBody3D
+var contrasena: StaticBody3D
 var tomar: StaticBody3D
+var alfeizares := {}                           # "mirar" / "escuchar" -> StaticBody3D
+var mirar_cartas: StaticBody3D
+var cartas: CanvasLayer
+var lluvia: AudioStreamPlayer3D
 var empujando := false
 var golpe: AudioStreamPlayer3D
+var frente_al_celular := false
 
 var _tramo := 0
 var _empujado := 0.0
@@ -61,38 +112,68 @@ var _distorsion: ColorRect
 var _fuerza := 0.0
 var _tween_distorsion: Tween
 var _resuelto_el_5_en := -1.0
+var _ruido := 0.0
+var _paso := 0
+var _frenando := false
+var _tiempo := 0.0
+var _cartas_vistas := false
+var _planta_cambiada := false
+var _foto_cambiada := false
+var _textos_originales := {}                   # planta / foto -> [pista, descripción]
 
 
 func _ready() -> void:
 	add_to_group("restaurable")
+	add_to_group("puzle_6")
 	_crear_tomar()
 	_crear_candado()
+	_crear_contrasena()
 	_crear_distorsion()
+	_crear_alfeizares()
+	_crear_cartas()
 	golpe = AudioStreamPlayer3D.new()
 	golpe.name = "portazo"
 	golpe.stream = sonido_de_portazo()
 	golpe.position = _en_plano(7.5, 9.5, 1.2)
 	add_child(golpe)
+	lluvia = AudioStreamPlayer3D.new()
+	lluvia.name = "lluvia"
+	lluvia.stream = sonido_de_lluvia()
+	lluvia.position = VIDRIO_LLUVIA.centro
+	lluvia.volume_db = -6.0
+	lluvia.unit_size = 1.5
+	lluvia.max_distance = 9.0
+	add_child(lluvia)
 	_estado().puzle_resuelto.connect(_al_resolver_un_puzle)
 	_mostrar_candado(false)
+	_conectar_objetos.call_deferred()
 
 
 # Al continuar una partida guardada o en una escena de prueba: si ya la rechazó,
-# la puerta está cerrada con candado.
+# la puerta está cerrada con candado (hasta que se abrió con 1203).
 func restaurar() -> void:
 	empujando = false
 	_cerro = false
+	frente_al_celular = false
 	var jugador := _jugador()
 	if jugador:
 		jugador.empuje = Vector3.ZERO
-	var cerrada: bool = fue_rechazada() and not _estado().puzle_esta_resuelto(PUZLE)
+	var estado := _estado()
+	var cerrada: bool = fue_rechazada() and not estado.tiene("candado_del_celular_abierto") and not estado.puzle_esta_resuelto(PUZLE)
 	var la_puerta: Node3D = get_node(puerta)
 	if cerrada:
 		_cerrar_con_candado(la_puerta, false)
 	else:
 		la_puerta.llave = ""
 		la_puerta.aviso_cerrada = AVISO_SIN_CANDADO
+		if la_puerta.con_llave:
+			la_puerta.poner_como_estaba(false, la_puerta.abierta)
 	_mostrar_candado(cerrada)
+	if estado.tiene("cartas_ordenadas"):
+		cartas.poner_ordenadas()
+	_ruido = _ruido_buscado()
+	_paso = paso()
+	_poner_al_companero()
 
 
 func fue_rechazada() -> bool:
@@ -105,14 +186,84 @@ func se_puede_tomar() -> bool:
 			and not empujando
 
 
+func se_puede_desbloquear() -> bool:
+	return paso() == 3 and frente_al_celular
+
+
+# En qué paso está: 0 = todavía no (o ya se resolvió); 1 = volver al presente;
+# 2 = las cartas y el candado; 3 = la contraseña.
+func paso() -> int:
+	var estado := _estado()
+	if not fue_rechazada() or estado.puzle_esta_resuelto(PUZLE):
+		return 0
+	if not calmado():
+		return 1
+	if not estado.tiene("candado_del_celular_abierto"):
+		return 2
+	return 3
+
+
+func sentidos_hechos() -> int:
+	var hechos := 0
+	for sentido in SENTIDOS:
+		if _estado().tiene("sentido_" + sentido):
+			hechos += 1
+	return hechos
+
+
+func calmado() -> bool:
+	return sentidos_hechos() == SENTIDOS.size()
+
+
+# Cuánto más fuerte suenan los pensamientos (lucidez_mundo.gd lo suma al canal).
+func ruido_db() -> float:
+	return _ruido
+
+
 func _physics_process(delta: float) -> void:
+	_tiempo += delta
 	var momentos := _momentos()
 	if momentos:
 		tomar.global_position = momentos.celular.global_position + Vector3(0, ALTO_TOMAR / 2.0 - 0.03, 0)
-	tomar.texto_pista = TEXTO_TOMAR if se_puede_tomar() else ""
+	if se_puede_tomar():
+		tomar.texto_pista = TEXTO_TOMAR
+	elif se_puede_desbloquear():
+		tomar.texto_pista = TEXTO_DESBLOQUEAR
+	else:
+		tomar.texto_pista = ""
 	tomar.get_node("forma").disabled = tomar.texto_pista == ""
 	if empujando:
 		_empujar(delta)
+	var ahora := paso()
+	if ahora != _paso:
+		_cambio_de_paso(ahora)
+	_ruido = lerpf(_ruido, _ruido_buscado(), 1.0 - exp(-delta * SUAVIDAD_RUIDO))
+	candado.bloqueado_con = NO_DEJAN_PENSAR if ahora == 1 else ""
+	_poner_los_sentidos(ahora == 1)
+	_cuesta_acercarse(ahora == 1 and not empujando)
+	var con_cartas: bool = fue_rechazada() and not _estado().puzle_esta_resuelto(PUZLE)
+	mirar_cartas.texto_pista = TEXTO_CARTAS if con_cartas else ""
+	mirar_cartas.get_node("forma").disabled = not con_cartas
+	_poner_la_foto(con_cartas)
+	if con_cartas and not lluvia.playing:
+		lluvia.play()
+	elif not con_cartas and lluvia.playing:
+		lluvia.stop()
+
+
+func _ruido_buscado() -> float:
+	if paso() != 1:
+		return 0.0
+	return RUIDO_MAXIMO_DB * float(SENTIDOS.size() - sentidos_hechos()) / SENTIDOS.size()
+
+
+# Al pasar de un paso a otro, la ayuda del Compañero empieza otra vez por la menos clara.
+func _cambio_de_paso(ahora: int) -> void:
+	_paso = ahora
+	var chat := get_tree().get_first_node_in_group("chat")
+	if chat and chat.respuestas:
+		chat.respuestas.nivel_de_ayuda.erase(PUZLE)
+	_poner_al_companero()
 
 
 # ------------------------------------------------------------------
@@ -120,6 +271,9 @@ func _physics_process(delta: float) -> void:
 # ------------------------------------------------------------------
 
 func intentar_tomar() -> void:
+	if se_puede_desbloquear():
+		contrasena.abrir()
+		return
 	if not se_puede_tomar():
 		return
 	var jugador := _jugador()
@@ -191,9 +345,7 @@ func _terminar_el_empujon() -> void:
 		jugador.bloqueado = false
 	_distorsionar(0.0, SEGUNDOS_DISTORSION_SALE)
 	await get_tree().create_timer(SEGUNDOS_ANTES_DE_LA_FRASE, false).timeout
-	var pensamientos := get_tree().get_first_node_in_group("pensamientos")
-	if pensamientos:
-		pensamientos.decir("a3_no_es_para_ti")
+	_decir("a3_no_es_para_ti")
 
 
 func _cerrar_con_candado(la_puerta: Node3D, de_golpe: bool) -> void:
@@ -207,16 +359,142 @@ func _cerrar_con_candado(la_puerta: Node3D, de_golpe: bool) -> void:
 
 
 # ------------------------------------------------------------------
-# el candado
+# paso 1: volver al presente
 # ------------------------------------------------------------------
+
+func sentir(sentido: String) -> void:
+	if paso() != 1 or _estado().tiene("sentido_" + sentido):
+		return
+	_estado().marcar("sentido_" + sentido)
+	if sentido != "tocar":   # la planta ya lo muestra (examinable.gd)
+		_avisar(SENTIDOS[sentido].dice)
+	_registrar("sentido", {"cual": sentido, "hechos": sentidos_hechos()})
+	_poner_al_companero()
+	if calmado():
+		_registrar("pensamientos_calmados", {})
+		return
+	await get_tree().create_timer(SEGUNDOS_ANTES_DE_PROTESTAR, false).timeout
+	if paso() == 1:
+		_decir("a3_no_sirve")
+
+
+# Las tres cosas de la sala se pueden usar solo en el paso 1, y cada una una vez.
+func _poner_los_sentidos(en_el_paso_1: bool) -> void:
+	for sentido in alfeizares:
+		var activo: bool = en_el_paso_1 and not _estado().tiene("sentido_" + sentido)
+		alfeizares[sentido].texto_pista = SENTIDOS[sentido].pista if activo else ""
+		alfeizares[sentido].get_node("forma").disabled = not activo
+	var planta := _objeto("planta_marchita")
+	if planta == null:
+		return
+	var tocar: bool = en_el_paso_1 and not _estado().tiene("sentido_tocar")
+	if tocar and not _planta_cambiada:
+		_planta_cambiada = true
+		_textos_originales["planta"] = [planta.texto_pista, planta.descripcion]
+		planta.texto_pista = SENTIDOS.tocar.pista
+		planta.descripcion = SENTIDOS.tocar.dice
+	elif not tocar and _planta_cambiada:
+		_planta_cambiada = false
+		planta.texto_pista = _textos_originales.planta[0]
+		planta.descripcion = _textos_originales.planta[1]
+
+
+func _al_mirar_la_planta() -> void:
+	if _planta_cambiada:
+		sentir("tocar")
+
+
+# Cerca de la puerta del dormitorio, mientras los pensamientos no dejan pensar,
+# cuesta acercarse: camina más lento y la vista se mece (como el celular del Acto II).
+func _cuesta_acercarse(si: bool) -> void:
+	var jugador := _jugador()
+	if jugador == null:
+		return
+	var cerca: bool = si and jugador.global_position.y < 1.5 and _plano(jugador.global_position).distance_to(PUERTA) <= CERCA_DE_LA_PUERTA
+	if cerca:
+		_frenando = true
+		jugador.freno = FRENO_CERCA
+		jugador.camara_pivot.rotation.z = sin(_tiempo * 1.3) * MECER
+	elif _frenando:
+		_frenando = false
+		jugador.freno = 1.0
+		jugador.camara_pivot.rotation.z = 0.0
+
+
+# En el paso 1 el Compañero se queda en la ventana grande de la sala y mira hacia
+# la siguiente cosa, sin señalarla. Después vuelve a moverse solo.
+func _poner_al_companero() -> void:
+	var companero := get_tree().get_first_node_in_group("companero")
+	var ventana := get_node_or_null("../superficies/" + VENTANA_DEL_COMPANERO)
+	if companero == null or ventana == null:
+		return
+	if paso() != 1:
+		companero.quitar_gesto(ventana)
+		if not companero.modo_automatico and companero.actual == ventana:
+			companero.volver_al_modo_automatico()
+		return
+	if companero.actual != ventana:
+		companero.ir_a(ventana)
+	if not _estado().tiene("sentido_mirar"):
+		companero.poner_gesto(ventana, "mirar_abajo")      # la luz de su propia ventana
+	else:
+		companero.poner_gesto(ventana, "mirar_derecha")    # hacia la planta y la ventana oeste
+
+
+# ------------------------------------------------------------------
+# paso 2: las cartas, la foto y el candado
+# ------------------------------------------------------------------
+
+func _al_mirar_las_cartas() -> void:
+	if not fue_rechazada():
+		return
+	cartas.abrir()
+	_registrar("cartas_mirar", {"paso": paso()})
+	if not _cartas_vistas:
+		_cartas_vistas = true
+		_decir("a3_son_cuentas")
+
+
+func _al_limpiar(carta: int) -> void:
+	_registrar("cartas_polvo", {"carta": carta + 1})
+
+
+func _al_ordenar(bien: bool) -> void:
+	_registrar("cartas_orden", {"correcto": bien})
+	if bien:
+		_estado().marcar("cartas_ordenadas")
+
+
+# Detrás de la foto de la sala: la fecha del día que se conocieron.
+func _poner_la_foto(con_cartas: bool) -> void:
+	var foto := _objeto("foto")
+	if foto == null:
+		return
+	if con_cartas and not _foto_cambiada:
+		_foto_cambiada = true
+		_textos_originales["foto"] = [foto.texto_pista, foto.descripcion]
+		foto.texto_pista = TEXTO_FOTO
+		foto.descripcion = DETRAS_DE_LA_FOTO
+	elif not con_cartas and _foto_cambiada:
+		_foto_cambiada = false
+		foto.texto_pista = _textos_originales.foto[0]
+		foto.descripcion = _textos_originales.foto[1]
+
+
+func _al_mirar_la_foto() -> void:
+	if _foto_cambiada:
+		_estado().marcar("vio_la_foto")
+		_registrar("foto_atras", {})
+
 
 func _al_probar(codigo: String) -> void:
 	_registrar("codigo_probado", {"puzle": PUZLE, "correcto": codigo == CODIGO})
-	if codigo != CODIGO or not fue_rechazada():
+	if codigo != CODIGO or paso() != 2:
 		candado.rechazar()
 		return
 	candado.cerrar()
 	_mostrar_candado(false)
+	_estado().marcar("candado_del_celular_abierto")
 	get_node(puerta).desbloquear(true)
 	await get_tree().create_timer(SEGUNDOS_ANTES_DE_LOS_MOMENTOS, false).timeout
 	var momentos := _momentos()
@@ -231,6 +509,29 @@ func _mostrar_candado(si: bool) -> void:
 		forma.set_deferred("disabled", not si)
 
 
+# ------------------------------------------------------------------
+# paso 3: la contraseña
+# ------------------------------------------------------------------
+
+func _al_llegar_frente_al_celular() -> void:
+	frente_al_celular = true
+
+
+func _al_probar_contrasena(palabra: String) -> void:
+	_registrar("contrasena_probada", {"correcta": palabra == CONTRASENA})
+	if palabra != CONTRASENA or paso() != 3:
+		contrasena.rechazar(NO_ES_ESA)
+		return
+	contrasena.cerrar()
+	var estado := _estado()
+	estado.resolver_puzle(PUZLE, estado.COMPANERO)   # la lucidez llega a 100 (estado_juego.gd)
+	var momentos := _momentos()
+	if momentos:
+		momentos.terminar()
+	_registrar("celular_desbloqueado", {})
+	desbloqueado.emit()
+
+
 func _al_resolver_un_puzle(nombre: String, _camino: String) -> void:
 	if nombre == "dos_capas":
 		_resuelto_el_5_en = _ahora()
@@ -240,21 +541,58 @@ func _al_resolver_un_puzle(nombre: String, _camino: String) -> void:
 # lo que se ve y se oye
 # ------------------------------------------------------------------
 
-func _crear_tomar() -> void:
-	tomar = StaticBody3D.new()
-	tomar.name = "tomar_celular"
-	tomar.set_script(load("res://scripts/interactuable.gd"))
-	tomar.texto_pista = ""
-	tomar.collision_layer = Jugador.SOLO_PARA_MIRAR
-	tomar.collision_mask = 0
-	add_child(tomar)
-	tomar.presionado.connect(intentar_tomar)
+func _conectar_objetos() -> void:
+	var planta := _objeto("planta_marchita")
+	if planta:
+		planta.mirado.connect(_al_mirar_la_planta)
+	var foto := _objeto("foto")
+	if foto:
+		foto.mirado.connect(_al_mirar_la_foto)
+	var momentos := _momentos()
+	if momentos:
+		momentos.frente_al_celular.connect(_al_llegar_frente_al_celular)
+
+
+# Algo que solo se mira (jugador.gd): el rayo lo ve, pero nadie choca con ello.
+func _para_mirar(nombre: String, centro: Vector3, tamano: Vector3) -> StaticBody3D:
+	var cuerpo := StaticBody3D.new()
+	cuerpo.name = nombre
+	cuerpo.set_script(load("res://scripts/interactuable.gd"))
+	cuerpo.texto_pista = ""
+	cuerpo.collision_layer = Jugador.SOLO_PARA_MIRAR
+	cuerpo.collision_mask = 0
+	cuerpo.position = centro
+	add_child(cuerpo)
 	var forma := CollisionShape3D.new()
 	forma.name = "forma"
 	forma.shape = BoxShape3D.new()
-	forma.shape.size = Vector3(ANCHO_TOMAR, ALTO_TOMAR, ANCHO_TOMAR)   # más grande que el celular: fácil de mirar
+	forma.shape.size = tamano
 	forma.disabled = true
-	tomar.add_child(forma)
+	cuerpo.add_child(forma)
+	return cuerpo
+
+
+func _crear_tomar() -> void:
+	tomar = _para_mirar("tomar_celular", Vector3.ZERO, Vector3(ANCHO_TOMAR, ALTO_TOMAR, ANCHO_TOMAR))   # más grande que el celular: fácil de mirar
+	tomar.presionado.connect(intentar_tomar)
+
+
+func _crear_alfeizares() -> void:
+	alfeizares["mirar"] = _para_mirar("mirar_por_la_ventana", ALFEIZAR_MIRAR.centro, ALFEIZAR_MIRAR.tamano)
+	alfeizares["escuchar"] = _para_mirar("escuchar_la_lluvia", VIDRIO_LLUVIA.centro, VIDRIO_LLUVIA.tamano)
+	for sentido in alfeizares:
+		alfeizares[sentido].presionado.connect(sentir.bind(sentido))
+
+
+func _crear_cartas() -> void:
+	mirar_cartas = _para_mirar("mirar_cartas", _en_plano(CARTAS.x, CARTAS.y, 0.1), Vector3(1.0, 0.2, 0.8))
+	mirar_cartas.presionado.connect(_al_mirar_las_cartas)
+	cartas = CanvasLayer.new()
+	cartas.name = "panel_cartas"
+	cartas.set_script(load("res://scripts/cartas.gd"))
+	add_child(cartas)
+	cartas.polvo_limpiado.connect(_al_limpiar)
+	cartas.ordenadas.connect(_al_ordenar)
 
 
 func _crear_candado() -> void:
@@ -267,6 +605,25 @@ func _crear_candado() -> void:
 	candado.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(grados)), _en_plano(CANDADO.x, CANDADO.y, CANDADO.alto))
 	add_child(candado)
 	candado.codigo_probado.connect(_al_probar)
+
+
+# La pantalla del celular pide la contraseña: el panel del teclado, con letras. No
+# se ve en el mundo (se abre desde el celular).
+func _crear_contrasena() -> void:
+	contrasena = StaticBody3D.new()
+	contrasena.name = "contrasena"
+	contrasena.set_script(load("res://scripts/teclado.gd"))
+	contrasena.largo = CONTRASENA.length()
+	contrasena.letras = true
+	contrasena.cartel_texto = "CONTRASEÑA"
+	contrasena.texto_pista = ""
+	add_child(contrasena)
+	for hijo in contrasena.get_children():
+		if hijo is VisualInstance3D:
+			hijo.visible = false
+		elif hijo is CollisionShape3D:
+			hijo.disabled = true
+	contrasena.codigo_probado.connect(_al_probar_contrasena)
 
 
 func _crear_distorsion() -> void:
@@ -332,9 +689,48 @@ static func sonido_de_portazo() -> AudioStreamWAV:
 	return sonido
 
 
+# La lluvia contra el vidrio, hecha con código: un murmullo suave (ruido filtrado)
+# y gotas sueltas que pegan una por una. En bucle; siempre suena igual.
+static func sonido_de_lluvia() -> AudioStreamWAV:
+	var frecuencia := 22050
+	var duracion := 4.0
+	var muestras := int(duracion * frecuencia)
+	var datos := PackedByteArray()
+	datos.resize(muestras * 2)
+	var azar := RandomNumberGenerator.new()
+	azar.seed = 1210
+	var gotas := []
+	for i in 46:
+		gotas.append([azar.randf_range(0.0, duracion - 0.05), azar.randf_range(1800.0, 3400.0), azar.randf_range(0.25, 0.6)])
+	var suave := 0.0
+	var mas_suave := 0.0
+	for i in muestras:
+		var t := float(i) / frecuencia
+		suave += (azar.randf_range(-1.0, 1.0) - suave) * 0.35
+		mas_suave += (suave - mas_suave) * 0.2
+		var valor := (suave - mas_suave) * 0.35
+		for gota: Array in gotas:
+			var d: float = t - gota[0]
+			if d >= 0.0 and d < 0.04:
+				valor += sin(TAU * gota[1] * d) * exp(-d * 140.0) * gota[2]
+		datos.encode_s16(i * 2, int(clampf(valor, -1.0, 1.0) * 32767.0))
+	var sonido := AudioStreamWAV.new()
+	sonido.format = AudioStreamWAV.FORMAT_16_BITS
+	sonido.mix_rate = frecuencia
+	sonido.stereo = false
+	sonido.data = datos
+	sonido.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	sonido.loop_end = muestras
+	return sonido
+
+
 # ------------------------------------------------------------------
 # ayudas
 # ------------------------------------------------------------------
+
+func _objeto(nombre: String) -> Node:
+	return get_node_or_null("../acto_1_objetos/" + nombre)
+
 
 func _momentos() -> Node:
 	return get_tree().get_first_node_in_group("momentos")
@@ -344,8 +740,24 @@ func _jugador() -> CharacterBody3D:
 	return get_tree().get_first_node_in_group("jugador")
 
 
+func _decir(id: String) -> void:
+	var pensamientos := get_tree().get_first_node_in_group("pensamientos")
+	if pensamientos:
+		pensamientos.decir(id)
+
+
+func _avisar(texto: String) -> void:
+	var interfaz := get_tree().get_first_node_in_group("interfaz")
+	if interfaz:
+		interfaz.avisar(texto)
+
+
 func _ahora() -> float:
 	return Time.get_ticks_msec() / 1000.0
+
+
+static func _plano(donde: Vector3) -> Vector2:
+	return Vector2(donde.x + CENTRO.x, CENTRO.y - donde.z)
 
 
 static func _en_plano(x: float, y: float, alto: float) -> Vector3:
