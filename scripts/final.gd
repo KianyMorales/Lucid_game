@@ -15,8 +15,8 @@ extends Node
 # - Corte a negro. Pasos que suben la escalera del edificio, una llave (la copia de
 #   siempre) en la cerradura, una puerta que se abre. Una luz blanca entra despacio:
 #   «Luz que entra.» Después: «Manos que sostienen.»
-# - Al terminar se ve la pantalla de recursos de ayuda (pausa.gd). El epílogo será
-#   la tarea 4.4.
+# - Al terminar empieza el epílogo (epilogo.gd, tarea 4.4), que termina con los
+#   recursos de ayuda.
 # - Bandera: final. Telemetría: final_llamada, final_contestada,
 #   final_barra_soltada_antes, final_ayuda, final_terminado.
 #
@@ -58,7 +58,8 @@ var etapa := ""
 var lleno := 0.0                               # la barra, de 0 a 1
 var veces_soltada_antes := 0
 var velocidad := 1.0                           # las pruebas lo suben para no esperar
-var al_terminar: Callable = _mostrar_recursos
+var al_terminar: Callable = _empezar_epilogo
+var epilogo: CanvasLayer
 
 var timbre: AudioStreamPlayer3D
 var linea: AudioStreamPlayer
@@ -132,6 +133,9 @@ func reiniciar() -> void:
 	_capa.visible = false
 	for control in [_negro, _luz, _texto_voz, _texto_ayuda, _texto_luz, _texto_manos, _aviso, _barra_fondo]:
 		control.modulate.a = 0.0
+	if epilogo:
+		epilogo.queue_free()
+		epilogo = null
 
 
 func se_puede_contestar() -> bool:
@@ -253,10 +257,12 @@ func _fundido(t: float, desde: float) -> float:
 	return clampf((t - desde) / SEGUNDOS_FUNDIDO, 0.0, 1.0)
 
 
-func _mostrar_recursos() -> void:
-	var pausa := get_tree().get_first_node_in_group("pausa")
-	if pausa:
-		pausa.salir()
+func _empezar_epilogo() -> void:
+	if epilogo == null:
+		epilogo = preload("res://scripts/epilogo.gd").new()
+		epilogo.name = "epilogo"
+		add_child(epilogo)
+	epilogo.empezar()
 
 
 # ------------------------------------------------------------------

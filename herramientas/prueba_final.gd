@@ -1,7 +1,7 @@
 extends SceneTree
 
 # Prueba automática del final (tarea 4.3): la llamada, el silencio, la barra de
-# silencio, «...ayuda.», el corte a negro y la pantalla de recursos.
+# silencio, «...ayuda.», el corte a negro y el epílogo (tarea 4.4).
 #   godot --headless --path . --script res://herramientas/prueba_final.gd
 
 const VELOCIDAD := 8.0          # el final corre más rápido para no esperar
@@ -134,10 +134,63 @@ func _probar() -> void:
 	comprobar(visto.has("luz") and final._texto_luz.text == "Luz que entra.", "una luz entra: «Luz que entra.»")
 	comprobar(visto.has("manos") and final._texto_manos.text == "Manos que sostienen.", "después, solo: «Manos que sostienen.»")
 
-	print("Al terminar")
+	print("Al terminar: el epílogo")
 	comprobar(terminados[0] == 1, "avisa que terminó")
-	comprobar(pausa.recursos.visible, "se ve la pantalla de recursos de ayuda")
-	comprobar(pausa.recursos.texto_completo().contains("Antes de irte"), "con sus recursos")
+	comprobar(not pausa.recursos.visible, "ya no aparece la pantalla de la pausa")
+	var epilogo: CanvasLayer = final.epilogo
+	comprobar(epilogo != null and epilogo.etapa == "texto" and epilogo.visible, "empieza el epílogo")
+	epilogo.velocidad = VELOCIDAD
+	comprobar(epilogo.respiracion.playing, "suena la respiración (sin música)")
+	var respiracion: AudioStreamWAV = epilogo.respiracion.stream
+	comprobar(respiracion.loop_mode == AudioStreamWAV.LOOP_FORWARD and absf(respiracion.get_length() - 5.6) < 0.05, "la respiración es tranquila y se repite (%.1f s)" % respiracion.get_length())
+	var cerrados := [0]
+	pausa.al_cerrar = func(): cerrados[0] += 1
+	# qué se vio y en qué orden (un diccionario, como arriba)
+	var orden: Array[String] = []
+	var pausa_larga := {"desde": -1.0, "segundos": 0.0, "a_la_vez": false}
+	var mientras_epilogo := func() -> bool:
+		var se_ve := false
+		for etiqueta: Label in epilogo._parte_1 + epilogo._parte_2:
+			if etiqueta.modulate.a > 0.9 and not orden.has(etiqueta.text):
+				orden.append(etiqueta.text)
+			se_ve = se_ve or etiqueta.modulate.a > 0.01
+		if epilogo._parte_1[0].modulate.a > 0.01 and epilogo._parte_2[0].modulate.a > 0.01:
+			pausa_larga.a_la_vez = true
+		if orden.size() == 4 and not se_ve:
+			if pausa_larga.desde < 0.0:
+				pausa_larga.desde = epilogo._t
+			pausa_larga.segundos = epilogo._t - pausa_larga.desde
+		return epilogo.etapa == "cierre"
+	# en la mitad, una pausa: el epílogo se detiene
+	await _hasta(func(): return mientras_epilogo.call() or orden.size() >= 2)
+	pausa.pausar()
+	var quieto: float = epilogo._t
+	await _cuadros(10)
+	comprobar(epilogo._t == quieto, "con Esc (la pausa) el epílogo se detiene")
+	pausa.continuar()
+	await _hasta(mientras_epilogo, 60.0)
+	var en_orden: Array[String] = []
+	en_orden.append_array(epilogo.PARTE_1)
+	en_orden.append_array([epilogo.CIFRA_PERSONAS, epilogo.CIFRA_MUERTES.replace("871 000", "871 000"), epilogo.FUENTE, epilogo.NO_SE_RINDIO, epilogo.TU_TAMPOCO])
+	comprobar(orden == en_orden, "las frases aparecen todas, en el orden de la historia")
+	comprobar(epilogo.PARTE_1[0] == "El hospital nunca existió." and epilogo.PARTE_1[3] == "Una sola palabra fue suficiente.", "la parte 1, tal cual la historia")
+	comprobar(not pausa_larga.a_la_vez, "las dos partes no se ven a la vez")
+	comprobar(pausa_larga.segundos >= 3.0, "entre las dos partes hay una pausa larga (%.1f s)" % pausa_larga.segundos)
+	comprobar(epilogo.CIFRA_PERSONAS.contains("1 de cada 6") and epilogo.CIFRA_MUERTES.contains("871 000") and epilogo.FUENTE.contains("OMS"), "las cifras de la OMS, con la fuente")
+
+	print("El cierre")
+	var texto: String = epilogo.texto_completo()
+	comprobar(epilogo._cierre.visible and epilogo.boton_cerrar.is_visible_in_tree() and epilogo.boton_cerrar.has_focus(), "se ve el cierre, con el botón listo")
+	var con_las_lineas := true
+	for linea in RecursosAyuda.LINEAS:
+		con_las_lineas = con_las_lineas and texto.contains(linea.numero)
+	comprobar(con_las_lineas, "con las mismas líneas de ayuda que la pausa")
+	comprobar(texto.contains(epilogo.PROYECTO) and texto.contains(epilogo.UNA_LLAMADA), "y las frases del proyecto y de la llamada")
+	comprobar(epilogo.boton_cerrar.text == "Cerrar el juego", "el botón dice «Cerrar el juego»")
+	await _cuadros(30)
+	comprobar(epilogo.etapa == "cierre" and cerrados[0] == 0, "el cierre se queda hasta que la persona lo cierra")
+	epilogo.boton_cerrar.pressed.emit()
+	comprobar(cerrados[0] == 1, "el botón cierra el juego")
 	_terminar()
 
 

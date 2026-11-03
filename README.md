@@ -771,6 +771,48 @@ En el paso 1 no se veía cuánto faltaba para calmar los pensamientos, y parecí
 
   Las 27 pruebas pasan (952 comprobaciones).
 
+### 45. El epílogo (tarea 4.4)
+
+- Cuando termina el final («Manos que sostienen.»), empieza el epílogo (`epilogo.gd`, que crea `final.gd`): texto blanco sobre negro, sin música, con una respiración tranquila de fondo (hecha con código, en bucle). Avanza solo, con fundidos suaves:
+  - **Parte 1:** las cuatro frases de la historia, una tras otra («El hospital nunca existió.» … «Una sola palabra fue suficiente.»).
+  - **Una pausa larga** (unos 5 segundos de negro).
+  - **Parte 2:** las cifras de la OMS, con la fuente, y «El Compañero no se rindió. / Tú tampoco tienes que hacerlo.».
+  - **El cierre:** las líneas de ayuda (las mismas de la pausa, de `recursos_ayuda.gd`), las dos frases del proyecto y el botón «Cerrar el juego». Se queda hasta que la persona lo cierra.
+- Esc sigue abriendo la pausa en todo momento, y el epílogo se detiene mientras tanto. Ya no aparece la pantalla «Antes de irte» al terminar (sigue apareciendo al salir antes).
+- **Las cifras, verificadas el 03/11/2026** en el [comunicado de la OMS del 30/06/2025](https://www.who.int/news/item/30-06-2025-social-connection-linked-to-improved-heath-and-reduced-risk-of-early-death): 1 de cada 6 personas en el mundo vive con soledad; la soledad se asocia con más de 871 000 muertes al año (cerca de 100 cada hora). La cifra de muertes es solo de la soledad, no del aislamiento social, y por eso la frase cambia respecto de la historia. Esa frase y la línea de la fuente se aprobaron el 03/11/2026.
+- Telemetría: `epilogo_empezado`, `epilogo_cierre`.
+- **Pruebas:** `prueba_final.gd` (52 comprobaciones: el epílogo empieza al terminar el final, con la respiración; las frases salen todas y en orden, las dos partes no se ven a la vez y hay una pausa larga entre ellas; se detiene con la pausa; el cierre tiene las líneas de ayuda, se queda y el botón cierra el juego).
+
+  Las 27 pruebas pasan (966 comprobaciones).
+
+### 46. Más muebles, para que no se vea vacío
+
+- **El plano** (`docs/plano_muebles.html`): los dos pisos con todos los muebles, lo que ya había y lo que los puzles necesitan libre. Se puede ver con los nombres del hospital o de la casa.
+- **18 muebles nuevos** en `MUEBLES` (`scripts/muebles.gd`), con choque y sus dos versiones (hospital → casa):
+  - **Sala:** mesa baja con revistas → mesa de centro; silla de ruedas vacía → sillón con un cojín; dispensador de agua → lámpara de pie.
+  - **Comedor:** carro con bandejas de comida → aparador con loza.
+  - **Cocina:** un taburete en la mesa → una silla de madera. Una sola: come solo.
+  - **Lavado:** estante con sábanas → estante con detergentes; bolsa de ropa sucia en su aro → canasto desbordado.
+  - **Armario:** estante con cajas de guantes y gasas → cajas de zapatos y ropa de invierno.
+  - **Estudio:** lámpara de exploración → lámpara de pie.
+  - **Dormitorio:** sillón de acompañante, vacío → baúl de madera.
+  - **Ático:** colchones apoyados en la pared → sillón tapado con una sábana; silla de ruedas vieja → caja de adornos de Navidad.
+  - **Baño con bañera:** inodoro con barras → inodoro (antes no tenía); silla de ducha → cesto de ropa.
+  - **TV y libros:** mesa con un dominó a medio jugar y dos taburetes → mesita con revistas; estante con juegos de mesa → canasto con mantas y lámpara.
+  - **Huéspedes:** silla de visitas → tabla de planchar con ropa; biombo → máquina de coser.
+- **12 detalles nuevos** en `DETALLES`, sin choque: en la pared, en el techo o planos en el piso.
+  - Tubo fluorescente → lámpara de tela sobre la mesa del comedor; franja antideslizante → felpudo debajo de las cartas.
+  - En la pared: alcohol en gel y cartel → ganchos con una bufanda (recibidor); pasamanos → dos paisajes (pasillo); gabinetes altos → repisa con frascos y ollas (cocina); toallas y guantes → repasadores (cocina); barra de apoyo → toallero (baño); negatoscopio → repisa con libros (estudio); panel de cabecera con la toma de oxígeno → repisa con una radio (dormitorio); cartel «Sala de espera» → ganchos con un paraguas (rellano).
+  - Dos alfombras (baño y dormitorio) que solo existen en la casa.
+- **Para no estorbar a los puzles:**
+  - Nada sobre el cable del cargador, las líneas del piso ni donde aparecen las bolsas de la cocina.
+  - Nada tapa ventanas, espejos ni la tele.
+  - Ningún cuadro en el piso 2 (puzle 4).
+  - En el piso 1, ni relojes, ni calendarios, ni dibujos de sol, luna, hoja o gota (puzle 1).
+  - El panel del dormitorio no es una pantalla, para no confundirlo con las del Compañero.
+  - El pasillo alto y el cuarto vacío siguen vacíos a propósito.
+- **Pruebas:** `prueba_muebles.gd` (31 comprobaciones) ahora también revisa los detalles: que no tengan choque, que tengan sus dos versiones (menos las alfombras) y que los de la pared no tapen una puerta, un interruptor ni una pista.
+
 ## Créditos
 
 - Letra de la nota: **Caveat**, de The Caveat Project Authors, con licencia SIL Open Font License 1.1 (`ui/fuentes/caveat_licencia_OFL.txt`).
