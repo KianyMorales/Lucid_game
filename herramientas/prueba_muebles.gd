@@ -69,6 +69,25 @@ func _probar() -> void:
 	var mallas: Array = muebles.find_children("*", "MeshInstance3D", true, false)
 	comprobar(mallas.all(func(m): return m.material_overlay != null), "todos llevan polvo encima (%d piezas)" % mallas.size())
 
+	print("Los muebles en 3D")
+	var del_modelo := func(version: Node3D) -> bool:
+		var piezas := version.find_children("*", "MeshInstance3D", true, false)
+		return piezas.size() == 1 and piezas[0].mesh is ArrayMesh
+	# los muebles del primer piso ya están todos en 3D
+	var piso_1: Array = muebles.MUEBLES.filter(func(d): return d[1] == 1)
+	var sin_modelo: Array[String] = []
+	for d in piso_1:
+		for version in ["hospital", "casa"]:
+			var nodo: Node3D = muebles.muebles[d[0]][version]
+			if nodo and not del_modelo.call(nodo):
+				sin_modelo.append("%s/%s" % [d[0], version])
+	comprobar(sin_modelo.is_empty(), "los %d muebles del primer piso usan su modelo en 3D, en el hospital y en la casa %s" % [piso_1.size(), sin_modelo])
+	comprobar(del_modelo.call(muebles.muebles["cama_dormitorio"].casa), "la cama del dormitorio, en la casa, también")
+	var con_cajas: Node3D = muebles.muebles["banera"].casa
+	comprobar(not del_modelo.call(con_cajas) and con_cajas.get_child_count() > 1, "los que todavía no tienen modelo (el segundo piso) siguen con cajas")
+	comprobar((muebles.muebles["sofa"].casa.get_child(0) as MeshInstance3D).material_overlay != null
+			and (muebles.muebles["cama_dormitorio"].casa.get_child(0) as MeshInstance3D).material_overlay != null, "los muebles en 3D también llevan polvo")
+
 	print("Hospital o casa, según la capa real")
 	capa.forzar(0.0)
 	await _cuadros(2)

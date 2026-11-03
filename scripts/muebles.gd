@@ -16,13 +16,17 @@ extends Node3D
 # No tapan los puzles: los números del puzle 1, las paredes donde se esconde el
 # cuadro, las líneas azul y roja, el cable del cargador, las rejillas del ducto,
 # las puertas, los interruptores, ni las ventanas y espejos del Compañero.
-# Están hechos con cajas y cilindros, como el resto de los muebles.
+# Los que ya tienen modelo en 3D (modelos/muebles.glb) lo usan; los demás están
+# hechos con cajas y cilindros.
 #
 # Las posiciones van en metros sobre el plano, como en blender_apartamento.py.
 # giro 0: el frente del mueble mira al sur; 90, al este; -90, al oeste; 180, al norte.
 
 const CENTRO := Vector2(7.0, 6.0)
 const ALTO_PISO := 3.0
+# Los muebles en 3D, hechos en Blender (herramientas/blender_muebles.py). Si una
+# versión está en el modelo, se usa el modelo; si no, se arma con cajas.
+const MODELOS := "res://modelos/muebles.glb"
 # la capa real desde la que el mueble ya es de casa (como el "real" del shader)
 const CASA_DESDE := 0.5
 const CASA_HASTA := 0.85
@@ -131,10 +135,12 @@ const LOZA := Color(0.93, 0.93, 0.9)
 var muebles := {}   # nombre -> {"hospital": Node3D, "casa": Node3D}
 var real := 0.0      # 0 = todo hospital, 1 = todo casa
 var _materiales := {}
+var _modelos: Node3D   # los muebles en 3D (modelos/muebles.glb), mientras se arman
 
 
 func _ready() -> void:
 	add_to_group("muebles")
+	_modelos = load(MODELOS).instantiate()
 	for dato in MUEBLES:
 		_crear(dato[0], dato[1], dato[2], dato[3], dato[4], dato[5], dato[6])
 	for dato in DETALLES:
@@ -187,7 +193,7 @@ func _crear(nombre: String, piso: int, en: Vector2, giro: float, choque: Vector3
 		var version := Node3D.new()
 		version.name = lado[0]
 		cuerpo.add_child(version)
-		call("_" + lado[1], version)
+		_armar(version, lado[1])
 		versiones[lado[0]] = version
 	muebles[nombre] = versiones
 
@@ -205,9 +211,19 @@ func _crear_detalle(nombre: String, piso: int, en: Vector2, giro: float, hospita
 		var version := Node3D.new()
 		version.name = lado[0]
 		detalle.add_child(version)
-		call("_" + lado[1], version)
+		_armar(version, lado[1])
 		versiones[lado[0]] = version
 	muebles[nombre] = versiones
+
+
+# Arma una versión: con su modelo en 3D si lo tiene, o con cajas (la función
+# del mismo nombre).
+func _armar(version: Node3D, nombre: String) -> void:
+	var modelo := _modelos.get_node_or_null(nombre)
+	if modelo:
+		version.add_child(modelo.duplicate())
+	else:
+		call("_" + nombre, version)
 
 
 # La cama de hospital del dormitorio (acto_1_objetos.gd) se queda como está; se
@@ -215,6 +231,7 @@ func _crear_detalle(nombre: String, piso: int, en: Vector2, giro: float, hospita
 func _cama_del_dormitorio() -> void:
 	var cama := get_node_or_null("../acto_1_objetos/cama")
 	if cama == null:
+		_modelos.free()
 		return
 	var hospital := Node3D.new()
 	hospital.name = "hospital"
@@ -224,7 +241,8 @@ func _cama_del_dormitorio() -> void:
 	var casa := Node3D.new()
 	casa.name = "casa"
 	cama.add_child(casa)
-	_cama_casa(casa)
+	_armar(casa, "cama_casa")
+	_modelos.free()   # ya se armaron todos
 	# el polvo ya se puso (capa_real.gd) antes de armar esta versión: se le pone ahora
 	var capa := get_tree().get_first_node_in_group("capa_real")
 	if capa and capa.polvo:

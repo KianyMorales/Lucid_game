@@ -816,6 +816,22 @@ En el paso 1 no se veía cuánto faltaba para calmar los pensamientos, y parecí
   Las 27 pruebas pasan (969 comprobaciones).
 - **No se pudo probar** con una prueba automática cómo se ven los muebles nuevos: falta revisarlos en el juego.
 
+### 47. Los muebles en 3D: el primer piso
+
+- Los muebles dejan de ser cajas y cilindros: se hacen en Blender, con código, como el apartamento y el Compañero. `herramientas/blender_muebles.py` guarda `blender/muebles.blend` y exporta `modelos/muebles.glb`, con un objeto por versión, con el mismo nombre que en `muebles.gd` ("sofa", "fila_sillas", ...). Para volver a generarlo:
+
+  ```
+  blender -b --python herramientas/blender_muebles.py
+  ```
+
+- `muebles.gd` usa el modelo de una versión si está en `muebles.glb`; si no, la sigue armando con cajas. Así se pueden ir cambiando de a poco. El lugar, el choque, el cambio de hospital a casa y el polvo no cambian.
+- **Primero, una muestra** (aprobada el 03/11/2026): el sofá y la fila de sillas de espera, y la mesa del comedor y la mesa plegable.
+- **Después, todo el primer piso:** los 30 muebles, cada uno en su versión de hospital y de casa (55 modelos), y la cama del dormitorio en la casa. Tienen bordes redondeados, almohadones y colchones blandos, patas que se afinan, tubos de metal, ruedas, manijas, vidrio y texturas de tela, madera, mimbre y cartón pintadas con código. Las medidas son las mismas de antes, para que sigan cabiendo en su choque.
+- Los muebles del segundo piso y los detalles (en las paredes, el techo y el piso) siguen con cajas: son la parte que sigue.
+- **Pruebas:** `prueba_muebles.gd` (35 comprobaciones: cada mueble del primer piso usa su modelo, en el hospital y en la casa; también la cama del dormitorio; los del segundo piso siguen con cajas; y los modelos también llevan polvo).
+
+  Las 27 pruebas pasan (974 comprobaciones).
+
 ## Créditos
 
 - Letra de la nota: **Caveat**, de The Caveat Project Authors, con licencia SIL Open Font License 1.1 (`ui/fuentes/caveat_licencia_OFL.txt`).
