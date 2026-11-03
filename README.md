@@ -813,6 +813,9 @@ En el paso 1 no se veía cuánto faltaba para calmar los pensamientos, y parecí
   - El pasillo alto y el cuarto vacío siguen vacíos a propósito.
 - **Pruebas:** `prueba_muebles.gd` (31 comprobaciones) ahora también revisa los detalles: que no tengan choque, que tengan sus dos versiones (menos las alfombras) y que los de la pared no tapen una puerta, un interruptor ni una pista.
 
+  Las 27 pruebas pasan (969 comprobaciones).
+- **No se pudo probar** con una prueba automática cómo se ven los muebles nuevos: falta revisarlos en el juego.
+
 ## Créditos
 
 - Letra de la nota: **Caveat**, de The Caveat Project Authors, con licencia SIL Open Font License 1.1 (`ui/fuentes/caveat_licencia_OFL.txt`).

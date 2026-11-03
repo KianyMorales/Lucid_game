@@ -1,0 +1,539 @@
+<title>Muebles de LUCID</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Archivo+Narrow:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Plano de arquitecto: dos pisos lado a lado, la capa (hospital / casa) cambia los colores y los nombres; debajo, la lista de propuestas. */
+:root {
+  --papel: #f2f5f6;
+  --hoja: #ffffff;
+  --tinta: #1c2a31;
+  --tenue: #5d6d75;
+  --linea: #c9d3d8;
+  --muro: #26343b;
+  --existente: #a9b5bb;
+  --existente-borde: #7f8d94;
+  --hospital: #2f7ea8;
+  --casa: #a8612c;
+  --zona: #c8463b;
+  --azul: #3b63c4;
+  --roja: #c8463b;
+  --vidrio: #4aa3d8;
+  --puerta: #e07a3c;
+  --acento: var(--hospital);
+  --f-titulo: "Archivo Narrow", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --f-texto: "Archivo", "Segoe UI", Roboto, sans-serif;
+  --f-dato: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --papel: #12191d; --hoja: #182227; --tinta: #e3eaed; --tenue: #93a3aa; --linea: #2d3b42;
+    --muro: #d5dfe3; --existente: #3f4d54; --existente-borde: #66767d;
+    --hospital: #6db7df; --casa: #e0975d; --zona: #ef7468; --azul: #7c9cf0; --roja: #ef7468;
+    --vidrio: #63b8e8; --puerta: #f0955c; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --papel: #12191d; --hoja: #182227; --tinta: #e3eaed; --tenue: #93a3aa; --linea: #2d3b42;
+  --muro: #d5dfe3; --existente: #3f4d54; --existente-borde: #66767d;
+  --hospital: #6db7df; --casa: #e0975d; --zona: #ef7468; --azul: #7c9cf0; --roja: #ef7468;
+  --vidrio: #63b8e8; --puerta: #f0955c; color-scheme: dark;
+}
+body.capa-casa { --acento: var(--casa); }
+
+body {
+  background: var(--papel); color: var(--tinta);
+  font-family: var(--f-texto); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 56px;
+}
+.envoltura { max-width: 1240px; margin: 0 auto; display: grid; gap: 28px; }
+h1, h2, h3 { font-family: var(--f-titulo); text-wrap: balance; margin: 0; letter-spacing: 0.01em; }
+h1 { font-size: 34px; font-weight: 700; line-height: 1.1; }
+h2 { font-size: 22px; font-weight: 600; }
+h3 { font-size: 17px; font-weight: 600; }
+p { margin: 0; }
+.cabeza { display: grid; gap: 10px; }
+.cabeza p { max-width: 68ch; color: var(--tenue); }
+.etiqueta { font-family: var(--f-dato); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--tenue); }
+
+.mandos { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; }
+.capas { display: inline-flex; border: 1px solid var(--linea); border-radius: 8px; overflow: hidden; background: var(--hoja); }
+.capas button {
+  font: 600 14px var(--f-texto); padding: 9px 16px; border: 0; background: transparent; color: var(--tenue); cursor: pointer;
+}
+.capas button + button { border-left: 1px solid var(--linea); }
+.capas button[aria-pressed="true"] { background: var(--acento); color: var(--hoja); }
+.capas button:focus-visible, .marcar input:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+.marcar { display: inline-flex; gap: 8px; align-items: center; font-size: 14px; color: var(--tenue); cursor: pointer; }
+.marcar input { accent-color: var(--acento); width: 16px; height: 16px; }
+
+.pisos { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media (max-width: 900px) { .pisos { grid-template-columns: 1fr; } }
+.piso { background: var(--hoja); border: 1px solid var(--linea); border-radius: 10px; padding: 14px 14px 10px; display: grid; gap: 8px; min-width: 0; }
+.piso header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.piso svg { width: 100%; height: auto; display: block; }
+
+/* dibujo */
+.suelo { fill: var(--hoja); }
+.muro { stroke: var(--muro); stroke-width: 0.12; stroke-linecap: square; fill: none; }
+.hueco { stroke: var(--hoja); stroke-width: 0.16; }
+.puerta { stroke: var(--puerta); stroke-width: 0.07; }
+.ventana { stroke: var(--vidrio); stroke-width: 0.09; }
+.espejo { fill: var(--vidrio); }
+.cuarto { font-family: var(--f-titulo); font-weight: 600; font-size: 0.3px; fill: var(--tenue); text-anchor: middle; }
+.escalera { fill: none; stroke: var(--existente-borde); stroke-width: 0.03; }
+.existente rect { fill: var(--existente); stroke: var(--existente-borde); stroke-width: 0.02; opacity: 0.75; }
+.existente rect.solo-casa { fill: none; stroke-dasharray: 0.06 0.05; }
+.zonas .camino { fill: none; stroke: var(--zona); stroke-width: 0.6; stroke-opacity: 0.14; stroke-linejoin: round; stroke-linecap: round; }
+.zonas .camino-centro { fill: none; stroke: var(--zona); stroke-width: 0.03; stroke-dasharray: 0.12 0.08; }
+.zonas .linea-azul { fill: none; stroke: var(--azul); stroke-width: 0.04; stroke-dasharray: 0.12 0.08; }
+.zonas .linea-roja { fill: none; stroke: var(--roja); stroke-width: 0.04; stroke-dasharray: 0.04 0.08; }
+.zonas .bolsa { fill: url(#rayas); stroke: var(--zona); stroke-width: 0.02; }
+.zonas .marca { fill: var(--zona); }
+.zonas .cuadro { fill: none; stroke: var(--zona); stroke-width: 0.08; }
+.prop .cuerpo { fill: var(--acento); fill-opacity: 0.28; stroke: var(--acento); stroke-width: 0.04; }
+.prop .plano { fill: var(--acento); fill-opacity: 0.1; stroke: var(--acento); stroke-width: 0.035; stroke-dasharray: 0.1 0.06; }
+.prop .pared { stroke: var(--acento); stroke-width: 0.16; stroke-linecap: round; }
+.prop .techo { fill: none; stroke: var(--acento); stroke-width: 0.035; stroke-dasharray: 0.08 0.06; }
+.prop .num circle { fill: var(--acento); stroke: var(--hoja); stroke-width: 0.03; }
+.prop .num text { font-family: var(--f-dato); font-weight: 500; font-size: 0.2px; fill: var(--hoja); text-anchor: middle; dominant-baseline: central; }
+.prop { cursor: pointer; }
+.prop.vacio { opacity: 0.35; }
+.prop.on .num circle { r: 0.27; stroke: var(--tinta); stroke-width: 0.04; }
+.prop.on .cuerpo, .prop.on .plano { fill-opacity: 0.5; }
+svg.sin-existentes .existente, svg.sin-zonas .zonas { display: none; }
+@media (prefers-reduced-motion: no-preference) { .prop .num circle { transition: r 0.12s; } }
+
+.leyenda { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 13px; color: var(--tenue); }
+.leyenda span { display: inline-flex; align-items: center; gap: 7px; }
+.leyenda i { display: inline-block; width: 18px; height: 12px; border-radius: 2px; }
+.l-prop { background: color-mix(in srgb, var(--acento) 30%, transparent); border: 1.5px solid var(--acento); }
+.l-plano { border: 1.5px dashed var(--acento); }
+.l-pared { height: 5px !important; background: var(--acento); border-radius: 3px !important; }
+.l-exist { background: var(--existente); border: 1px solid var(--existente-borde); }
+.l-zona { background: color-mix(in srgb, var(--zona) 18%, transparent); border-top: 1.5px dashed var(--zona); }
+.l-azul { height: 0 !important; border-top: 2px dashed var(--azul); }
+.l-bolsa { background: repeating-linear-gradient(45deg, var(--zona) 0 1.5px, transparent 1.5px 5px); border: 1px solid var(--zona); }
+.l-marca { width: 10px !important; height: 10px !important; border-radius: 50% !important; background: var(--zona); }
+.l-vidrio { height: 4px !important; background: var(--vidrio); }
+
+.bloque { display: grid; gap: 14px; }
+.tabla { overflow-x: auto; background: var(--hoja); border: 1px solid var(--linea); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; min-width: 860px; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--linea); }
+th { font-family: var(--f-dato); font-weight: 500; font-size: 11.5px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--tenue); background: var(--hoja); }
+tr.grupo td { font-family: var(--f-titulo); font-weight: 600; font-size: 15px; background: var(--papel); color: var(--tinta); padding-top: 12px; }
+tr.grupo td small { font-family: var(--f-texto); font-weight: 400; color: var(--tenue); font-size: 13px; margin-left: 8px; }
+tbody tr.fila { cursor: pointer; }
+tbody tr.fila:hover, tbody tr.fila.on { background: color-mix(in srgb, var(--acento) 9%, transparent); }
+td.n { font-family: var(--f-dato); font-weight: 500; width: 36px; }
+td.n b { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--acento); color: var(--hoja); font-size: 12px; font-weight: 500; }
+td.donde { font-family: var(--f-dato); font-size: 12.5px; color: var(--tenue); white-space: nowrap; font-variant-numeric: tabular-nums; }
+td.capa-h, td.capa-c { min-width: 190px; }
+body:not(.capa-casa) td.capa-h, body.capa-casa td.capa-c { font-weight: 600; }
+body:not(.capa-casa) td.capa-c, body.capa-casa td.capa-h { color: var(--tenue); }
+td.nota { color: var(--tenue); max-width: 44ch; }
+.tipo { display: inline-block; font-family: var(--f-dato); font-size: 11px; letter-spacing: 0.04em; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--linea); color: var(--tenue); margin-top: 3px; }
+
+.reglas { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.regla { background: var(--hoja); border: 1px solid var(--linea); border-radius: 10px; padding: 16px 18px; display: grid; gap: 8px; align-content: start; }
+.regla ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; color: var(--tinta); }
+.regla li::marker { color: var(--zona); }
+.regla.vacios li::marker { color: var(--tenue); }
+code { font-family: var(--f-dato); font-size: 0.9em; }
+</style>
+
+<div class="envoltura">
+  <section class="cabeza">
+    <span class="etiqueta">LUCID · dúplex de 14 × 12 m · ya en el juego</span>
+    <h1>Muebles para que la casa y el hospital no se vean vacíos</h1>
+    <p>Son 30 muebles y detalles nuevos, en metros del plano, y ya están en <code>muebles.gd</code>: 18 muebles con choque y 12 detalles sin choque. Cada uno tiene su versión de hospital (Actos I y II) y su versión de casa (Acto III), en el mismo lugar. En gris está lo que ya existe. En rojo está lo que los puzles necesitan libre.</p>
+  </section>
+
+  <div class="mandos">
+    <div class="capas" role="group" aria-label="Capa">
+      <button type="button" id="ver-hospital" aria-pressed="true">Hospital · Actos I y II</button>
+      <button type="button" id="ver-casa" aria-pressed="false">Casa · Acto III</button>
+    </div>
+    <label class="marcar"><input type="checkbox" id="ver-existentes" checked> Lo que ya hay</label>
+    <label class="marcar"><input type="checkbox" id="ver-zonas" checked> Zonas libres de los puzles</label>
+  </div>
+
+  <div class="pisos">
+    <section class="piso">
+      <header><h2>Piso 1</h2><span class="etiqueta">planta baja · piso a 0 m</span></header>
+      <svg id="piso-1" viewBox="-0.35 -0.35 14.7 12.7" role="img" aria-label="Plano del piso 1 con los muebles propuestos"></svg>
+    </section>
+    <section class="piso">
+      <header><h2>Piso 2</h2><span class="etiqueta">planta alta · piso a 3 m</span></header>
+      <svg id="piso-2" viewBox="-0.35 -0.35 14.7 12.7" role="img" aria-label="Plano del piso 2 con los muebles propuestos"></svg>
+    </section>
+  </div>
+
+  <div class="leyenda">
+    <span><i class="l-prop"></i>Mueble nuevo (choca)</span>
+    <span><i class="l-plano"></i>Plano en el piso o en el techo (no choca)</span>
+    <span><i class="l-pared"></i>Va en la pared</span>
+    <span><i class="l-exist"></i>Ya existe</span>
+    <span><i class="l-zona"></i>Camino del cable (puzles 5 y 6)</span>
+    <span><i class="l-azul"></i>Líneas azul y roja (puzle 4)</span>
+    <span><i class="l-bolsa"></i>Bolsas del puzle 5: el hospital las muestra libres</span>
+    <span><i class="l-marca"></i>Pista en la pared o el piso</span>
+    <span><i class="l-vidrio"></i>Ventana o espejo (ahí aparece el Compañero)</span>
+  </div>
+
+  <section class="bloque">
+    <h2>Lista por cuarto</h2>
+    <div class="tabla">
+      <table>
+        <thead><tr><th>N.º</th><th>Hospital</th><th>Casa</th><th>Dónde (x, y)</th><th>Por qué ahí</th></tr></thead>
+        <tbody id="lista"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="reglas">
+    <div class="regla">
+      <h3>Para que no estorben a los puzles</h3>
+      <ul>
+        <li>Son decoración: no se miran con E, como los muebles de <code>muebles.gd</code>.</li>
+        <li>Nada de cuadros ni marcos en el piso 2: el puzle 4 consiste en encontrar el cuadro.</li>
+        <li>En el piso 1, sin relojes, calendarios ni dibujos de sol, luna, hoja o gota (puzle 1). Sin papeles sueltos que parezcan la nota ni llaves (puzle 2).</li>
+        <li>No tapar ventanas, espejos ni la pantalla de la tele, porque ahí aparece el Compañero. Tampoco los interruptores ni las rejillas del ducto.</li>
+        <li>Nada sobre el cable del cargador ni sobre las líneas azul y roja.</li>
+        <li>En la cocina, donde aparecen las bolsas del puzle 5, el hospital tiene que verse libre.</li>
+        <li>Dejar espacio para que se abran las puertas hacia adentro.</li>
+      </ul>
+    </div>
+    <div class="regla vacios">
+      <h3>Lo que se queda vacío a propósito</h3>
+      <ul>
+        <li><b>Pasillo alto:</b> sus cinco puertas tienen que verse iguales (puzle 4). Cualquier mueble distinguiría una.</li>
+        <li><b>Cuarto vacío:</b> el vacío es parte de la historia. Solo tiene la silla con el celular del Acto II.</li>
+        <li><b>Escalera:</b> no queda espacio libre alrededor del caracol.</li>
+        <li><b>Rellano:</b> solo cosas en la pared, porque el piso lo usan las líneas y el cable.</li>
+      </ul>
+    </div>
+    <div class="regla vacios">
+      <h3>Cómo quedaron en el código</h3>
+      <ul>
+        <li>Los 18 muebles van en <code>MUEBLES</code>, con choque, como los demás.</li>
+        <li>Los 12 detalles van en <code>DETALLES</code>, sin choque: en la pared, en el techo o planos en el piso.</li>
+        <li>Las dos alfombras solo existen en la casa: en el hospital no hay nada.</li>
+        <li><code>prueba_muebles.gd</code> revisa que ninguno tape una puerta, un interruptor, una pista, el cable o las líneas, y que no se encimen.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<script>
+// Todo en metros del plano (blender_apartamento.py): x de oeste a este (0 a 14), y de sur a norte (0 a 12).
+const ALTO = 12;
+const NS = "http://www.w3.org/2000/svg";
+
+const CUARTOS = {
+  1: [
+    ["Sala de día", "Sala", 3.0, 3.7], ["Sala de día (comedor)", "Comedor", 1.3, 5.6],
+    ["Pasillo", "Pasillo", 6.75, 7.2, true], ["Recepción", "Recibidor", 6.75, 2.6, true],
+    ["Sala de curaciones", "Cocina", 12.3, 3.9], ["Lavandería", "Lavado", 9.0, 6.6],
+    ["Escalera", "Escalera", 13.45, 7.65], ["Baño del espejo", "Baño", 4.6, 6.9],
+    ["Insumos", "Armario", 4.6, 8.15], ["Consultorio", "Estudio", 3.3, 10.6],
+    ["Habitación de paciente", "Dormitorio", 12.0, 9.55],
+  ],
+  2: [
+    ["Depósito", "Ático", 3.0, 2.8], ["Depósito (fondo)", "Ático (fondo)", 1.5, 7.3],
+    ["Sala de baños", "Baño con bañera", 4.5, 6.8], ["Sala de recreación", "TV y libros", 3.6, 10.55],
+    ["Pasillo de la planta", "Pasillo alto", 6.75, 2.0, true], ["Habitación vacía", "Cuarto vacío", 10.0, 3.7],
+    ["Sala de espera", "Rellano", 8.9, 6.75], ["Otra habitación", "Huéspedes", 11.0, 10.1],
+  ],
+};
+
+const MUROS = {
+  1: [[[0,0],[14,0]], [[14,0],[14,12]], [[0,12],[14,12]], [[0,0],[0,12]],
+      [[3,5],[14,5]], [[6,0],[6,12]], [[7.5,0],[7.5,12]], [[3,5],[3,9]], [[3,7.5],[6,7.5]],
+      [[0,9],[6,9]], [[10.5,5],[10.5,8]], [[7.5,8],[14,8]]],
+  2: [[[0,0],[14,0]], [[14,0],[14,12]], [[0,12],[14,12]], [[0,0],[0,12]],
+      [[6,0],[6,12]], [[7.5,0],[7.5,12]], [[3,5],[6,5]], [[3,5],[3,9]], [[0,9],[6,9]],
+      [[7.5,5],[14,5]], [[7.5,8],[14,8]]],
+};
+// huecos en los muros: tipo, "h" (a lo largo de x, en y fija) o "v", fija, centro, ancho
+const HUECOS = {
+  1: [["puerta","h",0,6.75,1.0], ["puerta","h",5,6.75,1.0], ["puerta","h",5,9.0,0.8], ["puerta","h",5,11.25,0.9],
+      ["puerta","v",6,2.5,0.9], ["puerta","v",6,6.25,0.9], ["puerta","v",6,8.25,0.7], ["puerta","v",6,10.5,0.9],
+      ["puerta","v",7.5,2.5,0.9], ["puerta","v",7.5,9.5,0.9],
+      ["ventana","h",0,3.0,2.0], ["ventana","h",0,10.75,1.2], ["ventana","v",14,2.5,1.2], ["ventana","v",14,6.5,0.8],
+      ["ventana","v",14,10.0,1.4], ["ventana","h",12,3.0,1.2], ["ventana","v",0,2.5,1.4], ["ventana","v",0,7.0,1.2],
+      ["ventana","v",0,10.5,1.0], ["ventana","v",6,3.8,0.6], ["ventana","v",7.5,10.7,0.6]],
+  2: [["puerta","v",6,2.5,0.9], ["puerta","v",6,7.0,0.9], ["puerta","v",6,10.5,0.9],
+      ["puerta","v",7.5,2.5,0.9], ["abierto","v",7.5,6.5,2.0], ["puerta","v",7.5,10.0,0.9],
+      ["ventana","h",0,3.0,1.2], ["ventana","h",0,10.75,1.2], ["ventana","v",14,2.5,1.2], ["ventana","v",14,6.5,2.0],
+      ["ventana","v",14,10.0,1.4], ["ventana","h",12,3.0,1.4], ["ventana","h",12,6.75,1.0], ["ventana","h",12,10.75,1.2],
+      ["ventana","v",0,2.5,1.0], ["ventana","v",0,10.5,1.2]],
+};
+const ESPEJOS = { 1: [[6.07,9.3,"v"], [3.07,6.25,"v"]], 2: [[3.07,7.0,"v"], [3.0,9.07,"h"]] };
+
+// lo que ya existe: x, y, ancho (este-oeste), fondo (norte-sur), hospital, casa
+const EXISTENTES = {
+  1: [
+    [9.0,11.45,2.0,0.95,"Cama de hospital","Cama"], [1.0,11.3,1.4,0.6,"Escritorio","Escritorio"],
+    [3.35,8.4,0.3,1.0,"Batas","Batas"], [5.2,0.4,0.6,0.4,"Taza de café vieja","Taza de café vieja"],
+    [0.5,0.5,0.5,0.5,"Planta marchita","Planta marchita"], [4.0,4.92,0.62,0.08,"Foto","Foto"],
+    [11.5,2.5,1.2,0.8,"Mesa (los platos del Acto II)","Mesa (los platos del Acto II)"],
+    [1.4,7.6,0.5,0.5,"Silla con abrigo y bolsas (el recuerdo)","Silla con abrigo y bolsas (el recuerdo)"],
+    [10.45,11.55,0.45,0.4,"Mesita con ruedas","Mesita con ruedas (no cambia)"], [11.3,10.2,0.5,0.5,"Silla de plástico","Silla con ropa"],
+    [8.1,10.6,0.4,0.4,"Portasuero","Perchero"], [13.7,11.4,0.5,0.8,"Armario de metal","Cómoda"],
+    [0.5,2.6,0.9,2.0,"Fila de sillas","Sofá"], [5.4,4.75,0.8,0.3,"Estantería de metal","Estante de libros"],
+    [1.4,8.4,1.2,0.8,"Mesa plegable","Mesa del comedor"], [0.5,8.4,0.45,0.45,"Silla de plástico","Silla de madera"],
+    [2.3,8.4,0.45,0.45,"Silla de plástico","Silla de madera"], [8.8,0.32,2.0,0.6,"Gabinetes blancos","Mesada"],
+    [13.62,4.6,0.65,0.6,"Armario de medicamentos","Refrigerador"], [12.9,0.33,0.6,0.6,"Carro de curaciones","Estufa"],
+    [7.85,7.6,0.6,0.6,"Carro de ropa","Lavadora"], [8.9,7.65,0.9,0.45,"Carro de sábanas","Tendedero"],
+    [3.3,6.25,0.45,0.55,"Lavamanos de hospital","Lavamanos"], [3.45,7.1,0.65,0.4,"Inodoro con barras","Inodoro"],
+    [2.0,9.2,1.0,0.35,"Archivador","Librero"], [4.1,9.42,1.9,0.7,"Camilla","Sillón"],
+    [2.05,11.2,0.5,0.5,"Taburete","Silla de escritorio"], [7.3,1.5,0.3,0.8,"Banca de espera","Zapatero"],
+    [13.6,8.45,0.3,0.3,null,"Lámpara (aparece con la lucidez)"],
+  ],
+  2: [
+    [0.3,4.0,0.45,1.2,"Estantes de metal","Cajas de mudanza"], [1.5,8.5,1.4,0.5,"Sillas apiladas","Bicicleta"],
+    [1.0,0.45,1.0,0.6,"Cajas de insumos","Maleta y cajas"], [4.3,5.42,1.6,0.75,"Bañera con barandas","Bañera con cortina"],
+    [3.3,7.0,0.45,0.55,"Lavamanos de hospital","Lavamanos"], [8.2,5.2,0.28,0.28,"Planta de plástico","Lámpara de pie"],
+    [12.5,11.45,2.0,0.95,"Cama sin sábanas","Cama de huéspedes"], [13.75,11.5,0.45,0.4,"Mesita con ruedas","Maleta abierta"],
+    [3.0,11.5,2.0,0.9,"Sofá","Sofá"], [3.0,9.3,1.4,0.4,"Mueble de la tele","Mueble de la tele"],
+    [5.0,11.4,0.8,0.5,"Libros","Libros"], [11.6,2.5,0.5,0.5,"Silla con el celular (Acto II)","Silla con el celular (Acto II)"],
+  ],
+};
+
+// las zonas que los puzles necesitan libres
+const ZONAS = {
+  1: {
+    caminos: [
+      [[11.4,5.15],[11.25,4.6],[11.2,3.65],[10.2,3.65],[8.0,3.9],[7.85,2.6],[7.2,2.5],[6.6,2.2],[6.55,0.9],[6.75,0.55]],
+      [[6.45,0.7],[6.4,4.6],[6.4,5.4],[6.45,9.3],[7.5,9.5],[7.9,9.55],[10.0,11.0],[10.3,11.35]],
+    ],
+    bolsas: [[8.9,1.3],[9.4,2.6],[10.35,1.3],[12.7,1.6],[13.2,3.2]],
+    marcas: [[12.5,11.93,"Sol 3 (puzle 1)"],[4.5,5.07,"Luna 8 (puzle 1)"],[0.07,9.5,"Hoja 1 (puzle 1)"],[6.07,11.5,"Gota 5 (puzle 1)"],
+             [4.8,11.93,"Calendario detenido"],[6.07,5.35,"Teclado del puzle 1"],[5.15,3.05,"Llave de la sala (puzle 2)"],
+             [7.07,3.55,"Copia de la llave (puzle 2)"],[3.3,7.78,"Gancho (puzle 2)"],[10.43,7.6,"Rejilla del ducto (puzle 3)"],
+             [10.57,7.6,"Rejilla del ducto (puzle 3)"],[6.75,0.55,"Cartas sin abrir (puzle 5)"]],
+  },
+  2: {
+    caminos: [[[5.92,11.3],[5.75,10.8],[5.95,10.5],[6.5,10.3],[6.6,8.5],[6.65,6.3],[7.5,6.05],[9.0,5.95],[10.4,5.9],[11.0,5.95]]],
+    azul: [[7.3,6.3],[6.55,6.3],[6.55,0.8],[7.2,0.8],[7.2,5.6],[10.2,5.6],[10.2,7.6],[6.55,7.6],[6.55,10.5],[6.25,10.5]],
+    roja: [[7.3,6.7],[6.95,6.7],[6.95,11.5],[7.25,11.5],[7.25,7.0],[7.3,6.7]],
+    cuadros: [[6.07,4.4,"v"],[4.5,4.93,"h"],[4.5,8.93,"h"],[11.0,4.93,"h"],[11.0,8.07,"h"]],
+    marcas: [[5.93,11.3,"Enchufe del cargador"]],
+  },
+};
+
+// las propuestas: n, piso, cuarto, tipo, lugar, hospital, casa, por qué
+// tipo "mueble" y "plano": [x, y, ancho, fondo]; "pared": [x0, y0, x1, y1]; "techo": [x, y, radio]
+const PROPUESTAS = [
+  [1,1,"Sala","mueble",[2.0,2.6,0.5,0.9],"Mesa baja de plástico con revistas viejas","Mesa de centro de madera con un control remoto","Frente a la fila de sillas, que en la casa es el sofá."],
+  [2,1,"Sala","mueble",[4.6,1.0,0.75,0.75],"Silla de ruedas estacionada, vacía","Sillón de lectura con un cojín","Junto a la ventana grande, sin taparla: queda más bajo que el vidrio."],
+  [3,1,"Sala","mueble",[0.35,4.6,0.4,0.4],"Dispensador de agua con garrafón","Lámpara de pie","En la esquina noroeste, donde la sala se abre al comedor."],
+  [4,1,"Comedor","mueble",[2.75,6.4,0.45,1.2],"Carro con bandejas de comida apiladas","Aparador con loza","Contra la pared del baño. Deja libre el paso a la silla del recuerdo."],
+  [5,1,"Comedor","techo",[1.4,8.4,0.32],"Tubo fluorescente","Lámpara colgante de tela","Sobre la mesa. No choca."],
+  [6,1,"Recibidor","plano",[6.75,0.78,0.8,0.5],"Franja de piso antideslizante gris","Felpudo gastado, debajo de las cartas","Plano: no estorba a las cartas ni a la puerta de entrada."],
+  [7,1,"Recibidor","pared",[6.07,0.95,6.07,1.55],"Dispensador de alcohol en gel y cartel «Lávese las manos»","Ganchos con una bufanda y una bolsa de tela","Pared oeste, entre la entrada y la puerta de la sala."],
+  [8,1,"Pasillo","pared",[7.43,6.1,7.43,8.8],"Pasamanos de metal a 90 cm","Dos cuadros pequeños de paisajes","Pared este, entre el interruptor y la puerta del dormitorio. Los paisajes, sin soles, lunas, hojas ni gotas."],
+  [9,1,"Cocina","mueble",[12.4,2.5,0.45,0.45],"Taburete de metal","Silla de madera","Una sola silla en la mesa: come solo. Queda fuera de las bolsas del puzle 5."],
+  [10,1,"Cocina","pared",[7.8,0.07,9.8,0.07],"Gabinetes altos blancos, con rótulos","Repisa con frascos y ollas colgadas","Encima de la mesada, sin tocar la ventana."],
+  [11,1,"Cocina","pared",[13.93,3.25,13.93,4.1],"Dispensador de toallas de papel y caja de guantes","Ganchos con repasadores y un delantal","Pared este, entre la ventana y el refrigerador."],
+  [12,1,"Lavado","mueble",[7.75,6.3,0.4,0.9],"Estante con sábanas dobladas","Estante con detergentes y ropa doblada","Pared oeste. Deja libre el camino a la rejilla del ducto."],
+  [13,1,"Lavado","mueble",[10.1,5.45,0.5,0.5],"Bolsa de ropa sucia en su aro","Canasto de ropa sucia desbordado","Esquina sureste, lejos de la rejilla."],
+  [14,1,"Baño","pared",[4.4,7.44,5.3,7.44],"Barra de apoyo y dispensador de jabón","Toallero con una toalla","Pared norte, lejos de la luna del puzle 1 (pared sur)."],
+  [15,1,"Baño","plano",[4.4,6.4,0.7,0.45],null,"Alfombrita de baño","Solo en la casa."],
+  [16,1,"Armario","mueble",[4.6,8.78,1.2,0.4],"Estante con cajas de guantes y gasas","Cajas de zapatos y ropa de invierno","Pared norte. Deja libres las batas y el gancho."],
+  [17,1,"Estudio","mueble",[5.6,11.6,0.4,0.4],"Lámpara de exploración con brazo","Lámpara de pie","Esquina noreste, lejos del interruptor y del calendario."],
+  [18,1,"Estudio","pared",[0.5,11.93,1.5,11.93],"Negatoscopio apagado","Repisa con libros y un vaso de lápices","Encima del escritorio. No tapa el calendario ni la ventana."],
+  [19,1,"Dormitorio","mueble",[11.8,8.5,0.8,0.8],"Sillón de acompañante, vacío","Baúl de madera","Pared sur. En el hospital nadie se queda a acompañar."],
+  [20,1,"Dormitorio","pared",[7.57,11.15,7.57,11.7],"Panel de cabecera con la toma de oxígeno","Repisa con una radio vieja","Sobre la cabecera, sin tapar el vidrio que da al pasillo. No es una pantalla, para no confundirla con las del Compañero."],
+  [21,1,"Dormitorio","plano",[9.0,10.4,1.4,0.7],null,"Alfombra junto a la cama","Solo en la casa. Plana: el camino al celular del Acto III pasa por encima."],
+  [22,2,"Ático","mueble",[4.8,0.5,1.0,0.8],"Colchones apoyados en la pared","Sillón tapado con una sábana","Pared sur. El ático está a oscuras en el Acto II, así que todo va contra las paredes."],
+  [23,2,"Ático (fondo)","mueble",[1.0,6.2,0.7,0.7],"Silla de ruedas vieja","Caja de adornos de Navidad","Contra la pared oeste, lejos del paso."],
+  [24,2,"Baño con bañera","mueble",[3.45,8.3,0.65,0.4],"Inodoro con barras","Inodoro","Hoy este baño no tiene inodoro."],
+  [25,2,"Baño con bañera","mueble",[5.6,8.4,0.45,0.45],"Silla de ducha de plástico","Cesto de ropa con tapa","Lejos del lugar del cuadro, al centro de la pared norte."],
+  [26,2,"TV y libros","mueble",[1.2,10.2,1.2,0.8],"Mesa con un dominó a medio jugar y dos taburetes","Mesita con revistas","Entre la ventana oeste y el mueble de la tele."],
+  [27,2,"TV y libros","mueble",[1.0,11.78,0.8,0.35],"Estante bajo con rompecabezas y juegos de mesa","Canasto con mantas y una lámpara de pie","Pared norte, al lado de la ventana."],
+  [28,2,"Rellano","pared",[8.7,7.93,9.6,7.93],"Cartel «Sala de espera · Silencio, por favor»","Ganchos con un paraguas y una mochila","Solo en la pared: el piso lo usan las líneas y el cable."],
+  [29,2,"Huéspedes","mueble",[8.0,11.5,0.5,0.5],"Silla de visitas de plástico","Tabla de planchar con ropa","Esquina noroeste, lejos de la puerta."],
+  [30,2,"Huéspedes","mueble",[9.3,11.7,1.0,0.45],"Biombo de tela, a medio abrir","Máquina de coser sobre una mesita","Pared norte, sin tapar la ventana."],
+];
+const TIPOS = { mueble: "mueble", plano: "en el piso", pared: "en la pared", techo: "en el techo" };
+
+let capa = "hospital";
+try { if (localStorage.getItem("lucid-capa") === "casa") capa = "casa"; } catch (e) {}
+
+const Y = (y) => ALTO - y;
+function el(nombre, atributos, padre) {
+  const nodo = document.createElementNS(NS, nombre);
+  for (const k in atributos) nodo.setAttribute(k, atributos[k]);
+  if (padre) padre.appendChild(nodo);
+  return nodo;
+}
+function caja(padre, x, y, w, d, clase) {
+  return el("rect", { x: x - w / 2, y: Y(y) - d / 2, width: w, height: d, class: clase || "" }, padre);
+}
+function puntos(lista) { return lista.map(([x, y]) => x + "," + Y(y)).join(" "); }
+function titulo(nodo, texto) { el("title", {}, nodo).textContent = texto; }
+
+function dibujar(piso) {
+  const svg = document.getElementById("piso-" + piso);
+  svg.innerHTML = "";
+  const defs = el("defs", {}, svg);
+  const rayas = el("pattern", { id: "rayas", width: 0.12, height: 0.12, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, defs);
+  el("rect", { width: 0.035, height: 0.12, fill: "var(--zona)", "fill-opacity": 0.5 }, rayas);
+
+  el("rect", { x: 0, y: 0, width: 14, height: 12, class: "suelo" }, svg);
+
+  // escalera de caracol (en el piso 2 es el hueco)
+  const esc = el("g", { class: "escalera" }, svg);
+  el("circle", { cx: 12.25, cy: Y(6.5), r: 1.35 }, esc);
+  el("circle", { cx: 12.25, cy: Y(6.5), r: 0.15 }, esc);
+  for (let i = 0; i < 17; i++) {
+    const a = (270 + i * 270 / 17) * Math.PI / 180;
+    el("line", { x1: 12.25 + Math.cos(a) * 0.15, y1: Y(6.5 + Math.sin(a) * 0.15), x2: 12.25 + Math.cos(a) * 1.35, y2: Y(6.5 + Math.sin(a) * 1.35) }, esc);
+  }
+
+  // zonas de los puzles
+  const zonas = el("g", { class: "zonas" }, svg);
+  const z = ZONAS[piso];
+  for (const c of z.caminos) {
+    el("polyline", { points: puntos(c), class: "camino" }, zonas);
+    titulo(el("polyline", { points: puntos(c), class: "camino-centro" }, zonas), "Camino del cable del cargador: dejar libre");
+  }
+  if (z.azul) titulo(el("polyline", { points: puntos(z.azul), class: "linea-azul" }, zonas), "Línea azul del puzle 4");
+  if (z.roja) titulo(el("polyline", { points: puntos(z.roja), class: "linea-roja" }, zonas), "Línea roja del puzle 4");
+  for (const [x, y] of z.bolsas || []) titulo(caja(zonas, x, y, 0.75, 0.75, "bolsa"), "Bolsa del puzle 5: el hospital tiene que verse libre aquí");
+  for (const [x, y, o] of z.cuadros || []) {
+    const w = o === "h" ? 0.9 : 0.1, d = o === "h" ? 0.1 : 0.9;
+    titulo(caja(zonas, x, y, w, d, "cuadro"), "Lugar del cuadro (puzle 4): pared libre");
+  }
+  for (const [x, y, texto] of z.marcas) titulo(el("circle", { cx: x, cy: Y(y), r: 0.1, class: "marca" }, zonas), texto);
+
+  // lo que ya existe
+  const existentes = el("g", { class: "existente" }, svg);
+  for (const [x, y, w, d, h, c] of EXISTENTES[piso]) {
+    const nombre = capa === "casa" ? c : (h || "(solo en la casa)");
+    titulo(caja(existentes, x, y, w, d, h ? "" : "solo-casa"), "Ya existe: " + nombre);
+  }
+
+  // muros, puertas y ventanas
+  for (const [[xa, ya], [xb, yb]] of MUROS[piso]) el("line", { x1: xa, y1: Y(ya), x2: xb, y2: Y(yb), class: "muro" }, svg);
+  for (const [tipo, o, fija, centro, ancho] of HUECOS[piso]) {
+    const a = centro - ancho / 2, b = centro + ancho / 2;
+    const linea = o === "h" ? { x1: a, y1: Y(fija), x2: b, y2: Y(fija) } : { x1: fija, y1: Y(a), x2: fija, y2: Y(b) };
+    el("line", Object.assign({ class: "hueco" }, linea), svg);
+    if (tipo !== "abierto") el("line", Object.assign({ class: tipo }, linea), svg);
+  }
+  for (const [x, y, o] of ESPEJOS[piso]) {
+    titulo(caja(svg, x, y, o === "v" ? 0.09 : 0.9, o === "v" ? 0.6 : 0.09, "espejo"), "Espejo o pantalla: ahí aparece el Compañero");
+  }
+
+  // nombres de los cuartos
+  for (const [h, c, x, y, vertical] of CUARTOS[piso]) {
+    const t = el("text", { x, y: Y(y), class: "cuarto" }, svg);
+    if (vertical) t.setAttribute("transform", "rotate(-90 " + x + " " + Y(y) + ")");
+    t.textContent = capa === "casa" ? c : h;
+  }
+
+  // las propuestas
+  for (const [n, p, cuarto, tipo, lugar, h, c] of PROPUESTAS) {
+    if (p !== piso) continue;
+    const nombre = capa === "casa" ? c : h;
+    const g = el("g", { class: "prop" + (nombre ? "" : " vacio"), "data-n": n }, svg);
+    let cx, cy;
+    if (tipo === "mueble" || tipo === "plano") {
+      const [x, y, w, d] = lugar;
+      caja(g, x, y, w, d, tipo === "mueble" ? "cuerpo" : "plano");
+      [cx, cy] = [x, y];
+    } else if (tipo === "pared") {
+      const [x0, y0, x1, y1] = lugar;
+      el("line", { x1: x0, y1: Y(y0), x2: x1, y2: Y(y1), class: "pared" }, g);
+      // el número va un poco hacia adentro del cuarto
+      const mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+      const adentro = x0 === x1 ? [mx < 7 ? 0.35 : -0.35, 0] : [0, my < 6 ? 0.38 : -0.38];
+      if (x0 === x1 && (mx === 13.93 || mx === 7.57)) adentro[0] = mx > 10 ? -0.38 : 0.38;
+      if (x0 === x1 && (mx === 6.07)) adentro[0] = 0.38;
+      if (x0 === x1 && (mx === 7.43)) adentro[0] = -0.38;
+      [cx, cy] = [mx + adentro[0], my + adentro[1]];
+    } else {
+      const [x, y, r] = lugar;
+      el("circle", { cx: x, cy: Y(y), r, class: "techo" }, g);
+      [cx, cy] = [x, y + 0.5];
+    }
+    const num = el("g", { class: "num" }, g);
+    el("circle", { cx, cy: Y(cy), r: 0.21 }, num);
+    el("text", { x: cx, y: Y(cy) }, num).textContent = n;
+    titulo(g, n + ". " + (nombre || "Nada en esta capa") + " (" + TIPOS[tipo] + ")");
+    g.addEventListener("mouseenter", () => resaltar(n, true));
+    g.addEventListener("mouseleave", () => resaltar(n, false));
+    g.addEventListener("click", () => {
+      const fila = document.querySelector('tr.fila[data-n="' + n + '"]');
+      if (fila) fila.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    });
+  }
+  aplicarFiltros();
+}
+
+function lista() {
+  const cuerpo = document.getElementById("lista");
+  cuerpo.innerHTML = "";
+  let grupo = "";
+  for (const [n, p, cuarto, tipo, lugar, h, c, porque] of PROPUESTAS) {
+    const clave = p + cuarto;
+    if (clave !== grupo) {
+      grupo = clave;
+      const cuantos = PROPUESTAS.filter((q) => q[1] === p && q[2] === cuarto).length;
+      const tr = document.createElement("tr");
+      tr.className = "grupo";
+      tr.innerHTML = "<td colspan='5'>" + cuarto + "<small>piso " + p + " · " + cuantos + (cuantos === 1 ? " propuesta" : " propuestas") + "</small></td>";
+      cuerpo.appendChild(tr);
+    }
+    const [x, y] = tipo === "pared" ? [(lugar[0] + lugar[2]) / 2, (lugar[1] + lugar[3]) / 2] : lugar;
+    const tr = document.createElement("tr");
+    tr.className = "fila";
+    tr.dataset.n = n;
+    tr.innerHTML =
+      "<td class='n'><b>" + n + "</b></td>" +
+      "<td class='capa-h'>" + (h || "—") + "</td>" +
+      "<td class='capa-c'>" + c + "</td>" +
+      "<td class='donde'>" + x.toFixed(2) + ", " + y.toFixed(2) + "<br><span class='tipo'>" + TIPOS[tipo] + "</span></td>" +
+      "<td class='nota'>" + porque + "</td>";
+    tr.addEventListener("mouseenter", () => resaltar(n, true));
+    tr.addEventListener("mouseleave", () => resaltar(n, false));
+    cuerpo.appendChild(tr);
+  }
+}
+
+function resaltar(n, si) {
+  document.querySelectorAll('[data-n="' + n + '"]').forEach((nodo) => nodo.classList.toggle("on", si));
+}
+
+function aplicarFiltros() {
+  const existentes = document.getElementById("ver-existentes").checked;
+  const zonas = document.getElementById("ver-zonas").checked;
+  for (const svg of document.querySelectorAll(".piso svg")) {
+    svg.classList.toggle("sin-existentes", !existentes);
+    svg.classList.toggle("sin-zonas", !zonas);
+  }
+}
+
+function cambiarCapa(nueva) {
+  capa = nueva;
+  try { localStorage.setItem("lucid-capa", capa); } catch (e) {}
+  document.body.classList.toggle("capa-casa", capa === "casa");
+  document.getElementById("ver-hospital").setAttribute("aria-pressed", capa === "hospital");
+  document.getElementById("ver-casa").setAttribute("aria-pressed", capa === "casa");
+  dibujar(1);
+  dibujar(2);
+}
+
+document.getElementById("ver-hospital").addEventListener("click", () => cambiarCapa("hospital"));
+document.getElementById("ver-casa").addEventListener("click", () => cambiarCapa("casa"));
+document.getElementById("ver-existentes").addEventListener("change", aplicarFiltros);
+document.getElementById("ver-zonas").addEventListener("change", aplicarFiltros);
+lista();
+cambiarCapa(capa);
+</script>

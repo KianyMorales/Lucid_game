@@ -11,7 +11,8 @@ extends Node3D
 # La cama del dormitorio (acto_1_objetos.gd) también tiene su versión de casa.
 #
 # Son solo decoración: no se miran con E, para no confundirse con los puzles.
-# Tienen choque para no atravesarlos, y llevan polvo en el Acto II.
+# Tienen choque para no atravesarlos, y llevan polvo en el Acto II. Los DETALLES
+# (en la pared, en el techo o planos en el piso) no tienen choque.
 # No tapan los puzles: los números del puzle 1, las paredes donde se esconde el
 # cuadro, las líneas azul y roja, el cable del cargador, las rejillas del ducto,
 # las puertas, los interruptores, ni las ventanas y espejos del Compañero.
@@ -70,6 +71,46 @@ const MUEBLES := [
 	# huéspedes (otra habitación)
 	["cama_huespedes", 2, Vector2(12.5, 11.45), 0.0, Vector3(2.0, 0.65, 0.95), "cama_sin_sabanas", "cama_huespedes"],
 	["mesita_huespedes", 2, Vector2(13.75, 11.5), -90.0, Vector3(0.4, 0.75, 0.45), "mesita_ruedas", "maleta_abierta"],
+	# más muebles para que no se vea vacío (docs/plano_muebles.html)
+	["mesa_centro_sala", 1, Vector2(2.0, 2.6), 90.0, Vector3(0.9, 0.5, 0.5), "mesa_revistas", "mesa_centro"],
+	["silla_ruedas_sala", 1, Vector2(4.6, 1.0), 180.0, Vector3(0.65, 0.95, 0.75), "silla_ruedas", "sillon_cojin"],
+	["rincon_sala", 1, Vector2(0.35, 4.6), 0.0, Vector3(0.35, 1.4, 0.35), "dispensador_agua", "lampara_pie"],
+	["aparador_comedor", 1, Vector2(2.75, 6.4), -90.0, Vector3(1.2, 0.95, 0.45), "carro_bandejas", "aparador"],
+	["silla_cocina", 1, Vector2(12.4, 2.5), -90.0, Vector3(0.45, 0.9, 0.45), "taburete", "silla_madera"],   # una sola: come solo
+	["estante_lavado", 1, Vector2(7.75, 6.3), 90.0, Vector3(0.9, 1.6, 0.4), "estante_sabanas", "estante_detergentes"],
+	["canasto_lavado", 1, Vector2(10.1, 5.45), 0.0, Vector3(0.5, 0.8, 0.5), "bolsa_ropa", "canasto_ropa"],
+	["estante_armario", 1, Vector2(4.6, 8.78), 0.0, Vector3(1.2, 1.8, 0.4), "estante_insumos", "cajas_ropa"],
+	["lampara_estudio", 1, Vector2(5.6, 11.6), 0.0, Vector3(0.4, 1.6, 0.4), "lampara_exploracion", "lampara_pie"],
+	["sillon_dormitorio", 1, Vector2(11.8, 8.5), 180.0, Vector3(0.8, 1.05, 0.8), "sillon_acompanante", "baul"],
+	["colchones_atico", 2, Vector2(4.8, 0.5), 180.0, Vector3(1.0, 1.6, 0.8), "colchones", "sillon_tapado"],
+	["silla_ruedas_atico", 2, Vector2(1.0, 6.2), 90.0, Vector3(0.65, 0.95, 0.75), "silla_ruedas", "cajas_navidad"],
+	["inodoro_banera", 2, Vector2(3.45, 8.3), 90.0, Vector3(0.4, 0.8, 0.65), "inodoro_barras", "inodoro"],
+	["silla_ducha", 2, Vector2(5.6, 8.4), 0.0, Vector3(0.45, 0.65, 0.45), "silla_ducha", "cesto_ropa"],
+	["mesa_juegos", 2, Vector2(1.2, 10.2), 0.0, Vector3(1.2, 0.75, 0.8), "mesa_domino", "mesita_revistas"],
+	["estante_juegos", 2, Vector2(1.0, 11.78), 0.0, Vector3(0.8, 0.9, 0.35), "estante_juegos", "canasto_mantas"],
+	["silla_visitas", 2, Vector2(8.0, 11.5), 160.0, Vector3(0.5, 0.9, 0.5), "silla_plastico", "tabla_planchar"],
+	["biombo_huespedes", 2, Vector2(9.3, 11.7), 0.0, Vector3(1.0, 1.7, 0.45), "biombo", "maquina_coser"],
+]
+
+# Detalles sin choque: en la pared, en el techo o planos en el piso. No estorban
+# al caminar; se cambian igual que los muebles. Los que van en la pared se ponen
+# en la cara de la pared y miran hacia el cuarto. Si no hay versión de hospital
+# (""), en el hospital no hay nada.
+# nombre, piso, lugar (x, y), giro (grados), dónde ("pared", "piso" o "techo"),
+# tamaño en el plano (largo, fondo), hospital, casa
+const DETALLES := [
+	["lampara_comedor", 1, Vector2(1.4, 8.4), 0.0, "techo", Vector2(1.2, 0.3), "tubo_fluorescente", "lampara_tela"],
+	["felpudo", 1, Vector2(6.75, 0.78), 0.0, "piso", Vector2(0.8, 0.5), "franja_antideslizante", "felpudo"],
+	["pared_recibidor", 1, Vector2(6.06, 1.25), 90.0, "pared", Vector2(0.6, 0.12), "alcohol_gel", "ganchos_bufanda"],
+	["pared_pasillo", 1, Vector2(7.44, 7.45), -90.0, "pared", Vector2(2.7, 0.1), "pasamanos", "cuadros_paisaje"],
+	["pared_mesada", 1, Vector2(8.8, 0.06), 180.0, "pared", Vector2(2.0, 0.35), "gabinetes_altos", "repisa_frascos"],
+	["pared_cocina", 1, Vector2(13.94, 3.65), -90.0, "pared", Vector2(0.8, 0.15), "toallas_guantes", "repasadores"],
+	["pared_bano", 1, Vector2(4.85, 7.44), 0.0, "pared", Vector2(0.9, 0.12), "barra_jabon", "toallero"],
+	["alfombra_bano", 1, Vector2(4.4, 6.4), 0.0, "piso", Vector2(0.7, 0.45), "", "alfombrita"],
+	["pared_estudio", 1, Vector2(1.0, 11.94), 0.0, "pared", Vector2(1.0, 0.25), "negatoscopio", "repisa_libros"],
+	["pared_dormitorio", 1, Vector2(7.56, 11.42), 90.0, "pared", Vector2(0.55, 0.25), "panel_cabecera", "repisa_radio"],
+	["alfombra_dormitorio", 1, Vector2(9.0, 10.4), 0.0, "piso", Vector2(1.4, 0.7), "", "alfombra"],
+	["pared_rellano", 2, Vector2(9.15, 7.94), 0.0, "pared", Vector2(0.9, 0.12), "cartel_espera", "ganchos_paraguas"],
 ]
 
 # colores
@@ -96,6 +137,8 @@ func _ready() -> void:
 	add_to_group("muebles")
 	for dato in MUEBLES:
 		_crear(dato[0], dato[1], dato[2], dato[3], dato[4], dato[5], dato[6])
+	for dato in DETALLES:
+		_crear_detalle(dato[0], dato[1], dato[2], dato[3], dato[6], dato[7])
 	_cama_del_dormitorio.call_deferred()
 	_aplicar(0.0)
 
@@ -144,6 +187,24 @@ func _crear(nombre: String, piso: int, en: Vector2, giro: float, choque: Vector3
 		var version := Node3D.new()
 		version.name = lado[0]
 		cuerpo.add_child(version)
+		call("_" + lado[1], version)
+		versiones[lado[0]] = version
+	muebles[nombre] = versiones
+
+
+func _crear_detalle(nombre: String, piso: int, en: Vector2, giro: float, hospital: String, casa: String) -> void:
+	var detalle := Node3D.new()
+	detalle.name = nombre
+	detalle.position = _en_plano(en.x, en.y, piso)
+	detalle.rotation.y = deg_to_rad(giro)
+	add_child(detalle)
+	var versiones := {"hospital": null, "casa": null}
+	for lado in [["hospital", hospital], ["casa", casa]]:
+		if lado[1] == "":
+			continue
+		var version := Node3D.new()
+		version.name = lado[0]
+		detalle.add_child(version)
 		call("_" + lado[1], version)
 		versiones[lado[0]] = version
 	muebles[nombre] = versiones
@@ -666,6 +727,488 @@ func _sillon_lectura(p: Node3D) -> void:
 	_cilindro(p, 0.13, 0.03, Vector3(0.38, 0.015, -0.15), METAL_OSCURO)
 	_cilindro(p, 0.16, 0.2, Vector3(0.38, 1.55, -0.15), Color(0.9, 0.85, 0.72))
 	_caja(p, Vector3(0.2, 0.03, 0.28), Vector3(-0.15, 0.44, 0.1), Color(0.55, 0.3, 0.28))   # un libro abierto
+
+
+# ------------------------------------------------------------------
+# más muebles (docs/plano_muebles.html)
+# ------------------------------------------------------------------
+
+# --- sala y comedor ---
+
+func _mesa_revistas(p: Node3D) -> void:
+	_caja(p, Vector3(0.9, 0.03, 0.5), Vector3(0, 0.45, 0), BLANCO)
+	for x in [-0.42, 0.42]:
+		for z in [-0.22, 0.22]:
+			_caja(p, Vector3(0.025, 0.44, 0.025), Vector3(x, 0.22, z), METAL)
+	var revista := _caja(p, Vector3(0.22, 0.012, 0.3), Vector3(-0.18, 0.472, 0.02), CELESTE)
+	revista.rotation.y = 0.3
+	_caja(p, Vector3(0.22, 0.012, 0.3), Vector3(0.15, 0.472, -0.05), Color(0.82, 0.78, 0.7))
+
+
+func _mesa_centro(p: Node3D) -> void:
+	_caja(p, Vector3(0.9, 0.04, 0.5), Vector3(0, 0.42, 0), MADERA)
+	for x in [-0.4, 0.4]:
+		for z in [-0.2, 0.2]:
+			_caja(p, Vector3(0.05, 0.4, 0.05), Vector3(x, 0.2, z), MADERA * 0.85)
+	var control := _caja(p, Vector3(0.05, 0.02, 0.17), Vector3(0.2, 0.45, 0.05), Color(0.15, 0.15, 0.16))
+	control.rotation.y = -0.4
+	_cilindro(p, 0.04, 0.09, Vector3(-0.25, 0.485, -0.08), LOZA)   # otra taza
+
+
+func _silla_ruedas(p: Node3D) -> void:
+	var asiento := Color(0.22, 0.24, 0.27)
+	_caja(p, Vector3(0.44, 0.04, 0.42), Vector3(0, 0.5, 0), asiento)
+	_caja(p, Vector3(0.44, 0.42, 0.03), Vector3(0, 0.75, -0.22), asiento)
+	for x in [-0.29, 0.29]:
+		var rueda := _cilindro(p, 0.29, 0.03, Vector3(x, 0.3, -0.05), METAL_OSCURO)
+		rueda.rotation.z = PI / 2
+		_cilindro(p, 0.06, 0.04, Vector3(x * 0.8, 0.06, 0.25), METAL_OSCURO)   # las ruedas chicas
+		_caja(p, Vector3(0.025, 0.025, 0.45), Vector3(x * 0.85, 0.7, 0.0), METAL)   # el apoyabrazos
+		_caja(p, Vector3(0.025, 0.5, 0.025), Vector3(x * 0.85, 0.75, -0.24), METAL)
+		_caja(p, Vector3(0.06, 0.025, 0.12), Vector3(x * 0.85, 0.99, -0.3), METAL_OSCURO)   # las manijas
+	_caja(p, Vector3(0.4, 0.02, 0.14), Vector3(0, 0.12, 0.3), METAL)   # el apoyapiés
+
+
+func _sillon_cojin(p: Node3D) -> void:
+	_caja(p, Vector3(0.72, 0.42, 0.68), Vector3(0, 0.21, 0.02), TELA)
+	_caja(p, Vector3(0.72, 0.55, 0.16), Vector3(0, 0.66, -0.28), TELA)
+	for x in [-0.32, 0.32]:
+		_caja(p, Vector3(0.1, 0.22, 0.68), Vector3(x, 0.52, 0.02), TELA * 0.9)
+	var cojin := _caja(p, Vector3(0.32, 0.28, 0.1), Vector3(0.12, 0.6, -0.15), Color(0.62, 0.48, 0.38))
+	cojin.rotation.z = -0.25
+
+
+func _dispensador_agua(p: Node3D) -> void:
+	_caja(p, Vector3(0.3, 1.0, 0.3), Vector3(0, 0.5, 0), BLANCO)
+	_cilindro(p, 0.13, 0.36, Vector3(0, 1.19, 0), Color(0.62, 0.78, 0.86))   # el garrafón
+	for x in [-0.06, 0.06]:
+		_caja(p, Vector3(0.03, 0.04, 0.03), Vector3(x, 0.82, 0.16), [CELESTE, Color(0.8, 0.4, 0.35)][int(x > 0)])
+	_caja(p, Vector3(0.2, 0.02, 0.08), Vector3(0, 0.62, 0.16), METAL_OSCURO)   # la rejilla del vaso
+
+
+func _carro_bandejas(p: Node3D) -> void:
+	for x in [-0.55, 0.55]:
+		for z in [-0.19, 0.19]:
+			_caja(p, Vector3(0.025, 0.9, 0.025), Vector3(x, 0.5, z), METAL)
+			_cilindro(p, 0.04, 0.04, Vector3(x, 0.03, z), METAL_OSCURO)
+	for i in 5:
+		var alto := 0.2 + i * 0.16
+		_caja(p, Vector3(1.08, 0.015, 0.4), Vector3(0, alto, 0), METAL)
+		_caja(p, Vector3(0.45, 0.02, 0.32), Vector3(-0.27 + (i % 2) * 0.05, alto + 0.02, 0), BLANCO)   # las bandejas
+		_caja(p, Vector3(0.45, 0.02, 0.32), Vector3(0.27, alto + 0.02, 0), CELESTE if i % 2 == 0 else BLANCO)
+	_cilindro(p, 0.05, 0.1, Vector3(0.3, 0.94, 0.05), LOZA)   # un vaso olvidado arriba
+
+
+func _aparador(p: Node3D) -> void:
+	_caja(p, Vector3(1.2, 0.85, 0.42), Vector3(0, 0.45, 0), MADERA)
+	_caja(p, Vector3(1.22, 0.03, 0.44), Vector3(0, 0.89, 0), MADERA * 0.85)
+	for x in [-0.4, 0.0, 0.4]:
+		_caja(p, Vector3(0.006, 0.7, 0.01), Vector3(x, 0.45, 0.215), MADERA * 0.6)
+	for x in [-0.2, 0.2]:
+		_caja(p, Vector3(0.02, 0.06, 0.02), Vector3(x, 0.55, 0.225), METAL)
+	for i in 4:
+		_cilindro(p, 0.11, 0.015, Vector3(-0.3, 0.91 + i * 0.016, 0), LOZA)   # platos apilados
+	_cilindro(p, 0.06, 0.2, Vector3(0.3, 1.0, 0), Color(0.74, 0.62, 0.48))     # una jarra
+
+
+# --- cocina, lavado y armario ---
+
+func _estante_sabanas(p: Node3D) -> void:
+	for x in [-0.44, 0.44]:
+		_caja(p, Vector3(0.03, 1.6, 0.38), Vector3(x, 0.8, 0), METAL)
+	for i in 4:
+		var alto := 0.05 + i * 0.5
+		_caja(p, Vector3(0.88, 0.02, 0.38), Vector3(0, alto, 0), METAL)
+		if i < 3:
+			for k in 2:
+				_caja(p, Vector3(0.36, 0.14 + 0.04 * ((i + k) % 2), 0.3), Vector3(-0.2 + k * 0.4, alto + 0.09, 0), [BLANCO, CELESTE][(i + k) % 2])
+
+
+func _estante_detergentes(p: Node3D) -> void:
+	for x in [-0.44, 0.44]:
+		_caja(p, Vector3(0.03, 1.6, 0.38), Vector3(x, 0.8, 0), MADERA_CLARA)
+	var colores := [Color(0.3, 0.5, 0.72), Color(0.85, 0.82, 0.3), Color(0.75, 0.35, 0.3), LOZA]
+	for i in 4:
+		var alto := 0.05 + i * 0.5
+		_caja(p, Vector3(0.88, 0.025, 0.38), Vector3(0, alto, 0), MADERA_CLARA)
+		if i == 1 or i == 2:
+			for k in 4:
+				_cilindro(p, 0.05, 0.22, Vector3(-0.3 + k * 0.2, alto + 0.12, 0.02), colores[(i + k) % colores.size()])
+	_caja(p, Vector3(0.7, 0.16, 0.32), Vector3(0, 0.15, 0), ROPA)   # ropa doblada abajo
+
+
+func _bolsa_ropa(p: Node3D) -> void:
+	for x in [-0.2, 0.2]:
+		for z in [-0.2, 0.2]:
+			_caja(p, Vector3(0.02, 0.75, 0.02), Vector3(x, 0.375, z), METAL)
+	_caja(p, Vector3(0.44, 0.02, 0.44), Vector3(0, 0.76, 0), METAL)   # el aro
+	_caja(p, Vector3(0.4, 0.55, 0.4), Vector3(0, 0.48, 0), Color(0.72, 0.76, 0.8))
+	_caja(p, Vector3(0.3, 0.08, 0.3), Vector3(0.03, 0.8, 0.02), BLANCO)   # sábanas que asoman
+
+
+func _canasto_ropa(p: Node3D) -> void:
+	_cilindro(p, 0.22, 0.5, Vector3(0, 0.25, 0), MADERA_CLARA)
+	var ropa := _caja(p, Vector3(0.36, 0.14, 0.34), Vector3(0, 0.55, 0), ROPA)
+	ropa.rotation.y = 0.4
+	var camisa := _caja(p, Vector3(0.3, 0.04, 0.4), Vector3(0.18, 0.35, 0.15), Color(0.8, 0.78, 0.72))
+	camisa.rotation = Vector3(0.0, -0.3, -1.0)   # una camisa que cuelga por el borde
+
+
+func _estante_insumos(p: Node3D) -> void:
+	for x in [-0.59, 0.59]:
+		_caja(p, Vector3(0.03, 1.8, 0.38), Vector3(x, 0.9, 0), METAL)
+	for i in 4:
+		var alto := 0.05 + i * 0.55
+		_caja(p, Vector3(1.18, 0.02, 0.38), Vector3(0, alto, 0), METAL)
+		if i < 3:
+			for k in 4:
+				_caja(p, Vector3(0.22, 0.12, 0.28), Vector3(-0.42 + k * 0.28, alto + 0.07, 0), [BLANCO, CELESTE, Color(0.74, 0.82, 0.7)][(i + k) % 3])
+
+
+func _cajas_ropa(p: Node3D) -> void:
+	for x in [-0.59, 0.59]:
+		_caja(p, Vector3(0.03, 1.8, 0.38), Vector3(x, 0.9, 0), MADERA)
+	for i in 4:
+		_caja(p, Vector3(1.18, 0.025, 0.38), Vector3(0, 0.05 + i * 0.55, 0), MADERA)
+	for k in 3:
+		_caja(p, Vector3(0.32, 0.13, 0.24), Vector3(-0.38 + k * 0.38, 0.13, 0), CARTON * (0.9 + 0.08 * k))   # cajas de zapatos
+		_caja(p, Vector3(0.32, 0.13, 0.24), Vector3(-0.38 + k * 0.38, 0.26, 0), CARTON)
+	_caja(p, Vector3(0.9, 0.2, 0.32), Vector3(0, 0.71, 0), Color(0.42, 0.36, 0.34))   # ropa de invierno doblada
+	_caja(p, Vector3(0.5, 0.15, 0.3), Vector3(-0.2, 1.24, 0), ROPA)
+
+
+# --- estudio y dormitorio ---
+
+func _lampara_exploracion(p: Node3D) -> void:
+	for giro in 5:
+		var pata := _caja(p, Vector3(0.34, 0.025, 0.03), Vector3(0, 0.03, 0), METAL)
+		pata.rotation.y = giro * TAU / 5.0
+	_cilindro(p, 0.015, 1.2, Vector3(0, 0.6, 0), METAL)
+	var brazo := _caja(p, Vector3(0.025, 0.025, 0.4), Vector3(0, 1.3, 0.14), METAL)
+	brazo.rotation.x = 0.5
+	_cilindro(p, 0.1, 0.06, Vector3(0, 1.38, 0.32), BLANCO)   # el foco
+
+
+func _sillon_acompanante(p: Node3D) -> void:
+	var vinilo := Color(0.5, 0.62, 0.68)
+	_caja(p, Vector3(0.66, 0.12, 0.6), Vector3(0, 0.44, 0.04), vinilo)
+	var respaldo := _caja(p, Vector3(0.66, 0.62, 0.12), Vector3(0, 0.78, -0.25), vinilo)
+	respaldo.rotation.x = -0.2
+	for x in [-0.36, 0.36]:
+		_caja(p, Vector3(0.06, 0.05, 0.6), Vector3(x, 0.62, 0.02), METAL_OSCURO)
+		_caja(p, Vector3(0.04, 0.6, 0.04), Vector3(x, 0.3, 0.25), METAL)
+		_caja(p, Vector3(0.04, 0.6, 0.04), Vector3(x, 0.3, -0.25), METAL)
+	_caja(p, Vector3(0.5, 0.1, 0.3), Vector3(0, 0.25, 0.4), vinilo * 0.9)   # el apoyapiés plegado
+
+
+func _baul(p: Node3D) -> void:
+	_caja(p, Vector3(0.78, 0.45, 0.46), Vector3(0, 0.225, 0), MADERA)
+	_caja(p, Vector3(0.8, 0.06, 0.48), Vector3(0, 0.48, 0), MADERA * 0.85)
+	for x in [-0.3, 0.3]:
+		_caja(p, Vector3(0.04, 0.46, 0.47), Vector3(x, 0.23, 0), METAL_OSCURO)   # los refuerzos
+	_caja(p, Vector3(0.08, 0.08, 0.02), Vector3(0, 0.42, 0.24), METAL)
+	_caja(p, Vector3(0.4, 0.06, 0.3), Vector3(0.1, 0.54, 0), Color(0.55, 0.42, 0.42))   # una manta doblada encima
+
+
+# --- ático y baño con bañera ---
+
+func _colchones(p: Node3D) -> void:
+	for i in 3:
+		var colchon := _caja(p, Vector3(0.9, 1.55, 0.12), Vector3(-0.03 * i, 0.78, -0.3 + i * 0.13), COLCHON * (1.0 - 0.06 * i))
+		colchon.rotation.x = -0.12
+
+
+func _sillon_tapado(p: Node3D) -> void:
+	var sabana := Color(0.86, 0.86, 0.82)
+	_caja(p, Vector3(0.95, 0.46, 0.72), Vector3(0, 0.23, 0), sabana)
+	_caja(p, Vector3(0.95, 0.5, 0.2), Vector3(0, 0.7, -0.27), sabana)
+	for x in [-0.42, 0.42]:
+		_caja(p, Vector3(0.14, 0.24, 0.72), Vector3(x, 0.56, 0), sabana * 0.96)
+	_caja(p, Vector3(1.0, 0.3, 0.02), Vector3(0, 0.12, 0.37), sabana * 0.92)   # la sábana que cae al piso
+
+
+func _cajas_navidad(p: Node3D) -> void:
+	_caja(p, Vector3(0.55, 0.35, 0.4), Vector3(-0.05, 0.175, 0.1), CARTON)
+	_caja(p, Vector3(0.4, 0.25, 0.3), Vector3(0.0, 0.47, 0.1), Color(0.62, 0.22, 0.2))
+	var arbol := _caja(p, Vector3(0.12, 0.9, 0.12), Vector3(0.18, 0.45, -0.22), Color(0.25, 0.42, 0.3))   # el árbol desarmado
+	arbol.rotation.z = 0.15
+	_caja(p, Vector3(0.3, 0.3, 0.12), Vector3(0.18, 0.75, -0.22), Color(0.25, 0.42, 0.3))
+	_cilindro(p, 0.04, 0.04, Vector3(-0.15, 0.62, 0.1), Color(0.85, 0.75, 0.3))   # una bola dorada
+
+
+func _silla_ducha(p: Node3D) -> void:
+	_caja(p, Vector3(0.4, 0.04, 0.38), Vector3(0, 0.46, 0), PLASTICO)
+	_caja(p, Vector3(0.4, 0.18, 0.03), Vector3(0, 0.62, -0.18), PLASTICO)
+	for x in [-0.17, 0.17]:
+		for z in [-0.15, 0.15]:
+			_caja(p, Vector3(0.025, 0.46, 0.025), Vector3(x, 0.23, z), METAL)
+
+
+func _cesto_ropa(p: Node3D) -> void:
+	_cilindro(p, 0.2, 0.55, Vector3(0, 0.275, 0), MADERA_CLARA)
+	_cilindro(p, 0.21, 0.03, Vector3(0, 0.565, 0), MADERA_CLARA * 0.85)   # la tapa
+	var toalla := _caja(p, Vector3(0.25, 0.3, 0.02), Vector3(0.15, 0.45, 0.17), Color(0.5, 0.62, 0.66))
+	toalla.rotation.y = 0.6
+
+
+# --- TV y libros ---
+
+func _mesa_domino(p: Node3D) -> void:
+	_caja(p, Vector3(0.8, 0.03, 0.8), Vector3(0, 0.73, 0), BLANCO)
+	for x in [-0.34, 0.34]:
+		for z in [-0.34, 0.34]:
+			_caja(p, Vector3(0.03, 0.72, 0.03), Vector3(x, 0.36, z), METAL)
+	for i in 9:   # las fichas, a medio jugar
+		var ficha := _caja(p, Vector3(0.025, 0.012, 0.05), Vector3(-0.2 + (i % 5) * 0.06, 0.751, -0.06 + floori(i / 5.0) * 0.14), LOZA)
+		ficha.rotation.y = 0.0 if i % 3 else PI / 2
+	for x in [-0.5, 0.5]:
+		var taburete := Node3D.new()
+		taburete.position = Vector3(x, 0, 0.1 * signf(x))
+		p.add_child(taburete)
+		_taburete(taburete)
+
+
+func _mesita_revistas(p: Node3D) -> void:
+	_caja(p, Vector3(0.7, 0.04, 0.5), Vector3(0, 0.45, 0), MADERA)
+	for x in [-0.3, 0.3]:
+		for z in [-0.2, 0.2]:
+			_caja(p, Vector3(0.04, 0.43, 0.04), Vector3(x, 0.215, z), MADERA * 0.85)
+	for i in 3:
+		var revista := _caja(p, Vector3(0.22, 0.012, 0.3), Vector3(-0.1 + i * 0.04, 0.477 + i * 0.012, 0.0), [CELESTE, Color(0.75, 0.42, 0.35), LOZA][i])
+		revista.rotation.y = 0.25 * i
+	_caja(p, Vector3(0.4, 0.12, 0.4), Vector3(0.45, 0.06, 0.2), TELA_VERDE)   # un cojín en el piso
+
+
+func _estante_juegos(p: Node3D) -> void:
+	_caja(p, Vector3(0.8, 0.9, 0.03), Vector3(0, 0.45, -0.16), BLANCO)
+	for x in [-0.385, 0.385]:
+		_caja(p, Vector3(0.03, 0.9, 0.34), Vector3(x, 0.45, 0), BLANCO)
+	for alto in [0.02, 0.45, 0.88]:
+		_caja(p, Vector3(0.77, 0.025, 0.34), Vector3(0, alto, 0), BLANCO)
+	var colores := [Color(0.75, 0.42, 0.35), CELESTE, Color(0.85, 0.75, 0.35), Color(0.45, 0.6, 0.45)]
+	for i in 4:   # cajas de rompecabezas y juegos de mesa
+		_caja(p, Vector3(0.32, 0.06, 0.26), Vector3(-0.17, 0.065 + i * 0.065, 0.02), colores[i])
+		_caja(p, Vector3(0.3, 0.05, 0.24), Vector3(0.18, 0.5 + i * 0.055, 0.02), colores[(i + 2) % 4])
+
+
+func _canasto_mantas(p: Node3D) -> void:
+	_cilindro(p, 0.2, 0.45, Vector3(-0.15, 0.225, 0.0), MADERA_CLARA)
+	var manta := _caja(p, Vector3(0.36, 0.12, 0.32), Vector3(-0.15, 0.5, 0.0), Color(0.55, 0.42, 0.42))
+	manta.rotation.y = 0.5
+	var otra := _caja(p, Vector3(0.3, 0.35, 0.04), Vector3(-0.02, 0.35, 0.12), TELA_VERDE)
+	otra.rotation.z = 0.6
+	var lampara := Node3D.new()
+	lampara.position = Vector3(0.25, 0, -0.02)
+	p.add_child(lampara)
+	_lampara_pie(lampara)
+
+
+# --- huéspedes ---
+
+func _tabla_planchar(p: Node3D) -> void:
+	var tabla := _caja(p, Vector3(0.36, 1.2, 0.03), Vector3(0, 0.6, -0.15), Color(0.62, 0.66, 0.6))   # plegada contra la pared
+	tabla.rotation.x = -0.1
+	_caja(p, Vector3(0.03, 1.1, 0.02), Vector3(0, 0.56, -0.12), METAL)
+	var ropa := _caja(p, Vector3(0.4, 0.18, 0.34), Vector3(0.02, 0.09, 0.08), ROPA)   # ropa sin planchar en el piso
+	ropa.rotation.y = 0.3
+
+
+func _biombo(p: Node3D) -> void:
+	var tela := Color(0.78, 0.86, 0.88)
+	for i in 3:
+		var hoja := Node3D.new()
+		hoja.position = Vector3(-0.33 + i * 0.33, 0, 0.08 * (i % 2))
+		hoja.rotation.y = 0.35 * (1 if i % 2 == 0 else -1)
+		p.add_child(hoja)
+		_caja(hoja, Vector3(0.32, 1.35, 0.01), Vector3(0, 0.95, 0), tela)
+		for x in [-0.16, 0.16]:
+			_caja(hoja, Vector3(0.02, 1.65, 0.02), Vector3(x, 0.83, 0), METAL)
+		_cilindro(hoja, 0.03, 0.03, Vector3(0, 0.03, 0), METAL_OSCURO)
+
+
+func _maquina_coser(p: Node3D) -> void:
+	_caja(p, Vector3(0.9, 0.04, 0.42), Vector3(0, 0.72, 0), MADERA)
+	for x in [-0.4, 0.4]:
+		_caja(p, Vector3(0.04, 0.7, 0.38), Vector3(x, 0.35, 0), MADERA * 0.85)
+	_caja(p, Vector3(0.36, 0.08, 0.18), Vector3(0, 0.78, 0), Color(0.88, 0.86, 0.8))   # la máquina
+	_caja(p, Vector3(0.08, 0.2, 0.14), Vector3(0.14, 0.92, 0), Color(0.88, 0.86, 0.8))
+	_caja(p, Vector3(0.3, 0.06, 0.12), Vector3(0.02, 1.04, 0), Color(0.88, 0.86, 0.8))
+	var tela := _caja(p, Vector3(0.3, 0.01, 0.3), Vector3(-0.25, 0.745, 0.04), Color(0.62, 0.48, 0.38))
+	tela.rotation.y = 0.3
+
+
+# ------------------------------------------------------------------
+# los detalles: en la pared (miran a +z, desde la cara de la pared), en el
+# techo y planos en el piso
+# ------------------------------------------------------------------
+
+func _tubo_fluorescente(p: Node3D) -> void:
+	for x in [-0.5, 0.5]:
+		_caja(p, Vector3(0.01, 0.15, 0.01), Vector3(x, 2.62, 0), METAL)
+	_caja(p, Vector3(1.2, 0.05, 0.16), Vector3(0, 2.52, 0), METAL)
+	var tubo := _cilindro(p, 0.025, 1.15, Vector3(0, 2.48, 0), Color(0.95, 0.97, 0.98))
+	tubo.rotation.z = PI / 2
+
+
+func _lampara_tela(p: Node3D) -> void:
+	_cilindro(p, 0.006, 0.55, Vector3(0, 2.42, 0), METAL_OSCURO)
+	_cilindro(p, 0.22, 0.22, Vector3(0, 2.05, 0), Color(0.9, 0.82, 0.66))
+
+
+func _franja_antideslizante(p: Node3D) -> void:
+	_caja(p, Vector3(0.8, 0.006, 0.5), Vector3(0, 0.003, 0), Color(0.45, 0.47, 0.5))
+	for z in [-0.2, 0.2]:
+		_caja(p, Vector3(0.8, 0.007, 0.04), Vector3(0, 0.004, z), Color(0.85, 0.75, 0.3))
+
+
+func _felpudo(p: Node3D) -> void:
+	_caja(p, Vector3(0.8, 0.012, 0.5), Vector3(0, 0.006, 0), Color(0.45, 0.36, 0.25))
+	_caja(p, Vector3(0.7, 0.013, 0.4), Vector3(0, 0.007, 0), Color(0.52, 0.42, 0.3))
+
+
+func _alcohol_gel(p: Node3D) -> void:
+	_caja(p, Vector3(0.12, 0.22, 0.1), Vector3(0.12, 1.15, 0.05), BLANCO)
+	_caja(p, Vector3(0.06, 0.03, 0.04), Vector3(0.12, 1.02, 0.08), METAL)
+	_caja(p, Vector3(0.34, 0.24, 0.01), Vector3(-0.1, 1.55, 0.005), LOZA)   # el cartel
+	_caja(p, Vector3(0.34, 0.05, 0.012), Vector3(-0.1, 1.645, 0.006), CELESTE)
+	for i in 3:
+		_caja(p, Vector3(0.24 - i * 0.05, 0.012, 0.012), Vector3(-0.12, 1.57 - i * 0.04, 0.006), METAL_OSCURO)
+
+
+func _ganchos_bufanda(p: Node3D) -> void:
+	_caja(p, Vector3(0.55, 0.08, 0.025), Vector3(0, 1.6, 0.0125), MADERA)
+	for x in [-0.18, 0.0, 0.18]:
+		_caja(p, Vector3(0.02, 0.02, 0.06), Vector3(x, 1.6, 0.05), METAL)
+	_caja(p, Vector3(0.12, 0.65, 0.03), Vector3(-0.18, 1.28, 0.06), Color(0.62, 0.3, 0.28))   # la bufanda
+	_caja(p, Vector3(0.3, 0.38, 0.06), Vector3(0.12, 1.36, 0.07), TELA)                        # la bolsa de tela
+
+
+func _pasamanos(p: Node3D) -> void:
+	var barra := _cilindro(p, 0.025, 2.7, Vector3(0, 0.9, 0.07), METAL)
+	barra.rotation.z = PI / 2
+	for x in [-1.2, -0.4, 0.4, 1.2]:
+		_caja(p, Vector3(0.03, 0.03, 0.06), Vector3(x, 0.9, 0.03), METAL_OSCURO)
+
+
+func _cuadros_paisaje(p: Node3D) -> void:
+	# paisajes de casa, sin soles, lunas, hojas ni gotas (las pistas del puzle 1)
+	for i in 2:
+		var x := -0.6 + i * 1.2
+		_caja(p, Vector3(0.44, 0.34, 0.02), Vector3(x, 1.5, 0.01), MADERA)
+		_caja(p, Vector3(0.38, 0.14, 0.022), Vector3(x, 1.56, 0.011), Color(0.62, 0.72, 0.78))   # el cielo
+		_caja(p, Vector3(0.38, 0.14, 0.022), Vector3(x, 1.42, 0.011), [Color(0.48, 0.56, 0.4), Color(0.56, 0.5, 0.42)][i])
+
+
+func _gabinetes_altos(p: Node3D) -> void:
+	_caja(p, Vector3(2.0, 0.7, 0.35), Vector3(0, 1.85, 0.175), BLANCO)
+	for x in [-0.5, 0.0, 0.5]:
+		_caja(p, Vector3(0.006, 0.66, 0.01), Vector3(x, 1.85, 0.35), METAL_OSCURO)
+	for x in [-0.75, -0.25, 0.25, 0.75]:
+		_caja(p, Vector3(0.2, 0.06, 0.01), Vector3(x, 2.05, 0.352), CELESTE)   # los rótulos
+		_caja(p, Vector3(0.02, 0.1, 0.02), Vector3(x + 0.18 * (1 if x < 0 else -1), 1.62, 0.36), METAL)
+
+
+func _repisa_frascos(p: Node3D) -> void:
+	_caja(p, Vector3(2.0, 0.03, 0.25), Vector3(0, 1.5, 0.125), MADERA)
+	var colores := [Color(0.74, 0.62, 0.48), Color(0.6, 0.35, 0.28), LOZA, Color(0.45, 0.55, 0.4)]
+	for i in 7:
+		_cilindro(p, 0.05, 0.14 + 0.03 * (i % 3), Vector3(-0.85 + i * 0.28, 1.59 + 0.015 * (i % 3), 0.12), colores[i % colores.size()])
+	var barra := _cilindro(p, 0.01, 1.6, Vector3(0, 1.82, 0.12), METAL)
+	barra.rotation.z = PI / 2
+	for x in [-0.5, 0.0, 0.5]:   # ollas colgadas
+		_caja(p, Vector3(0.01, 0.08, 0.01), Vector3(x, 1.78, 0.12), METAL)
+		_cilindro(p, 0.1, 0.12, Vector3(x, 1.68, 0.12), Color(0.42, 0.43, 0.45))
+
+
+func _toallas_guantes(p: Node3D) -> void:
+	_caja(p, Vector3(0.3, 0.36, 0.12), Vector3(0.15, 1.3, 0.06), BLANCO)
+	_caja(p, Vector3(0.18, 0.04, 0.02), Vector3(0.15, 1.13, 0.12), LOZA)   # la toalla que asoma
+	_caja(p, Vector3(0.26, 0.01, 0.12), Vector3(-0.2, 0.95, 0.06), METAL)
+	_caja(p, Vector3(0.24, 0.12, 0.1), Vector3(-0.2, 1.01, 0.06), CELESTE)   # la caja de guantes
+
+
+func _repasadores(p: Node3D) -> void:
+	var barra := _cilindro(p, 0.01, 0.6, Vector3(0, 1.2, 0.05), METAL)
+	barra.rotation.z = PI / 2
+	for i in 2:
+		_caja(p, Vector3(0.2, 0.35, 0.015), Vector3(-0.15 + i * 0.25, 1.04, 0.055), [Color(0.75, 0.42, 0.35), LOZA][i])
+	_caja(p, Vector3(0.03, 0.03, 0.05), Vector3(0.3, 1.55, 0.025), METAL)
+	_caja(p, Vector3(0.3, 0.6, 0.02), Vector3(0.3, 1.24, 0.05), Color(0.38, 0.45, 0.4))   # el delantal
+
+
+func _barra_jabon(p: Node3D) -> void:
+	var barra := _cilindro(p, 0.02, 0.6, Vector3(-0.1, 0.9, 0.07), METAL)
+	barra.rotation.z = PI / 2
+	for x in [-0.38, 0.18]:
+		_caja(p, Vector3(0.03, 0.03, 0.07), Vector3(x, 0.9, 0.035), METAL_OSCURO)
+	_caja(p, Vector3(0.1, 0.18, 0.09), Vector3(0.35, 1.2, 0.045), BLANCO)   # el jabón
+
+
+func _toallero(p: Node3D) -> void:
+	var barra := _cilindro(p, 0.012, 0.6, Vector3(0, 1.2, 0.07), METAL)
+	barra.rotation.z = PI / 2
+	_caja(p, Vector3(0.42, 0.5, 0.03), Vector3(0.02, 1.0, 0.08), Color(0.5, 0.62, 0.66))
+
+
+func _alfombrita(p: Node3D) -> void:
+	_caja(p, Vector3(0.7, 0.012, 0.45), Vector3(0, 0.006, 0), Color(0.55, 0.65, 0.62))
+
+
+func _negatoscopio(p: Node3D) -> void:
+	_caja(p, Vector3(0.8, 0.55, 0.08), Vector3(0, 1.55, 0.04), BLANCO)
+	_caja(p, Vector3(0.7, 0.42, 0.01), Vector3(0, 1.57, 0.085), Color(0.72, 0.76, 0.78))   # el vidrio, apagado
+	_caja(p, Vector3(0.006, 0.42, 0.012), Vector3(0, 1.57, 0.086), METAL_OSCURO)
+
+
+func _repisa_libros(p: Node3D) -> void:
+	_caja(p, Vector3(1.0, 0.03, 0.22), Vector3(0, 1.55, 0.11), MADERA)
+	var colores := [Color(0.55, 0.3, 0.28), Color(0.3, 0.38, 0.5), Color(0.62, 0.55, 0.38), Color(0.35, 0.45, 0.36)]
+	for i in 8:
+		var alto := 0.2 + 0.04 * ((i * 5) % 3)
+		_caja(p, Vector3(0.05, alto, 0.17), Vector3(-0.4 + i * 0.06, 1.565 + alto / 2.0, 0.1), colores[i % colores.size()])
+	_cilindro(p, 0.04, 0.11, Vector3(0.35, 1.62, 0.1), Color(0.3, 0.38, 0.5))   # el vaso de lápices
+	for x in [0.33, 0.36]:
+		_caja(p, Vector3(0.008, 0.16, 0.008), Vector3(x, 1.7, 0.1), Color(0.85, 0.75, 0.3))
+
+
+func _panel_cabecera(p: Node3D) -> void:
+	_caja(p, Vector3(0.55, 0.2, 0.07), Vector3(0, 1.45, 0.035), BLANCO)
+	var toma := _cilindro(p, 0.03, 0.08, Vector3(-0.15, 1.42, 0.09), Color(0.45, 0.62, 0.45))   # la toma de oxígeno
+	toma.rotation.x = PI / 2
+	_caja(p, Vector3(0.08, 0.08, 0.02), Vector3(0.08, 1.45, 0.075), METAL)
+	_caja(p, Vector3(0.08, 0.08, 0.02), Vector3(0.2, 1.45, 0.075), METAL)
+	_caja(p, Vector3(0.14, 0.05, 0.08), Vector3(0, 1.62, 0.04), Color(0.95, 0.95, 0.9))   # la luz de cabecera
+
+
+func _repisa_radio(p: Node3D) -> void:
+	_caja(p, Vector3(0.55, 0.03, 0.22), Vector3(0, 1.3, 0.11), MADERA)
+	_caja(p, Vector3(0.3, 0.17, 0.12), Vector3(-0.05, 1.4, 0.09), Color(0.55, 0.42, 0.3))   # la radio
+	_caja(p, Vector3(0.12, 0.1, 0.01), Vector3(-0.1, 1.4, 0.152), Color(0.85, 0.8, 0.68))
+	var perilla := _cilindro(p, 0.02, 0.02, Vector3(0.05, 1.42, 0.155), METAL_OSCURO)
+	perilla.rotation.x = PI / 2
+	var antena := _cilindro(p, 0.004, 0.3, Vector3(0.05, 1.6, 0.06), METAL)
+	antena.rotation.z = -0.4
+
+
+func _alfombra(p: Node3D) -> void:
+	_caja(p, Vector3(1.4, 0.012, 0.7), Vector3(0, 0.006, 0), Color(0.5, 0.36, 0.34))
+	_caja(p, Vector3(1.25, 0.013, 0.55), Vector3(0, 0.007, 0), Color(0.6, 0.46, 0.4))
+
+
+func _cartel_espera(p: Node3D) -> void:
+	_caja(p, Vector3(0.9, 0.28, 0.02), Vector3(0, 2.05, 0.01), BLANCO)   # «Sala de espera»
+	_caja(p, Vector3(0.9, 0.07, 0.022), Vector3(0, 2.155, 0.011), CELESTE)
+	_caja(p, Vector3(0.6, 0.035, 0.022), Vector3(0, 2.02, 0.011), METAL_OSCURO)
+	_caja(p, Vector3(0.42, 0.16, 0.02), Vector3(0, 1.7, 0.01), LOZA)     # «Silencio, por favor»
+	_caja(p, Vector3(0.3, 0.025, 0.022), Vector3(0, 1.7, 0.011), METAL_OSCURO)
+
+
+func _ganchos_paraguas(p: Node3D) -> void:
+	_caja(p, Vector3(0.7, 0.08, 0.025), Vector3(0, 1.6, 0.0125), MADERA)
+	for x in [-0.25, 0.0, 0.25]:
+		_caja(p, Vector3(0.02, 0.02, 0.06), Vector3(x, 1.6, 0.05), METAL)
+	_cilindro(p, 0.04, 0.85, Vector3(-0.25, 1.15, 0.07), Color(0.2, 0.22, 0.28))   # el paraguas
+	_caja(p, Vector3(0.3, 0.42, 0.16), Vector3(0.12, 1.3, 0.1), Color(0.42, 0.36, 0.34))   # la mochila
 
 
 # ------------------------------------------------------------------

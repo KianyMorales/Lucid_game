@@ -59,6 +59,13 @@ func _probar() -> void:
 		var datos: Array = CUARTOS[cuarto]
 		var cuantos := cuerpos.filter(func(c): return _piso(c) == datos[0] and Rect2(datos[1], datos[2], datos[3] - datos[1], datos[4] - datos[2]).has_point(_plano(c))).size()
 		comprobar(cuantos > 0, "%s: %d" % [cuarto, cuantos])
+	var detalles: Array = muebles.DETALLES.map(func(d): return muebles.get_node(d[0]))
+	comprobar(detalles.size() == 12 and detalles.all(func(d): return not d is CollisionObject3D and d.find_children("*", "CollisionShape3D", true, false).is_empty()),
+			"y %d detalles en la pared, el techo o el piso, sin choque" % detalles.size())
+	var solo_casa: Array = muebles.DETALLES.filter(func(d): return d[6] == "").map(func(d): return d[0])
+	comprobar(detalles.all(func(d): return d.has_node("casa") and d.get_node("casa").get_child_count() > 0 \
+			and (d.name in solo_casa or (d.has_node("hospital") and d.get_node("hospital").get_child_count() > 0)))
+			and solo_casa == ["alfombra_bano", "alfombra_dormitorio"], "cada detalle tiene sus dos versiones, menos las alfombras: solo en la casa")
 	var mallas: Array = muebles.find_children("*", "MeshInstance3D", true, false)
 	comprobar(mallas.all(func(m): return m.material_overlay != null), "todos llevan polvo encima (%d piezas)" % mallas.size())
 
@@ -107,6 +114,15 @@ func _probar() -> void:
 			if punto[1] == _piso(c) and _distancia(c, punto[2]) < ESPACIO_LIBRE and not _pared_en_el_medio(c, punto[2]):
 				tapados.append("%s tapa %s" % [c.name, punto[0]])
 	comprobar(tapados.is_empty(), "ningún mueble queda sobre una puerta, un interruptor o una pista de un puzle (%d lugares)%s" % [puntos.size(), "" if tapados.is_empty() else ": " + ", ".join(tapados)])
+	var en_la_pared := []
+	for d in muebles.DETALLES:
+		if d[4] != "pared":
+			continue
+		var nodo: Node3D = muebles.get_node(d[0])
+		for punto in puntos:
+			if punto[1] == d[1] and _distancia_detalle(nodo, d[5], punto[2]) < ESPACIO_LIBRE and not _pared_entre(nodo, punto[2]):
+				en_la_pared.append("%s tapa %s" % [d[0], punto[0]])
+	comprobar(en_la_pared.is_empty(), "ningún detalle de pared tapa una puerta, un interruptor o una pista" + ("" if en_la_pared.is_empty() else ": " + ", ".join(en_la_pared)))
 	var encimados := []
 	for i in cuerpos.size():
 		for j in range(i + 1, cuerpos.size()):
@@ -146,7 +162,25 @@ func _lugares_a_respetar() -> Array:
 
 
 func _se_ve(version: String) -> bool:
-	return muebles.muebles.keys().any(func(n): return not n in muebles.SIEMPRE_DE_HOSPITAL and muebles.muebles[n][version].visible)
+	return muebles.muebles.keys().any(func(n): return not n in muebles.SIEMPRE_DE_HOSPITAL and muebles.muebles[n][version] != null and muebles.muebles[n][version].visible)
+
+
+# Como _distancia, pero para un detalle de pared: su tamaño en el plano (largo, fondo)
+# empieza en la cara de la pared y va hacia el cuarto.
+func _distancia_detalle(nodo: Node3D, tamano: Vector2, punto: Vector2) -> float:
+	var local := nodo.global_transform.affine_inverse() * Vector3(punto.x - CENTRO.x, nodo.global_position.y, CENTRO.y - punto.y)
+	var afuera := Vector2(maxf(absf(local.x) - tamano.x / 2.0, 0.0), maxf(absf(local.z - tamano.y / 2.0) - tamano.y / 2.0, 0.0))
+	return afuera.length()
+
+
+# Como _pared_en_el_medio, pero desde un poco adentro del cuarto (el detalle está pegado a la pared).
+func _pared_entre(nodo: Node3D, punto: Vector2) -> bool:
+	var alto := nodo.global_position.y + 1.0
+	var adentro := nodo.global_position + nodo.global_transform.basis.z * 0.1
+	var desde := Vector3(punto.x - CENTRO.x, alto, CENTRO.y - punto.y)
+	var consulta := PhysicsRayQueryParameters3D.create(desde, Vector3(adentro.x, alto, adentro.z))
+	var choque := nodo.get_world_3d().direct_space_state.intersect_ray(consulta)
+	return not choque.is_empty() and escena.get_node("apartamento").is_ancestor_of(choque.collider)
 
 
 # true si entre el punto y el mueble hay una pared (están en cuartos distintos).
