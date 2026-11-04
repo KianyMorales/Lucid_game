@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://chu05bvwg7h7x"
-path="res://.godot/imported/muebles_mueble_tela_verde.png-52169c8ace42102ab8eda34904d860b8.ctex"
+path.s3tc="res://.godot/imported/muebles_mueble_tela_verde.png-52169c8ace42102ab8eda34904d860b8.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "df3e333c9dd7c2551c672fe41f0e07c7"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://modelos/muebles_mueble_tela_verde.png"
-dest_files=["res://.godot/imported/muebles_mueble_tela_verde.png-52169c8ace42102ab8eda34904d860b8.ctex"]
+dest_files=["res://.godot/imported/muebles_mueble_tela_verde.png-52169c8ace42102ab8eda34904d860b8.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0
