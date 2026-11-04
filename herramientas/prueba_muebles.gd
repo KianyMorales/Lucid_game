@@ -50,7 +50,7 @@ func _probar() -> void:
 	comprobar(cuerpos.all(func(c): return not c.has_method("interactuar")), "son solo decoración: no se miran con E")
 	var cama: Node3D = escena.get_node("acto_1_objetos/cama")
 	comprobar(cama.has_node("hospital") and cama.has_node("casa") and muebles.muebles.has("cama_dormitorio"), "la cama del dormitorio también tiene su versión de casa")
-	var en_su_lugar: bool = cama.get_node("hospital").get_children().size() >= 4
+	var en_su_lugar: bool = cama.get_node("hospital").get_child_count() >= 1 and cama.get_node("casa").get_child_count() >= 1
 	for version in ["hospital", "casa"]:
 		for pieza: Node3D in cama.get_node(version).find_children("*", "MeshInstance3D", true, false):
 			en_su_lugar = en_su_lugar and pieza.global_position.distance_to(cama.global_position) < 1.3
@@ -89,6 +89,25 @@ func _probar() -> void:
 	comprobar(del_modelo.call(muebles.muebles["cama_dormitorio"].casa), "la cama del dormitorio, en la casa, también")
 	comprobar((muebles.muebles["sofa"].casa.get_child(0) as MeshInstance3D).material_overlay != null
 			and (muebles.muebles["cama_dormitorio"].casa.get_child(0) as MeshInstance3D).material_overlay != null, "los muebles en 3D también llevan polvo")
+
+	print("Los objetos en 3D")
+	var un_modelo := func(nodo: Node, nombre: String) -> bool:
+		var piezas: Array = nodo.get_children().filter(func(n): return n is MeshInstance3D)
+		return piezas.size() == 1 and piezas[0].name == nombre and piezas[0].mesh is ArrayMesh
+	var objetos: Node3D = escena.get_node("acto_1_objetos")
+	var del_acto_1: Array = objetos.OBJETOS.map(func(d): return d[0]).filter(func(n): return n != "cama")
+	comprobar(del_acto_1.all(func(n): return un_modelo.call(objetos.get_node(n), n)) and un_modelo.call(cama.get_node("hospital"), "cama_hospital"),
+			"lo que se mira con E en el Acto I usa su modelo (%s y la cama)" % ", ".join(del_acto_1))
+	comprobar(un_modelo.call(objetos.get_node("mesa_cocina"), "mesa_cocina"), "la mesa de la cocina, donde se juntan los platos, también")
+	comprobar(is_equal_approx(objetos.get_node("foto").position.y, 1.32), "la foto sigue colgada en la pared")
+	var tomados := {"copia_llave": "llave_dorada", "llave_sala": "llave_sala", "llave_tv": "llave_tv", "gancho": "gancho"}
+	comprobar(tomados.keys().all(func(id): var m := Objetos.modelo(id); var ok: bool = m is MeshInstance3D and m.name == tomados[id]; m.free(); return ok),
+			"las llaves y el gancho (en el mundo, en la mano y en el inventario) usan su modelo")
+	var celular: Node = escena.get_node("celular")
+	comprobar(un_modelo.call(celular.silla, "silla_celular") and celular.celular.has_node("celular"), "el celular del Acto II y su silla usan su modelo")
+	var pantalla: Array = celular.celular.get_children().filter(func(n): return n is MeshInstance3D and n.mesh is BoxMesh)
+	comprobar(pantalla.size() == 1 and (pantalla[0].mesh.material as StandardMaterial3D).emission_enabled, "y la pantalla encendida sigue aparte, con su luz")
+	comprobar(escena.get_node("momentos").celular.has_node("celular"), "el celular del Acto III también")
 
 	print("Hospital o casa, según la capa real")
 	capa.forzar(0.0)

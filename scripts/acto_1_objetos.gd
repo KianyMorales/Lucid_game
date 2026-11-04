@@ -1,12 +1,14 @@
 extends Node3D
 
 # Los objetos del Acto I que no son puzles: lo que se puede mirar con E en los
-# cuartos del piso 1 (más exploración). Son formas simples de greybox; los
-# modelos de verdad llegan con la pasada de materiales.
+# cuartos del piso 1 (más exploración). Están en 3D (modelos/objetos.glb, ver
+# modelos.gd); si un modelo no está, se arma con cajas.
 #
 # Las posiciones van en metros sobre el plano, como en blender_apartamento.py.
 
 const CENTRO := Vector2(7.0, 6.0)
+# el modelo en 3D de cada objeto (modelos/objetos.glb), si no se llama igual
+const MODELOS := {"cama": "cama_hospital"}
 
 # nombre, centro (x, y), giro (grados), tamaño de la caja de choque, descripción, pensamiento
 const OBJETOS := [
@@ -71,6 +73,8 @@ func _mesa_de_la_cocina() -> void:
 	forma.shape.size = Vector3(1.2, 0.76, 0.8)
 	forma.position.y = 0.38
 	mesa.add_child(forma)
+	if Modelos.poner(mesa, "mesa_cocina"):
+		return
 	_caja(mesa, Vector3(1.2, 0.04, 0.8), Vector3(0, 0.74, 0), Color(0.5, 0.42, 0.34))   # madera
 	for x in [-0.55, 0.55]:
 		for z in [-0.35, 0.35]:
@@ -91,6 +95,10 @@ func _crear(nombre: String, en: Vector2, grados: float, tamano: Vector3, descrip
 	forma.shape.size = tamano
 	forma.position.y = tamano.y / 2
 	cuerpo.add_child(forma)
+	if nombre == "foto":
+		cuerpo.position.y = 1.32   # colgada en la pared
+	if Modelos.poner(cuerpo, MODELOS.get(nombre, nombre)):
+		return
 	match nombre:
 		"cama":
 			_caja(cuerpo, Vector3(1.95, 0.08, 0.9), Vector3(0, 0.45, 0), Color(0.6, 0.62, 0.65))   # somier de metal
@@ -142,7 +150,6 @@ func _crear(nombre: String, en: Vector2, grados: float, tamano: Vector3, descrip
 			var caida := _caja(cuerpo, Vector3(0.06, 0.004, 0.12), Vector3(0.28, 0.003, 0.1), Color(0.55, 0.45, 0.25))
 			caida.rotation.y = 0.7   # una hoja en el piso
 		"foto":   # personas que no se distinguen: manchas de colores suaves, sin caras
-			cuerpo.position.y = 1.32
 			_caja(cuerpo, Vector3(0.62, 0.46, 0.025), Vector3(0, 0.23, 0), Color(0.22, 0.2, 0.18))
 			_caja(cuerpo, Vector3(0.54, 0.38, 0.005), Vector3(0, 0.23, 0.014), Color(0.78, 0.74, 0.66))
 			var colores := [Color(0.6, 0.5, 0.48), Color(0.52, 0.56, 0.62), Color(0.62, 0.58, 0.46), Color(0.5, 0.58, 0.5), Color(0.6, 0.52, 0.56)]

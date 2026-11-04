@@ -216,6 +216,8 @@ func _crear_celular() -> void:
 	celular.position = _en_plano(CELULAR, 0.6)
 	celular.rotation.y = 0.4
 	add_child(celular)
+	if Modelos.poner(celular, "celular"):
+		return
 	var negro := StandardMaterial3D.new()
 	negro.albedo_color = Color(0.05, 0.05, 0.06)
 	var caja := MeshInstance3D.new()

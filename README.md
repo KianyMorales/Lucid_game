@@ -842,6 +842,21 @@ En el paso 1 no se veía cuánto faltaba para calmar los pensamientos, y parecí
 
   Las 27 pruebas pasan (973 comprobaciones; en la entrada 47 decía 974 por un error al sumar).
 
+### 49. Los objetos en 3D: lo que se mira y lo que se toma
+
+- Los objetos también se hacen en Blender, en el mismo script de los muebles (`herramientas/blender_muebles.py`), pero van a otro archivo: `modelos/objetos.glb`. Cada uno tiene el mismo origen y las mismas medidas que tenía con cajas.
+- `scripts/modelos.gd` (`Modelos`) da el modelo de un objeto por su nombre. Lee las mallas del `.glb` una sola vez. Si un objeto no está en el modelo, su script lo sigue armando con cajas.
+- **Esta parte:**
+  - lo que se mira con E en el Acto I: la cama de hospital, el escritorio con las hojas y los libros, las batas, la taza vieja con su mesita, la planta marchita y la foto (sigue sin caras);
+  - la taza es hueca: el café queda adentro, un poco más abajo del borde (con una taza cerrada, la tapa tapaba el café y se veía corrido), y el asa es un arco liso;
+  - la mesa de la cocina, donde se juntan los platos;
+  - las llaves y el gancho, que se ven en el mundo, en la mano y en el inventario;
+  - el celular del Acto II con su silla, y el celular del Acto III.
+- Solo cambia lo que se ve: el choque, la zona para mirar con E y los textos quedan iguales. La pantalla encendida del celular sigue siendo una pieza aparte, con su luz, porque el código la cambia.
+- **Pruebas:** `prueba_muebles.gd` (42 comprobaciones: cada uno de estos objetos usa su modelo, la foto sigue en la pared, y la pantalla del celular sigue aparte). Las pruebas de los puzles siguen pasando: la planta y la taza siguen sirviendo para los sentidos, y el celular se sigue pudiendo tomar.
+
+  Las 27 pruebas pasan (980 comprobaciones).
+
 ## Créditos
 
 - Letra de la nota: **Caveat**, de The Caveat Project Authors, con licencia SIL Open Font License 1.1 (`ui/fuentes/caveat_licencia_OFL.txt`).

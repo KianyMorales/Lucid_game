@@ -3,7 +3,8 @@ extends RefCounted
 
 # Los objetos que el personaje puede llevar: cómo se llaman en pantalla y su
 # modelo 3D (el que se ve en el mundo, en la mano y en el inventario).
-# Para agregar un objeto nuevo: su nombre en NOMBRES y su forma en modelo().
+# Para agregar un objeto nuevo: su nombre en NOMBRES y su modelo en MODELOS (o su
+# forma con cajas en modelo()).
 
 const NOMBRES := {
 	"copia_llave": "la copia de la llave",
@@ -26,7 +27,14 @@ static func titulo(id: String) -> String:
 	return texto[0].to_upper() + texto.substr(1) if texto != "" else texto
 
 
+# su modelo en 3D (modelos/objetos.glb, ver modelos.gd)
+const MODELOS := {"copia_llave": "llave_dorada", "llave_sala": "llave_sala", "llave_tv": "llave_tv", "gancho": "gancho"}
+
+
 static func modelo(id: String) -> Node3D:
+	var en_3d := Modelos.copia(MODELOS.get(id, ""))
+	if en_3d:
+		return en_3d
 	if id == "gancho":
 		return gancho()
 	if id == "llave_tv":

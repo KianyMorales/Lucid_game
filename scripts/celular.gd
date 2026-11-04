@@ -318,13 +318,14 @@ func _crear_silla() -> void:
 	silla.position = _en_plano(SILLA.x, SILLA.y, 0.0)
 	silla.rotation.y = PI / 2   # el respaldo hacia el este: mira a la puerta
 	add_child(silla)
-	var madera := StandardMaterial3D.new()
-	madera.albedo_color = Color(0.45, 0.38, 0.32)
-	_caja(silla, Vector3(0.42, 0.04, 0.42), Vector3(0, 0.45, 0), madera)          # el asiento
-	_caja(silla, Vector3(0.42, 0.45, 0.04), Vector3(0, 0.7, 0.19), madera)        # el respaldo
-	for x in [-0.18, 0.18]:
-		for z in [-0.18, 0.18]:
-			_caja(silla, Vector3(0.035, 0.45, 0.035), Vector3(x, 0.225, z), madera)
+	if not Modelos.poner(silla, "silla_celular"):
+		var madera := StandardMaterial3D.new()
+		madera.albedo_color = Color(0.45, 0.38, 0.32)
+		_caja(silla, Vector3(0.42, 0.04, 0.42), Vector3(0, 0.45, 0), madera)          # el asiento
+		_caja(silla, Vector3(0.42, 0.45, 0.04), Vector3(0, 0.7, 0.19), madera)        # el respaldo
+		for x in [-0.18, 0.18]:
+			for z in [-0.18, 0.18]:
+				_caja(silla, Vector3(0.035, 0.45, 0.035), Vector3(x, 0.225, z), madera)
 	var forma := CollisionShape3D.new()
 	forma.shape = BoxShape3D.new()
 	forma.shape.size = Vector3(0.42, 0.47, 0.42)
@@ -340,9 +341,10 @@ func _crear_celular() -> void:
 	celular.rotation.y = PI / 2 + 0.3
 	add_child(celular)
 	celular.presionado.connect(tomar)
-	var negro := StandardMaterial3D.new()
-	negro.albedo_color = Color(0.05, 0.05, 0.06)
-	_caja(celular, Vector3(0.075, 0.009, 0.155), Vector3(0, 0.0045, 0), negro)
+	if not Modelos.poner(celular, "celular"):
+		var negro := StandardMaterial3D.new()
+		negro.albedo_color = Color(0.05, 0.05, 0.06)
+		_caja(celular, Vector3(0.075, 0.009, 0.155), Vector3(0, 0.0045, 0), negro)
 	# la pantalla encendida, que da su propia luz
 	var brillo := StandardMaterial3D.new()
 	brillo.albedo_color = Color(0.75, 0.85, 1.0)
