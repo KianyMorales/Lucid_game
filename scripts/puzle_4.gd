@@ -20,7 +20,9 @@ extends Node3D
 # - Camino de las voces que ayudan: "No hace falta salir de aquí. Sigue la línea
 #   del piso." Una línea azul da una vuelta larga por el pasillo y el rellano y
 #   termina en la puerta correcta: al llegar al final, queda sin llave. Desde que
-#   se empieza a seguirla, la pared queda blanca: no aparecen más pedazos.
+#   se la sigue de verdad (hasta el fondo del pasillo y de vuelta), la pared queda
+#   blanca: no aparecen más pedazos. Lo que se siguió de la azul no cuenta si
+#   después se sigue la roja (las dos empiezan casi en el mismo lugar).
 # - Camino de las voces que confunden: "Sigue la línea roja." La línea roja da la
 #   vuelta y regresa al comienzo; al llegar, el cuadro ya cambió de lugar otra vez.
 #   Se puede volver a intentar.
@@ -38,7 +40,12 @@ const ALTO_PISO := 3.0
 const PEDAZOS := 4
 const CERCA := 0.6                 # metros: qué tan cerca hay que pasar de cada punto de la línea
 const SEGUNDOS_ENTRE_VOCES := 4.0
-const SIGUIENDO_LA_AZUL := 3      # desde qué punto de la línea azul cuenta que la está siguiendo
+# desde qué punto de la línea azul cuenta que la está siguiendo: bajó por el pasillo
+# hasta el fondo y volvió por el otro lado (nadie hace eso sin querer)
+const SIGUIENDO_LA_AZUL := 5
+# desde qué punto de la línea roja cuenta que la está siguiendo: lo que llevaba de
+# la azul no vale (al empezar, las dos pasan cerca)
+const SIGUIENDO_LA_ROJA := 2
 # las líneas del piso: los puntos por los que pasan, en orden
 const LINEA_AZUL := [
 	Vector2(7.3, 6.3), Vector2(6.55, 6.3), Vector2(6.55, 0.8), Vector2(7.2, 0.8), Vector2(7.2, 5.6),
@@ -77,6 +84,7 @@ const HUECOS := [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]
 @export var companero: NodePath
 
 var pedazos := 0                   # cuántos encontró
+var lugares_de_pedazos: Array[int] = []   # en qué lugar del cuadro (cuadro_movil.gd) quedó cada uno
 var pared_blanca := false          # siguió la línea azul: no aparecen más pedazos
 var plano: Image                   # sin la marca: la marca aparece solo con el plano bien armado
 var lineas := {}                   # "azul"/"roja" -> Node3D
@@ -86,6 +94,7 @@ var giro: Array[int] = []
 var seleccionado := -1
 var visor_abierto := false
 var llave_escondida := false      # el plano ya está armado: la llave está en la planta
+var llave_encontrada := false     # y ya la sacó de la tierra
 var camino_elegido := ""          # con qué camino se abrió la puerta (el puzle se resuelve al entrar)
 
 var _avance := {"azul": 0, "roja": 0}
@@ -110,11 +119,62 @@ func _ready() -> void:
 	add_to_group("restaurable")
 
 
-# Al continuar una partida guardada (guardado.gd): si estaba en el Acto II sin
-# resolverlo, el puzle empieza de nuevo (el cuadro en el pasillo, sin pedazos) y
-# los cuartos vuelven a estar a oscuras. La puerta la pone el guardado.
+# Al continuar una partida guardada (guardado.gd): los cuartos vuelven a estar a
+# oscuras si está en el Acto II sin resolverlo. La puerta la pone el guardado, y
+# el avance (los pedazos, el plano, las líneas) lo pone poner_avance().
 func restaurar() -> void:
 	_al_cambiar_de_acto(_estado().acto)
+
+
+# Lo que se guarda del avance a medias (guardado.gd), para que al continuar no se
+# pierda nada: el cuadro, los pedazos y dónde quedaron, el plano y las líneas.
+func datos_guardado() -> Dictionary:
+	return {
+		"cuadro": _cuadro().datos_guardado(),
+		"pedazos": lugares_de_pedazos.duplicate(),
+		"ultimo_pedazo": _ultimo_pedazo,
+		"en_hueco": en_hueco.duplicate(),
+		"giro": giro.duplicate(),
+		"llave_escondida": llave_escondida,
+		"llave_encontrada": llave_encontrada,
+		"pared_blanca": pared_blanca,
+		"avance": _avance.duplicate(),
+		"voces_dichas": _voces_dichas,
+		"camino_elegido": camino_elegido,
+	}
+
+
+func poner_avance(datos: Dictionary) -> void:
+	if not _activo():
+		return
+	if datos.get("cuadro") is Dictionary:
+		_cuadro().poner_como_estaba(datos.cuadro)
+	# los pedazos de la pared se pintan como llegaron (girados como al principio)
+	var lugares: Array = datos.get("pedazos", []) if datos.get("pedazos") is Array else []
+	for numero in mini(lugares.size(), PEDAZOS):
+		_pintar_pedazo(int(lugares[numero]), numero)
+		lugares_de_pedazos.append(int(lugares[numero]))
+	pedazos = lugares_de_pedazos.size()
+	_ultimo_pedazo = int(datos.get("ultimo_pedazo", -1))
+	for lista in [["en_hueco", en_hueco], ["giro", giro]]:
+		var guardada = datos.get(lista[0])
+		if guardada is Array and guardada.size() == PEDAZOS:
+			for i in PEDAZOS:
+				lista[1][i] = int(guardada[i])
+	pared_blanca = datos.get("pared_blanca", false) == true
+	if datos.get("avance") is Dictionary:
+		for color in _avance:
+			_avance[color] = int(datos.avance.get(color, 0))
+	_voces_dichas = datos.get("voces_dichas", false) == true
+	camino_elegido = str(datos.get("camino_elegido", ""))
+	if datos.get("llave_escondida", false) == true:
+		if datos.get("llave_encontrada", false) == true:
+			llave_escondida = true
+			llave_encontrada = true
+		else:
+			_esconder_la_llave()
+	_actualizar_visor()
+	_actualizar_gesto()
 
 
 func esta_resuelto() -> bool:
@@ -164,9 +224,13 @@ func _seguir(color: String, puntos: Array, donde: Vector2) -> void:
 	if siguiente >= puntos.size() or donde.distance_to(puntos[siguiente]) > CERCA:
 		return
 	_avance[color] = siguiente + 1
-	# ya la está siguiendo (bajó por el pasillo): desde ahora la pared queda blanca
+	_guardar("linea_" + color)
+	# ya la está siguiendo (bajó por el pasillo y volvió): desde ahora la pared queda blanca
 	if color == "azul" and _avance[color] >= SIGUIENDO_LA_AZUL:
 		pared_blanca = true
+	# sigue la roja: lo que llevaba de la azul no cuenta
+	if color == "roja" and _avance[color] >= SIGUIENDO_LA_ROJA:
+		_avance.azul = 0
 	if _avance[color] < puntos.size():
 		return
 	_avance[color] = 0
@@ -225,6 +289,7 @@ func _al_cambiar_el_cuadro(_lugar: int, anterior: int) -> void:
 		_actualizar_gesto()
 		return
 	_pintar_pedazo(anterior, pedazos)
+	lugares_de_pedazos.append(anterior)
 	pedazos += 1
 	_ultimo_pedazo = anterior
 	_actualizar_gesto()
@@ -268,6 +333,7 @@ func esta_armado() -> bool:
 
 func _despues_de_mover() -> void:
 	_actualizar_visor()
+	_guardar("plano")
 	if _activo() and not pared_blanca and esta_armado() and not llave_escondida:
 		_registrar("plano_armado", {})
 		_esconder_la_llave()
@@ -289,6 +355,7 @@ func _al_buscar_en_la_tierra() -> void:
 	var planta := _planta()
 	planta.texto_pista = "[E] Mirar"
 	planta.descripcion = TEXTO_PLANTA
+	llave_encontrada = true
 	_estado().dar_objeto(LLAVE)
 	_registrar("objeto_tomado", {"objeto": LLAVE})
 
@@ -397,6 +464,7 @@ func imagen_juntada() -> Image:
 
 
 func _pintar_pedazo(lugar: int, numero: int) -> void:
+	_guardar("pedazo")
 	var pedazo := StaticBody3D.new()
 	pedazo.name = "pedazo_%d" % (numero + 1)
 	pedazo.set_script(load("res://scripts/interactuable.gd"))
@@ -714,6 +782,13 @@ func _companero() -> Node:
 
 func _estado() -> Node:
 	return get_node("/root/GameState")
+
+
+# Que el guardado anote el avance (guardado.gd lo junta: se guarda una vez por cuadro).
+func _guardar(punto: String) -> void:
+	var guardado := get_node_or_null("/root/Guardado")
+	if guardado:
+		guardado.guardar_pronto(punto)
 
 
 func _registrar(evento: String, datos := {}) -> void:

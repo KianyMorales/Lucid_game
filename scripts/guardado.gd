@@ -11,9 +11,12 @@ extends Node
 # - En el empujón del celular (puzle 6) se guarda el lugar donde termina, en el
 #   pasillo: nunca queda encerrada en el dormitorio.
 # - Después de llegar al final no se guarda más (queda como terminada).
+# - El avance a medias del puzle 4 también se guarda (04/11/2026): dónde está el
+#   cuadro, los pedazos y dónde quedaron, cómo está armado el plano y por dónde va
+#   en cada línea. Se guarda al aparecer un pedazo, al moverlo en el plano y al
+#   pasar por un punto de una línea.
 # - Lo que se pierde al salir es solo lo que el juego no anota: el avance a medias
-#   dentro de un puzle (las líneas del puzle 4, los pedazos del plano, las cartas
-#   elegidas sin terminar el orden...).
+#   dentro de los otros puzles (las cartas elegidas sin terminar el orden...).
 #
 # El archivo es un JSON en la carpeta de datos del juego:
 #   Windows: %APPDATA%\Godot\app_userdata\LUCID\partida.json
@@ -25,7 +28,7 @@ extends Node
 # puertas quedaron abiertas o sin llave, qué mensajes cortados llegaron, lo que
 # el Compañero recuerda de las conversaciones y el ID anónimo de la telemetría
 # (para que al continuar los datos sigan juntos). No se guarda: la niebla, la
-# conversación que se ve en el chat ni el avance a medias dentro de un puzle.
+# conversación que se ve en el chat ni el avance a medias dentro de los otros puzles.
 #
 # Si el archivo está dañado o es de otra versión, no se borra: se le cambia el
 # nombre a partida_danada.json y el menú ofrece empezar de nuevo.
@@ -54,10 +57,10 @@ func _ready() -> void:
 	if OS.get_cmdline_args().has("--script") or OS.get_cmdline_args().has("-s"):
 		activo = false
 	var estado := _estado()
-	estado.acto_cambio.connect(func(numero): _guardar_pronto("acto_%d" % numero))
-	estado.puzle_resuelto.connect(func(puzle, _camino): _guardar_pronto("puzle_" + puzle))
-	estado.bandera_marcada.connect(func(bandera): _guardar_pronto(bandera))
-	estado.objetos_cambio.connect(func(): _guardar_pronto("objetos"))
+	estado.acto_cambio.connect(func(numero): guardar_pronto("acto_%d" % numero))
+	estado.puzle_resuelto.connect(func(puzle, _camino): guardar_pronto("puzle_" + puzle))
+	estado.bandera_marcada.connect(func(bandera): guardar_pronto(bandera))
+	estado.objetos_cambio.connect(func(): guardar_pronto("objetos"))
 	estado.final_alcanzado.connect(_al_terminar)
 	get_tree().node_added.connect(_al_agregar_nodo)
 
@@ -68,7 +71,7 @@ func _process(delta: float) -> void:
 	_desde_el_ultimo += delta
 	if _desde_el_ultimo >= segundos_entre_guardados:
 		_desde_el_ultimo = 0.0
-		_guardar_pronto("camino")
+		guardar_pronto("camino")
 
 
 # ------------------------------------------------------------------
@@ -160,7 +163,7 @@ func fecha_de_inicio(datos: Dictionary) -> String:
 # guardar
 # ------------------------------------------------------------------
 
-func _guardar_pronto(punto: String) -> void:
+func guardar_pronto(punto: String) -> void:
 	if not _se_puede_guardar():
 		return
 	# al final del cuadro, para que el puzle termine de abrir su puerta antes de
@@ -232,7 +235,7 @@ func _leer_sin_apartar() -> Dictionary:
 
 
 # Lo que se guarda del mundo: dónde está la persona, las puertas, los mensajes
-# cortados y lo que recuerda el Compañero.
+# cortados, lo que recuerda el Compañero y el avance del puzle 4.
 func datos_del_mundo(mundo: Node) -> Dictionary:
 	var datos := {}
 	var jugador: Node3D = mundo.get_node_or_null("jugador")
@@ -255,6 +258,9 @@ func datos_del_mundo(mundo: Node) -> Dictionary:
 	var chat := mundo.get_node_or_null("chat")
 	if chat:
 		datos["companero"] = chat.respuestas.datos_guardado()
+	var puzle_4 := get_tree().get_first_node_in_group("puzle_4")
+	if puzle_4 and mundo.is_ancestor_of(puzle_4):
+		datos["puzle_4"] = puzle_4.datos_guardado()
 	return datos
 
 
@@ -313,6 +319,10 @@ func aplicar_al_mundo(mundo: Node, datos: Dictionary) -> void:
 	for nodo in get_tree().get_nodes_in_group("restaurable"):
 		if mundo.is_ancestor_of(nodo):
 			nodo.restaurar()
+	# el avance a medias del puzle 4: el cuadro, los pedazos, el plano y las líneas
+	var puzle_4 := get_tree().get_first_node_in_group("puzle_4")
+	if puzle_4 and mundo.is_ancestor_of(puzle_4) and datos.get("puzle_4") is Dictionary:
+		puzle_4.poner_avance(datos.puzle_4)
 	# el inventario y la mano se arman con lo que lleva
 	_estado().objetos_cambio.emit()
 	_estado().en_mano_cambio.emit(_estado().en_mano)

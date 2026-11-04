@@ -857,6 +857,18 @@ En el paso 1 no se veía cuánto faltaba para calmar los pensamientos, y parecí
 
   Las 27 pruebas pasan (980 comprobaciones).
 
+### 50. Puzle 4: los pedazos ya no se pierden
+
+Se reportó que faltaban pedazos del plano. El armado con el mouse funcionaba (se probó arrastrando de verdad); el problema era cómo aparecían:
+
+- **Al continuar una partida, el puzle 4 empezaba de cero** (el cuadro en el pasillo, sin pedazos). Ahora el guardado también anota el avance a medias del puzle 4 (`puzle_4.gd`: `datos_guardado()` y `poner_avance()`; `cuadro_movil.gd`: lo mismo para el cuadro): dónde está el cuadro y en qué cuartos ya estuvo, cuántos pedazos hay y en qué pared quedó cada uno, cómo está armado el plano (lo puesto y lo girado), si la llave ya está en la planta o ya se sacó, por dónde va en cada línea y con qué camino se abrió la puerta. Se guarda al aparecer un pedazo, al moverlo en el plano y al pasar por un punto de una línea.
+- **La pared quedaba blanca sin querer.** Bastaban 3 puntos de la línea azul, y los dos primeros quedan casi donde empieza la roja: al seguir la roja y después ir al fondo del pasillo, ya no aparecían más pedazos. Ahora hacen falta 5 puntos (bajar por el pasillo hasta el fondo y volver por el otro lado), y al seguir la roja lo que llevaba de la azul no cuenta. Seguir la azul de verdad sigue dejando la pared blanca, como dice la historia.
+- `_guardar_pronto` de `guardado.gd` pasa a llamarse `guardar_pronto`, porque ahora lo usa también el puzle 4.
+- La partida que ya estaba guardada no tenía el avance del puzle 4: al continuarla, ese puzle empieza de cero una última vez.
+- **Pruebas:** `prueba_guardado.gd` (63 comprobaciones: al aparecer un pedazo y al moverlo se guarda; al continuar, los pedazos, la pared, el cuadro, el plano y la línea azul siguen como estaban) y `prueba_puzle_4.gd` (64: bajar al fondo del pasillo no alcanza, y lo que se siguió de la azul no cuenta al seguir la roja; en los dos casos el cuadro sigue dejando pedazos).
+
+  Las 27 pruebas pasan (990 comprobaciones).
+
 ## Créditos
 
 - Letra de la nota: **Caveat**, de The Caveat Project Authors, con licencia SIL Open Font License 1.1 (`ui/fuentes/caveat_licencia_OFL.txt`).

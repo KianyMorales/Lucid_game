@@ -99,6 +99,21 @@ func cuarto() -> String:
 	return LUGARES[lugar][0]
 
 
+# Dónde está y dónde estuvo (lo guarda el puzle 4, para continuar la partida).
+func datos_guardado() -> Dictionary:
+	return {"lugar": lugar, "visitas": visitas, "visitados": visitados.duplicate()}
+
+
+func poner_como_estaba(datos: Dictionary) -> void:
+	var numero := int(datos.get("lugar", 0))
+	if numero >= 0 and numero < LUGARES.size():
+		_poner_en(numero)
+	visitas = int(datos.get("visitas", 0))
+	if datos.get("visitados") is Array:
+		visitados.assign(datos.visitados.map(func(i): return int(i)))
+	_encontrado = false
+
+
 # Dónde queda un lugar en el mundo (lo usa el puzle 4 para pintar los pedazos).
 static func transform_de(numero: int) -> Transform3D:
 	var datos: Array = LUGARES[numero]

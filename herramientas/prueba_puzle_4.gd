@@ -222,6 +222,27 @@ func _probar() -> void:
 		await _ir_a(punto)
 	comprobar(estado.conteo_confianza[estado.VOCES_CONFUNDEN] == 2, "se puede volver a intentar, y cuenta otra vez")
 
+	print("Sin querer, la pared no queda blanca")
+	await _cargar()
+	estado.empezar_acto(2)
+	# pasa por el comienzo de la azul y baja por el pasillo hasta el fondo, sin volver
+	for punto: Vector2 in puzle.LINEA_AZUL.slice(0, 3):
+		await _ir_a(punto)
+	comprobar(puzle.avance("azul") == 3 and not puzle.pared_blanca, "bajar por el pasillo hasta el fondo no alcanza: la pared sigue con pedazos")
+	cuadro.cambiar()
+	comprobar(puzle.pedazos == 1, "y el cuadro sigue dejando pedazos")
+	# empieza la roja (las dos empiezan casi juntas) y después va al fondo del pasillo
+	await _cargar()
+	estado.empezar_acto(2)
+	for punto: Vector2 in puzle.LINEA_ROJA.slice(0, 3):
+		await _ir_a(punto)
+	comprobar(puzle.avance("roja") >= 3 and puzle.avance("azul") == 0, "al seguir la roja, lo que llevaba de la azul no cuenta")
+	for punto: Vector2 in puzle.LINEA_AZUL.slice(2, 5):
+		await _ir_a(punto)
+	comprobar(not puzle.pared_blanca, "así, ir al fondo del pasillo y volver tampoco deja la pared blanca")
+	cuadro.cambiar()
+	comprobar(puzle.pedazos == 1, "y el cuadro sigue dejando pedazos")
+
 	_terminar()
 
 
