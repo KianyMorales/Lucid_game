@@ -73,18 +73,20 @@ func _probar() -> void:
 	var del_modelo := func(version: Node3D) -> bool:
 		var piezas := version.find_children("*", "MeshInstance3D", true, false)
 		return piezas.size() == 1 and piezas[0].mesh is ArrayMesh
-	# los muebles del primer piso ya están todos en 3D
-	var piso_1: Array = muebles.MUEBLES.filter(func(d): return d[1] == 1)
-	var sin_modelo: Array[String] = []
-	for d in piso_1:
-		for version in ["hospital", "casa"]:
-			var nodo: Node3D = muebles.muebles[d[0]][version]
-			if nodo and not del_modelo.call(nodo):
-				sin_modelo.append("%s/%s" % [d[0], version])
-	comprobar(sin_modelo.is_empty(), "los %d muebles del primer piso usan su modelo en 3D, en el hospital y en la casa %s" % [piso_1.size(), sin_modelo])
+	# todos los muebles y detalles, de los dos pisos, están en 3D
+	var sin_modelo := func(tabla: Array) -> Array[String]:
+		var faltan: Array[String] = []
+		for d in tabla:
+			for version in ["hospital", "casa"]:
+				var nodo: Node3D = muebles.muebles[d[0]][version]
+				if nodo and not del_modelo.call(nodo):
+					faltan.append("%s/%s" % [d[0], version])
+		return faltan
+	var faltan_muebles: Array[String] = sin_modelo.call(muebles.MUEBLES)
+	comprobar(faltan_muebles.is_empty(), "los %d muebles de los dos pisos usan su modelo en 3D, en el hospital y en la casa %s" % [muebles.MUEBLES.size(), faltan_muebles])
+	var faltan_detalles: Array[String] = sin_modelo.call(muebles.DETALLES)
+	comprobar(faltan_detalles.is_empty(), "y los %d detalles también %s" % [muebles.DETALLES.size(), faltan_detalles])
 	comprobar(del_modelo.call(muebles.muebles["cama_dormitorio"].casa), "la cama del dormitorio, en la casa, también")
-	var con_cajas: Node3D = muebles.muebles["banera"].casa
-	comprobar(not del_modelo.call(con_cajas) and con_cajas.get_child_count() > 1, "los que todavía no tienen modelo (el segundo piso) siguen con cajas")
 	comprobar((muebles.muebles["sofa"].casa.get_child(0) as MeshInstance3D).material_overlay != null
 			and (muebles.muebles["cama_dormitorio"].casa.get_child(0) as MeshInstance3D).material_overlay != null, "los muebles en 3D también llevan polvo")
 

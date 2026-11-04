@@ -16,8 +16,7 @@ extends Node3D
 # No tapan los puzles: los números del puzle 1, las paredes donde se esconde el
 # cuadro, las líneas azul y roja, el cable del cargador, las rejillas del ducto,
 # las puertas, los interruptores, ni las ventanas y espejos del Compañero.
-# Los que ya tienen modelo en 3D (modelos/muebles.glb) lo usan; los demás están
-# hechos con cajas y cilindros.
+# Están en 3D: modelos/muebles.glb, hechos en Blender (herramientas/blender_muebles.py).
 #
 # Las posiciones van en metros sobre el plano, como en blender_apartamento.py.
 # giro 0: el frente del mueble mira al sur; 90, al este; -90, al oeste; 180, al norte.

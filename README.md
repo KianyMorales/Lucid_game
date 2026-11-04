@@ -832,6 +832,16 @@ En el paso 1 no se veía cuánto faltaba para calmar los pensamientos, y parecí
 
   Las 27 pruebas pasan (974 comprobaciones).
 
+### 48. Los muebles en 3D: el segundo piso y los detalles
+
+- Con esto, **todos** los muebles están en 3D (`herramientas/blender_muebles.py`): los 16 muebles del segundo piso (ático, baño con bañera, rellano, TV y libros, huéspedes), cada uno en su versión de hospital y de casa, y los 12 detalles de las paredes, el techo y el piso (22 versiones). En total, `modelos/muebles.glb` tiene 101 modelos.
+- Algunos están armados con otros: las sillas apiladas del ático son cuatro sillas de plástico, la mesa de dominó lleva dos taburetes, el canasto de mantas tiene al lado la lámpara de pie, y la cama de huéspedes es la del dormitorio con una maleta encima.
+- Los cuadros del pasillo siguen sin soles, lunas, hojas ni gotas (las pistas del puzle 1). En la repisa de la cocina, las ollas cuelgan más arriba que antes, para no atravesar los frascos.
+- Las cajas de `muebles.gd` quedan como respaldo: si una versión no estuviera en el modelo, se arma con cajas.
+- **Pruebas:** `prueba_muebles.gd` (35 comprobaciones: los 46 muebles de los dos pisos y los 12 detalles usan su modelo, en el hospital y en la casa).
+
+  Las 27 pruebas pasan (973 comprobaciones; en la entrada 47 decía 974 por un error al sumar).
+
 ## Créditos
 
 - Letra de la nota: **Caveat**, de The Caveat Project Authors, con licencia SIL Open Font License 1.1 (`ui/fuentes/caveat_licencia_OFL.txt`).

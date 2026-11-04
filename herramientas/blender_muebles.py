@@ -791,6 +791,489 @@ def cajas_ropa(g):
     caja(g, (-0.2, 1.24, 0), (0.5, 0.15, 0.3), "ropa", bisel=0.035, seg=3)
 
 
+
+# ------------------------------------------------------------------
+# ático (depósito)
+# ------------------------------------------------------------------
+
+def estantes_metal(g):
+    for x in (-0.58, 0.58):
+        for z in (-0.19, 0.19):
+            caja(g, (x, 0.9, z), (0.03, 1.8, 0.03), "metal", bisel=0.004)
+    for y in (0.05, 0.6, 1.15, 1.7):
+        caja(g, (0, y, 0), (1.18, 0.02, 0.42), "metal", bisel=0.004)
+        caja(g, (0, y + 0.015, 0.205), (1.18, 0.03, 0.01), "metal")
+    for estante in range(3):
+        for i in range(2):
+            caja(g, (-0.28 + i * 0.55, 0.22 + estante * 0.55, 0), (0.4, 0.3, 0.32),
+                 ["blanco", "celeste"][(i + estante) % 2], bisel=0.01, rot=girar_y(0.04 * (i - estante)))
+            caja(g, (-0.28 + i * 0.55, 0.3 + estante * 0.55, 0.161), (0.16, 0.06, 0.002), col((0.95, 0.95, 0.92)))   # la etiqueta
+
+
+def cajas_mudanza(g):
+    lugares = [(-0.35, 0.2, 0.0), (0.3, 0.2, 0.02), (-0.3, 0.6, 0.0), (0.0, 0.95, 0.0)]
+    for i, lugar in enumerate(lugares):
+        giro = girar_y(0.12 * (i % 2) - 0.05)
+        caja(g, lugar, (0.48, 0.4, 0.4), "carton", bisel=0.008, rot=giro)
+        caja(g, (lugar[0], lugar[1] + 0.2, lugar[2]), (0.48, 0.006, 0.06), col((0.75, 0.7, 0.55), 0.4), rot=giro)   # la cinta
+        caja(g, (lugar[0], lugar[1] + 0.05, lugar[2]), (0.2, 0.08, 0.402), col((0.25, 0.25, 0.28)), rot=giro)        # lo escrito
+
+
+def sillas_apiladas(g):
+    for i in range(4):
+        otro(g, silla_plastico, en=(-0.35, i * 0.08, 0.0))
+    caja(g, (0.4, 0.3, 0), (0.5, 0.6, 0.4), col((0.72, 0.76, 0.8), 0.95), bisel=0.05, seg=4)   # una bolsa de sábanas
+
+
+def bicicleta(g):
+    rojo = col((0.55, 0.2, 0.18), 0.35, 0.3)
+    negro = col((0.12, 0.12, 0.13), 0.7)
+    for x in (-0.5, 0.5):
+        cilindro(g, (x, 0.33, 0), 0.32, 0.03, negro, eje="z", lados=40)                       # la llanta
+        cilindro(g, (x, 0.33, 0), 0.28, 0.036, "metal", eje="z", lados=40)                    # el aro
+        cilindro(g, (x, 0.33, 0), 0.03, 0.06, "metal_oscuro", eje="z", lados=12)
+        for k in range(6):
+            tubo(g, (x, 0.33, 0), 0.56, "metal", eje="x", r=0.002, rot=girar_z(k * math.pi / 6))   # los rayos
+    tubo(g, (0.05, 0.6, 0), 0.75, rojo, eje="x", r=0.02, rot=girar_z(0.08))                 # el cuadro
+    tubo(g, (-0.05, 0.47, 0), 0.62, rojo, eje="x", r=0.02, rot=girar_z(-0.42))
+    tubo(g, (-0.16, 0.46, 0), 0.32, rojo, r=0.02, rot=girar_z(0.25))
+    tubo(g, (-0.33, 0.35, 0), 0.36, rojo, eje="x", r=0.014)
+    tubo(g, (0.47, 0.5, 0), 0.36, rojo, r=0.018, rot=girar_z(0.25))                         # la horquilla
+    caja(g, (-0.2, 0.68, 0), (0.22, 0.04, 0.09), negro, bisel=0.02)                          # el asiento
+    tubo(g, (0.43, 0.78, 0), 0.44, "metal", eje="z", r=0.012)                                # el manubrio
+    for z in (-0.2, 0.2):
+        cilindro(g, (0.43, 0.78, z), 0.018, 0.08, negro, eje="z", lados=10)
+    cilindro(g, (-0.1, 0.25, 0.05), 0.08, 0.02, "metal_oscuro", eje="z", lados=20)          # el plato
+
+
+def cajas_insumos(g):
+    for i in range(3):
+        caja(g, (-0.32 + i * 0.32, 0.125, 0), (0.3, 0.25, 0.4), ["blanco", "celeste", "blanco"][i], bisel=0.008)
+        caja(g, (-0.32 + i * 0.32, 0.16, 0.201), (0.14, 0.05, 0.002), col((0.75, 0.35, 0.3)))   # el rótulo
+    caja(g, (-0.16, 0.375, 0), (0.3, 0.25, 0.4), "blanco", bisel=0.008, rot=girar_y(0.08))
+
+
+def maleta_cajas(g):
+    maleta = col((0.24, 0.27, 0.32), 0.55)
+    caja(g, (-0.2, 0.34, 0.05), (0.48, 0.62, 0.22), maleta, bisel=0.04, seg=3)                # una maleta parada
+    tubo(g, (-0.2, 0.71, 0.05), 0.14, "metal_oscuro", eje="x", r=0.012)
+    for x in (-0.38, -0.02):
+        rueda(g, (x, 0.025, 0.12), 0.025)
+    caja(g, (0.28, 0.2, 0.0), (0.45, 0.4, 0.45), "carton", bisel=0.008)
+    caja(g, (0.28, 0.4, 0.0), (0.45, 0.006, 0.07), col((0.75, 0.7, 0.55), 0.4))
+
+
+def colchones(g):
+    for i in range(3):
+        caja(g, (-0.03 * i, 0.78, -0.3 + i * 0.13), (0.9, 1.55, 0.12), col(oscuro(COLCHON, 1.0 - 0.06 * i), 0.9),
+             bisel=0.045, seg=4, rot=inclinar_x(-0.12))
+        caja(g, (-0.03 * i, 0.78, -0.3 + i * 0.13), (0.92, 1.4, 0.004), col(oscuro(COLCHON, 0.9 - 0.06 * i), 0.9),
+             rot=inclinar_x(-0.12))                                                             # la costura del borde
+
+
+def sillon_tapado(g):
+    sabana = col((0.86, 0.86, 0.82), 0.95)
+    caja(g, (0, 0.24, 0), (0.95, 0.44, 0.72), sabana, bisel=0.06, seg=4)
+    caja(g, (0, 0.7, -0.26), (0.95, 0.5, 0.2), sabana, bisel=0.08, seg=4)
+    for x in (-0.42, 0.42):
+        caja(g, (x, 0.56, 0), (0.15, 0.24, 0.72), sabana, bisel=0.06, seg=4)
+    caja(g, (0, 0.13, 0.355), (0.98, 0.26, 0.03), sabana, bisel=0.012, rot=inclinar_x(0.08))   # la sábana que cae
+    caja(g, (0.48, 0.15, 0.1), (0.03, 0.3, 0.6), sabana, bisel=0.012, rot=girar_z(-0.06))
+
+
+def cajas_navidad(g):
+    verde = col((0.25, 0.42, 0.3), 0.9)
+    caja(g, (-0.05, 0.175, 0.1), (0.55, 0.35, 0.4), "carton", bisel=0.008)
+    caja(g, (0.0, 0.47, 0.1), (0.4, 0.25, 0.3), col((0.62, 0.22, 0.2), 0.6), bisel=0.008)
+    caja(g, (0.0, 0.47, 0.1), (0.405, 0.25, 0.04), col((0.85, 0.75, 0.3), 0.4))              # la cinta
+    for k, (alto, r) in enumerate(((0.3, 0.16), (0.55, 0.12), (0.78, 0.08))):                # el árbol desarmado
+        cilindro(g, (0.18, alto, -0.22), r, 0.26, verde, r2=r * 0.4, lados=10, rot=girar_z(0.15))
+    tubo(g, (0.16, 0.12, -0.22), 0.24, "madera_oscura", r=0.015)
+    esfera(g, (-0.15, 0.63, 0.1), 0.04, col((0.85, 0.75, 0.3), 0.2, 0.6))                    # una bola dorada
+
+
+# ------------------------------------------------------------------
+# baño con bañera (sala de baños)
+# ------------------------------------------------------------------
+
+def banera(g):
+    caja(g, (0, 0.275, 0), (1.6, 0.55, 0.75), "loza", bisel=0.05, seg=3)
+    caja(g, (0, 0.53, 0), (1.42, 0.06, 0.57), col((0.82, 0.84, 0.84), 0.15), bisel=0.08, seg=4)   # el fondo, adentro
+    tubo(g, (0.7, 0.68, -0.33), 0.12, "metal", eje="z", r=0.014)                            # la canilla
+    tubo(g, (0.7, 0.62, -0.36), 0.14, "metal", r=0.014)
+
+
+def banera_barandas(g):
+    banera(g)
+    for x in (-0.5, 0.5):
+        tubo(g, (x, 0.72, 0.36), 0.35, "metal", r=0.016)
+    tubo(g, (0, 0.9, 0.36), 1.03, "metal", eje="x", r=0.016)
+    otro(g, silla_ducha_chica, en=(-0.4, 0, 0))
+
+
+def silla_ducha_chica(g):
+    caja(g, (0, 0.42, 0), (0.4, 0.04, 0.35), "plastico", bisel=0.015)
+    for x in (-0.15, 0.15):
+        tubo(g, (x, 0.2, 0), 0.4, "metal", r=0.012)
+
+
+def banera_cortina(g):
+    banera(g)
+    tubo(g, (0, 1.95, 0.36), 1.6, "metal", eje="x", r=0.012)
+    for i in range(6):
+        caja(g, (-0.68 + i * 0.13, 1.25, 0.37 + 0.03 * (i % 2)), (0.22, 1.35, 0.012), col((0.72, 0.62, 0.55), 0.95),
+             bisel=0.004, rot=girar_y(0.35 * (1 if i % 2 == 0 else -1)))
+        cilindro(g, (-0.68 + i * 0.13, 1.93, 0.36), 0.018, 0.006, "metal", eje="x", lados=12)   # las argollas
+
+
+def silla_ducha(g):
+    caja(g, (0, 0.46, 0), (0.4, 0.04, 0.38), "plastico", bisel=0.015, seg=3)
+    caja(g, (0, 0.63, -0.18), (0.4, 0.16, 0.03), "plastico", bisel=0.012, seg=3)
+    for x in (-0.17, 0.17):
+        for z in (-0.15, 0.15):
+            tubo(g, (x, 0.23, z), 0.46, "metal", r=0.012)
+            cilindro(g, (x, 0.012, z), 0.02, 0.024, col((0.3, 0.3, 0.32)), lados=10)        # las gomas
+        tubo(g, (x, 0.55, -0.17), 0.18, "metal", r=0.01)
+
+
+def cesto_ropa(g):
+    cilindro(g, (0, 0.27, 0), 0.19, 0.54, "mimbre", r2=0.2, lados=24)
+    cilindro(g, (0, 0.555, 0), 0.21, 0.03, "madera_clara", lados=24)                         # la tapa
+    esfera(g, (0, 0.58, 0), 0.02, "madera_clara")
+    caja(g, (0.15, 0.45, 0.17), (0.25, 0.3, 0.02), col((0.5, 0.62, 0.66), 0.95), bisel=0.008, rot=girar_y(0.6))
+
+
+# ------------------------------------------------------------------
+# rellano (sala de espera)
+# ------------------------------------------------------------------
+
+def planta_plastico(g):
+    cilindro(g, (0, 0.15, 0), 0.12, 0.3, "blanco", r2=0.14, lados=20)
+    cilindro(g, (0, 0.29, 0), 0.13, 0.02, col((0.3, 0.24, 0.18), 0.95), lados=20)            # la tierra
+    verde = col((0.42, 0.6, 0.45), 0.5)
+    for i in range(7):
+        for nivel, (y, largo) in enumerate(((0.5, 0.5), (0.65, 0.38))):
+            caja(g, (0, y, 0.08), (0.08, 0.012, largo), verde, bisel=0.004,
+                 m=marco((0, 0, 0), i * 360 / 7 + nivel * 25), rot=inclinar_x(-0.6 - 0.25 * nivel))
+    tubo(g, (0, 0.42, 0), 0.26, col((0.35, 0.5, 0.36), 0.5), r=0.01)
+
+
+# ------------------------------------------------------------------
+# TV y libros (sala de recreación)
+# ------------------------------------------------------------------
+
+def mesa_domino(g):
+    caja(g, (0, 0.73, 0), (0.8, 0.03, 0.8), "blanco", bisel=0.008)
+    patas(g, (-0.34, 0.34), (-0.34, 0.34), 0.72, "metal", r=0.013)
+    for i in range(9):   # las fichas, a medio jugar
+        ficha = (-0.2 + (i % 5) * 0.06, 0.751, -0.06 + (i // 5) * 0.14)
+        caja(g, ficha, (0.025, 0.012, 0.05), "loza", bisel=0.003, rot=None if i % 3 else girar_y(math.pi / 2))
+        esfera(g, (ficha[0], 0.758, ficha[2]), 0.004, col((0.15, 0.15, 0.16)))
+    for x in (-0.5, 0.5):
+        otro(g, taburete, en=(x, 0, 0.1 * (1 if x > 0 else -1)))
+
+
+def mesita_revistas(g):
+    caja(g, (0, 0.45, 0), (0.7, 0.04, 0.5), "madera", bisel=0.01)
+    patas(g, (-0.3, 0.3), (-0.2, 0.2), 0.43, "madera", r=0.016, r2=0.022)
+    colores = ["celeste", col((0.75, 0.42, 0.35)), "loza"]
+    for i in range(3):
+        caja(g, (-0.1 + i * 0.04, 0.477 + i * 0.012, 0.0), (0.22, 0.012, 0.3), colores[i], rot=girar_y(0.25 * i))
+    caja(g, (0.45, 0.06, 0.2), (0.4, 0.12, 0.4), "tela_verde", bisel=0.05, seg=4)            # un cojín en el piso
+
+
+def estante_juegos(g):
+    caja(g, (0, 0.45, -0.16), (0.8, 0.9, 0.03), "blanco", bisel=0.004)
+    for x in (-0.385, 0.385):
+        caja(g, (x, 0.45, 0), (0.03, 0.9, 0.34), "blanco", bisel=0.005)
+    for y in (0.02, 0.45, 0.88):
+        caja(g, (0, y, 0), (0.77, 0.025, 0.34), "blanco", bisel=0.004)
+    colores = [(0.75, 0.42, 0.35), CELESTE, (0.85, 0.75, 0.35), (0.45, 0.6, 0.45)]
+    for i in range(4):   # cajas de rompecabezas y juegos de mesa
+        caja(g, (-0.17, 0.065 + i * 0.065, 0.02), (0.32, 0.06, 0.26), col(colores[i], 0.6), bisel=0.004,
+             rot=girar_y(0.05 * ((i % 3) - 1)))
+        caja(g, (0.18, 0.5 + i * 0.055, 0.02), (0.3, 0.05, 0.24), col(colores[(i + 2) % 4], 0.6), bisel=0.004,
+             rot=girar_y(0.05 * ((i % 2) - 0.5)))
+
+
+def canasto_mantas(g):
+    cilindro(g, (-0.15, 0.225, 0.0), 0.2, 0.45, "mimbre", r2=0.22, lados=24)
+    caja(g, (-0.15, 0.48, 0.0), (0.36, 0.12, 0.32), col((0.55, 0.42, 0.42), 0.95), bisel=0.045, seg=4, rot=girar_y(0.5))
+    caja(g, (-0.02, 0.35, 0.12), (0.3, 0.35, 0.04), "tela_verde", bisel=0.015, rot=girar_z(0.6))
+    otro(g, lampara_pie, en=(0.25, 0, -0.02))
+
+
+# ------------------------------------------------------------------
+# huéspedes (otra habitación)
+# ------------------------------------------------------------------
+
+def cama_sin_sabanas(g):
+    caja(g, (0, 0.45, 0), (1.95, 0.05, 0.9), "metal", bisel=0.008)
+    caja(g, (0, 0.55, 0), (1.9, 0.14, 0.86), col((0.66, 0.72, 0.76), 0.9), bisel=0.05, seg=4)   # el colchón pelado
+    for k in range(5):
+        esfera(g, (-0.7 + k * 0.35, 0.62, 0), 0.012, col((0.56, 0.62, 0.66), 0.9))                # los botones
+    for x in (-0.92, 0.92):
+        for z in (-0.4, 0.4):
+            tubo(g, (x, 0.225, z), 0.45, "metal", r=0.02)
+            rueda(g, (x, 0.03, z), 0.03)
+    caja(g, (-0.98, 0.75, 0), (0.04, 0.6, 0.9), "metal_pintado", bisel=0.015)                # la cabecera
+    for z in (-0.47, 0.47):
+        tubo(g, (-0.2, 0.75, z), 1.0, "metal", eje="x", r=0.012)                            # las barandas
+        for x in (-0.65, 0.25):
+            tubo(g, (x, 0.65, z), 0.2, "metal", r=0.01)
+
+
+def cama_huespedes(g):
+    cama_casa(g)
+    caja(g, (0.65, 0.66, 0.1), (0.5, 0.2, 0.32), col((0.24, 0.27, 0.32), 0.55), bisel=0.03, seg=3)   # una maleta
+    tubo(g, (0.65, 0.77, 0.1), 0.14, "metal_oscuro", eje="x", r=0.01)
+
+
+def maleta_abierta(g):
+    maleta = col((0.24, 0.27, 0.32), 0.55)
+    caja(g, (0, 0.07, 0), (0.42, 0.14, 0.6), maleta, bisel=0.025, seg=3)
+    caja(g, (0, 0.33, -0.32), (0.42, 0.6, 0.04), maleta, bisel=0.015, rot=inclinar_x(-0.25))
+    caja(g, (0, 0.15, 0.02), (0.36, 0.05, 0.5), "ropa", bisel=0.02, seg=3)
+    caja(g, (0.05, 0.18, -0.05), (0.25, 0.04, 0.28), col((0.8, 0.78, 0.72), 0.95), bisel=0.015, rot=girar_y(0.2))
+
+
+def tabla_planchar(g):
+    caja(g, (0, 0.6, -0.15), (0.36, 1.2, 0.03), col((0.62, 0.66, 0.6), 0.95), bisel=0.012, rot=inclinar_x(-0.1))   # plegada contra la pared
+    esfera(g, (0, 1.2, -0.21), 0.17, col((0.62, 0.66, 0.6), 0.95), escala=(1.05, 0.5, 0.09))       # la punta
+    tubo(g, (0, 0.56, -0.12), 1.1, "metal", r=0.01)
+    tubo(g, (0.08, 0.5, -0.11), 0.95, "metal", r=0.01, rot=girar_z(0.05))
+    caja(g, (0.02, 0.09, 0.08), (0.4, 0.18, 0.34), "ropa", bisel=0.05, seg=4, rot=girar_y(0.3))     # ropa sin planchar
+
+
+def biombo(g):
+    tela = col((0.78, 0.86, 0.88), 0.9)
+    for i in range(3):
+        m = marco((-0.33 + i * 0.33, 0, 0.08 * (i % 2)), math.degrees(0.35 * (1 if i % 2 == 0 else -1)))
+        caja(g, (0, 0.95, 0), (0.3, 1.35, 0.008), tela, m=m)
+        for x in (-0.16, 0.16):
+            tubo(g, (x, 0.83, 0), 1.65, "metal", r=0.011, m=m)
+            esfera(g, colocar((x, 0.025, 0), m), 0.025, "metal_oscuro")
+        for y in (0.27, 1.63):
+            tubo(g, (0, y, 0), 0.32, "metal", eje="x", r=0.009, m=m)
+
+
+def maquina_coser(g):
+    crema = col((0.88, 0.86, 0.8), 0.35)
+    caja(g, (0, 0.72, 0), (0.9, 0.04, 0.42), "madera", bisel=0.01)
+    for x in (-0.4, 0.4):
+        caja(g, (x, 0.35, 0), (0.04, 0.7, 0.38), "madera", bisel=0.006)
+    tubo(g, (0, 0.12, 0), 0.76, "metal_oscuro", eje="x", r=0.012)
+    caja(g, (0.0, 0.11, 0.05), (0.3, 0.03, 0.18), "metal_oscuro", bisel=0.006)               # el pedal
+    caja(g, (0, 0.78, 0), (0.36, 0.08, 0.18), crema, bisel=0.02, seg=3)                      # la máquina
+    caja(g, (0.14, 0.9, 0), (0.08, 0.2, 0.14), crema, bisel=0.025, seg=3)
+    caja(g, (0.0, 1.02, 0), (0.34, 0.08, 0.13), crema, bisel=0.03, seg=3)
+    caja(g, (-0.15, 0.92, 0), (0.04, 0.12, 0.05), crema, bisel=0.012)
+    cilindro(g, (0.19, 1.0, 0), 0.05, 0.02, "metal", eje="x", lados=20)                      # la rueda
+    cilindro(g, (0.05, 1.08, 0), 0.012, 0.04, col((0.6, 0.3, 0.3)), lados=10)                # el carretel
+    caja(g, (-0.25, 0.745, 0.04), (0.3, 0.01, 0.3), "tela_cojin", rot=girar_y(0.3))
+
+
+# ------------------------------------------------------------------
+# los detalles: en la pared (miran a +z, desde la cara de la pared), en el
+# techo y planos en el piso
+# ------------------------------------------------------------------
+
+def tubo_fluorescente(g):
+    for x in (-0.5, 0.5):
+        tubo(g, (x, 2.62, 0), 0.15, "metal", r=0.004)
+    caja(g, (0, 2.53, 0), (1.2, 0.05, 0.16), "metal_pintado", bisel=0.008)
+    cilindro(g, (0, 2.49, 0), 0.022, 1.12, col((0.96, 0.97, 0.98), 0.2), eje="x", lados=14)
+    for x in (-0.57, 0.57):
+        caja(g, (x, 2.49, 0), (0.03, 0.05, 0.05), "blanco", bisel=0.005)
+
+
+material("pantalla", (0.9, 0.82, 0.66), rugosidad=0.95, doble=True)
+
+
+def lampara_tela(g):
+    tubo(g, (0, 2.42, 0), 0.55, "metal_oscuro", r=0.004)
+    cilindro(g, (0, 2.68, 0), 0.05, 0.02, "metal_oscuro", lados=16)
+    cilindro(g, (0, 2.05, 0), 0.22, 0.22, "pantalla", r2=0.2, lados=32, tapas=False)
+    caja(g, (0, 2.06, 0), (0.06, 0.06, 0.06), col((0.98, 0.96, 0.9), 0.3), bisel=0.025)        # la bombilla
+
+
+def franja_antideslizante(g):
+    caja(g, (0, 0.003, 0), (0.8, 0.006, 0.5), col((0.45, 0.47, 0.5), 0.95), bisel=0.002)
+    for z in (-0.2, 0.2):
+        caja(g, (0, 0.0045, z), (0.8, 0.007, 0.04), col((0.85, 0.75, 0.3), 0.8))
+
+
+def felpudo(g):
+    caja(g, (0, 0.006, 0), (0.8, 0.012, 0.5), col((0.45, 0.36, 0.25), 0.95), bisel=0.005)
+    caja(g, (0, 0.007, 0), (0.7, 0.013, 0.4), "mimbre")
+
+
+def alcohol_gel(g):
+    caja(g, (0.12, 1.15, 0.05), (0.12, 0.22, 0.1), "blanco", bisel=0.02, seg=3)
+    caja(g, (0.12, 1.02, 0.08), (0.06, 0.03, 0.04), "metal", bisel=0.008)
+    caja(g, (0.12, 1.2, 0.101), (0.07, 0.07, 0.002), "celeste")
+    caja(g, (-0.1, 1.55, 0.005), (0.34, 0.24, 0.01), "loza", bisel=0.003)                    # el cartel
+    caja(g, (-0.1, 1.645, 0.006), (0.34, 0.05, 0.012), "celeste")
+    for i in range(3):
+        caja(g, (-0.12, 1.57 - i * 0.04, 0.006), (0.24 - i * 0.05, 0.012, 0.012), "metal_oscuro")
+
+
+def ganchos_bufanda(g):
+    caja(g, (0, 1.6, 0.0125), (0.55, 0.08, 0.025), "madera", bisel=0.006)
+    for x in (-0.18, 0.0, 0.18):
+        tubo(g, (x, 1.6, 0.05), 0.06, "metal", eje="z", r=0.008)
+        esfera(g, (x, 1.6, 0.08), 0.012, "metal")
+    caja(g, (-0.18, 1.28, 0.06), (0.12, 0.65, 0.03), col((0.62, 0.3, 0.28), 0.95), bisel=0.01)   # la bufanda
+    caja(g, (0.12, 1.36, 0.07), (0.3, 0.38, 0.06), "tela", bisel=0.025, seg=3)                    # la bolsa de tela
+    tubo(g, (0.12, 1.55, 0.07), 0.2, "tela", r=0.008, rot=girar_z(0.3))
+
+
+def pasamanos(g):
+    cilindro(g, (0, 0.9, 0.07), 0.025, 2.7, "metal", eje="x", lados=16)
+    for x in (-1.2, -0.4, 0.4, 1.2):
+        tubo(g, (x, 0.9, 0.03), 0.06, "metal_oscuro", eje="z", r=0.012)
+        cilindro(g, (x, 0.9, 0.005), 0.03, 0.01, "metal_oscuro", eje="z", lados=16)
+
+
+def cuadros_paisaje(g):
+    # paisajes de casa, sin soles, lunas, hojas ni gotas (las pistas del puzle 1)
+    for i in range(2):
+        x = -0.6 + i * 1.2
+        caja(g, (x, 1.5, 0.012), (0.44, 0.34, 0.024), "madera", bisel=0.006)
+        caja(g, (x, 1.56, 0.025), (0.38, 0.14, 0.004), col((0.62, 0.72, 0.78), 0.6))           # el cielo
+        caja(g, (x, 1.43, 0.025), (0.38, 0.12, 0.004), col([(0.48, 0.56, 0.4), (0.56, 0.5, 0.42)][i], 0.6))
+        caja(g, (x + 0.06, 1.48, 0.026), (0.2, 0.04, 0.004), col([(0.4, 0.48, 0.34), (0.48, 0.42, 0.36)][i], 0.6),
+             rot=girar_z(0.1))                                                                    # una colina
+
+
+def gabinetes_altos(g):
+    caja(g, (0, 1.85, 0.175), (2.0, 0.7, 0.35), "blanco", bisel=0.008)
+    for x in (-0.75, -0.25, 0.25, 0.75):
+        caja(g, (x, 1.85, 0.351), (0.48, 0.66, 0.008), "blanco", bisel=0.003)
+        caja(g, (x, 2.05, 0.357), (0.2, 0.06, 0.004), "celeste")                                 # los rótulos
+        tubo(g, (x + 0.18 * (1 if x < 0 else -1), 1.62, 0.365), 0.1, "metal", r=0.006)
+
+
+def repisa_frascos(g):
+    caja(g, (0, 1.5, 0.125), (2.0, 0.03, 0.25), "madera", bisel=0.006)
+    for x in (-0.8, 0.8):
+        caja(g, (x, 1.45, 0.02), (0.03, 0.1, 0.04), "metal_oscuro")
+    colores = [(0.74, 0.62, 0.48), (0.6, 0.35, 0.28), LOZA, (0.45, 0.55, 0.4)]
+    for i in range(7):
+        alto = 0.14 + 0.03 * (i % 3)
+        cilindro(g, (-0.85 + i * 0.28, 1.515 + alto / 2, 0.12), 0.05, alto, "vidrio", lados=16)
+        cilindro(g, (-0.85 + i * 0.28, 1.515 + alto * 0.35, 0.12), 0.045, alto * 0.7, col(colores[i % 4], 0.8), lados=16)
+        cilindro(g, (-0.85 + i * 0.28, 1.52 + alto, 0.12), 0.052, 0.02, "metal", lados=16)       # la tapa
+    cilindro(g, (0, 2.0, 0.12), 0.01, 1.6, "metal", eje="x", lados=10)   # más arriba que los frascos
+    for x in (-0.5, 0.0, 0.5):   # ollas colgadas
+        tubo(g, (x, 1.96, 0.12), 0.08, "metal", r=0.004)
+        cilindro(g, (x, 1.86, 0.12), 0.1, 0.12, "metal_oscuro", lados=20)
+        tubo(g, (x + 0.15, 1.9, 0.12), 0.12, "metal_oscuro", eje="x", r=0.008)
+
+
+def toallas_guantes(g):
+    caja(g, (0.15, 1.3, 0.06), (0.3, 0.36, 0.12), "blanco", bisel=0.015)
+    caja(g, (0.15, 1.13, 0.12), (0.18, 0.04, 0.02), "loza", bisel=0.008)                       # la toalla que asoma
+    caja(g, (-0.2, 0.95, 0.06), (0.26, 0.01, 0.12), "metal")
+    caja(g, (-0.2, 1.01, 0.06), (0.24, 0.12, 0.1), "celeste", bisel=0.008)                     # la caja de guantes
+    caja(g, (-0.2, 1.07, 0.06), (0.12, 0.006, 0.05), col((0.95, 0.95, 0.95), 0.9), bisel=0.002)
+
+
+def repasadores(g):
+    cilindro(g, (0, 1.2, 0.05), 0.01, 0.6, "metal", eje="x", lados=10)
+    for x in (-0.3, 0.3):
+        tubo(g, (x, 1.2, 0.025), 0.05, "metal", eje="z", r=0.008)
+    for i in range(2):
+        caja(g, (-0.15 + i * 0.25, 1.04, 0.055), (0.2, 0.33, 0.012), col([(0.75, 0.42, 0.35), LOZA][i], 0.95), bisel=0.004)
+        cilindro(g, (-0.15 + i * 0.25, 1.2, 0.055), 0.016, 0.2, col([(0.75, 0.42, 0.35), LOZA][i], 0.95), eje="x", lados=10)
+    tubo(g, (0.3, 1.55, 0.025), 0.05, "metal", eje="z", r=0.01)
+    caja(g, (0.3, 1.24, 0.05), (0.3, 0.6, 0.02), "tela_verde", bisel=0.008)                    # el delantal
+
+
+def barra_jabon(g):
+    cilindro(g, (-0.1, 0.9, 0.07), 0.02, 0.6, "metal", eje="x", lados=14)
+    for x in (-0.38, 0.18):
+        tubo(g, (x, 0.9, 0.035), 0.07, "metal_oscuro", eje="z", r=0.014)
+    caja(g, (0.35, 1.2, 0.045), (0.1, 0.18, 0.09), "blanco", bisel=0.02, seg=3)               # el jabón
+    caja(g, (0.35, 1.09, 0.07), (0.04, 0.02, 0.03), "metal")
+
+
+def toallero(g):
+    cilindro(g, (0, 1.2, 0.07), 0.012, 0.6, "metal", eje="x", lados=12)
+    for x in (-0.3, 0.3):
+        tubo(g, (x, 1.2, 0.035), 0.07, "metal", eje="z", r=0.01)
+    caja(g, (0.02, 1.0, 0.08), (0.42, 0.42, 0.025), col((0.5, 0.62, 0.66), 0.95), bisel=0.01)
+    cilindro(g, (0.02, 1.2, 0.07), 0.022, 0.42, col((0.5, 0.62, 0.66), 0.95), eje="x", lados=12)
+
+
+def alfombrita(g):
+    caja(g, (0, 0.006, 0), (0.7, 0.012, 0.45), col((0.55, 0.65, 0.62), 0.95), bisel=0.005)
+
+
+def negatoscopio(g):
+    caja(g, (0, 1.55, 0.04), (0.8, 0.55, 0.08), "blanco", bisel=0.012)
+    caja(g, (0, 1.57, 0.081), (0.7, 0.42, 0.004), col((0.72, 0.76, 0.78), 0.2))               # el vidrio, apagado
+    caja(g, (0, 1.57, 0.084), (0.006, 0.42, 0.004), "metal_oscuro")
+    for x in (-0.3, 0.3):
+        caja(g, (x, 1.79, 0.084), (0.06, 0.02, 0.006), "metal")                                 # las pinzas
+    cilindro(g, (0.33, 1.32, 0.085), 0.012, 0.01, col((0.4, 0.6, 0.4), 0.3), eje="z", lados=12)
+
+
+def repisa_libros(g):
+    caja(g, (0, 1.55, 0.11), (1.0, 0.03, 0.22), "madera", bisel=0.006)
+    for x in (-0.4, 0.4):
+        caja(g, (x, 1.5, 0.02), (0.03, 0.08, 0.04), "metal_oscuro")
+    for i in range(8):
+        alto = 0.2 + 0.04 * ((i * 5) % 3)
+        caja(g, (-0.4 + i * 0.06, 1.565 + alto / 2, 0.1), (0.05, alto, 0.17), col(LIBROS[i % 4], 0.8), bisel=0.004)
+    cilindro(g, (0.35, 1.62, 0.1), 0.04, 0.11, col((0.3, 0.38, 0.5), 0.5), lados=14)          # el vaso de lápices
+    for x in (0.33, 0.36):
+        tubo(g, (x, 1.7, 0.1), 0.16, col((0.85, 0.75, 0.3), 0.6), r=0.004)
+
+
+def panel_cabecera(g):
+    caja(g, (0, 1.45, 0.035), (0.55, 0.2, 0.07), "blanco", bisel=0.012)
+    cilindro(g, (-0.15, 1.42, 0.09), 0.03, 0.06, col((0.45, 0.62, 0.45), 0.4), eje="z", lados=14)   # la toma de oxígeno
+    for x in (0.08, 0.2):
+        caja(g, (x, 1.45, 0.073), (0.08, 0.08, 0.012), "metal", bisel=0.004)
+        caja(g, (x, 1.45, 0.08), (0.03, 0.02, 0.006), "metal_oscuro")
+    caja(g, (0, 1.62, 0.04), (0.14, 0.05, 0.08), col((0.95, 0.95, 0.9), 0.3), bisel=0.012)   # la luz de cabecera
+
+
+def repisa_radio(g):
+    caja(g, (0, 1.3, 0.11), (0.55, 0.03, 0.22), "madera", bisel=0.006)
+    caja(g, (-0.05, 1.4, 0.09), (0.3, 0.17, 0.12), "madera_oscura", bisel=0.015)              # la radio
+    caja(g, (-0.1, 1.4, 0.151), (0.12, 0.1, 0.004), "mimbre")
+    for x in (0.05, 0.08):
+        cilindro(g, (x, 1.42, 0.155), 0.015, 0.015, "metal_oscuro", eje="z", lados=14)
+    tubo(g, (0.05, 1.6, 0.06), 0.3, "metal", r=0.003, rot=girar_z(-0.4))
+
+
+def alfombra(g):
+    caja(g, (0, 0.006, 0), (1.4, 0.012, 0.7), col((0.5, 0.36, 0.34), 0.95), bisel=0.005)
+    caja(g, (0, 0.007, 0), (1.25, 0.013, 0.55), col((0.6, 0.46, 0.4), 0.95), bisel=0.005)
+    caja(g, (0, 0.0075, 0), (0.6, 0.014, 0.25), col((0.5, 0.36, 0.34), 0.95), bisel=0.005)
+
+
+def cartel_espera(g):
+    caja(g, (0, 2.05, 0.01), (0.9, 0.28, 0.02), "blanco", bisel=0.004)                       # «Sala de espera»
+    caja(g, (0, 2.155, 0.021), (0.9, 0.07, 0.004), "celeste")
+    caja(g, (0, 2.02, 0.021), (0.6, 0.035, 0.004), "metal_oscuro")
+    caja(g, (0, 1.7, 0.01), (0.42, 0.16, 0.02), "loza", bisel=0.004)                         # «Silencio, por favor»
+    caja(g, (0, 1.7, 0.021), (0.3, 0.025, 0.004), "metal_oscuro")
+
+
+def ganchos_paraguas(g):
+    caja(g, (0, 1.6, 0.0125), (0.7, 0.08, 0.025), "madera", bisel=0.006)
+    for x in (-0.25, 0.0, 0.25):
+        tubo(g, (x, 1.6, 0.05), 0.06, "metal", eje="z", r=0.008)
+    negro = col((0.2, 0.22, 0.28), 0.6)
+    cilindro(g, (-0.25, 1.15, 0.07), 0.045, 0.75, negro, r2=0.02, lados=12)                   # el paraguas
+    tubo(g, (-0.25, 1.56, 0.07), 0.1, "madera_oscura", r=0.008)
+    caja(g, (0.12, 1.3, 0.1), (0.3, 0.42, 0.16), col((0.42, 0.36, 0.34), 0.9), bisel=0.05, seg=4)   # la mochila
+    caja(g, (0.12, 1.22, 0.185), (0.22, 0.16, 0.03), col((0.38, 0.32, 0.3), 0.9), bisel=0.012)
+
+
 MUEBLES = [
     mesita_ruedas, mesita_noche, silla_plastico, silla_madera, silla_ropa, portasuero, perchero,
     armario_metal, comoda, cama_casa, sillon_acompanante, baul,
@@ -801,6 +1284,15 @@ MUEBLES = [
     lavamanos_hospital, lavamanos_casa, inodoro, inodoro_barras,
     archivador, librero, camilla, sillon, silla_escritorio, lampara_exploracion,
     banca_espera, zapatero, estante_insumos, cajas_ropa,
+    # el segundo piso
+    estantes_metal, cajas_mudanza, sillas_apiladas, bicicleta, cajas_insumos, maleta_cajas, colchones, sillon_tapado,
+    cajas_navidad, banera_barandas, banera_cortina, silla_ducha, cesto_ropa, planta_plastico,
+    mesa_domino, mesita_revistas, estante_juegos, canasto_mantas,
+    cama_sin_sabanas, cama_huespedes, maleta_abierta, tabla_planchar, biombo, maquina_coser,
+    # los detalles
+    tubo_fluorescente, lampara_tela, franja_antideslizante, felpudo, alcohol_gel, ganchos_bufanda, pasamanos,
+    cuadros_paisaje, gabinetes_altos, repisa_frascos, toallas_guantes, repasadores, barra_jabon, toallero,
+    alfombrita, negatoscopio, repisa_libros, panel_cabecera, repisa_radio, alfombra, cartel_espera, ganchos_paraguas,
 ]
 
 for armar in MUEBLES:
