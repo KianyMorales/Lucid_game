@@ -143,12 +143,13 @@ func _crear_cuadro() -> Node3D:
 	var nodo := Node3D.new()
 	nodo.name = "cuadro"
 	add_child(nodo)
-	_caja(nodo, Vector3(TAMANO.x, TAMANO.y, 0.03), Vector3.ZERO, Color(0.82, 0.8, 0.76))           # marco
-	_caja(nodo, Vector3(0.8, 0.28, 0.01), Vector3(0, 0.13, 0.017), Color(0.66, 0.8, 0.88))       # cielo
-	_caja(nodo, Vector3(0.8, 0.12, 0.01), Vector3(0, -0.07, 0.017), Color(0.42, 0.6, 0.72))      # mar
-	_caja(nodo, Vector3(0.8, 0.15, 0.01), Vector3(0, -0.2, 0.017), Color(0.62, 0.66, 0.5))       # loma
-	var sol := _caja(nodo, Vector3(0.07, 0.07, 0.01), Vector3(0.24, 0.17, 0.019), Color(0.98, 0.92, 0.7))
-	sol.rotation.z = PI / 4
+	if not Modelos.poner(nodo, "cuadro_movil"):   # en 3D (objetos.glb); si no está, con cajas
+		_caja(nodo, Vector3(TAMANO.x, TAMANO.y, 0.03), Vector3.ZERO, Color(0.82, 0.8, 0.76))           # marco
+		_caja(nodo, Vector3(0.8, 0.28, 0.01), Vector3(0, 0.13, 0.017), Color(0.66, 0.8, 0.88))       # cielo
+		_caja(nodo, Vector3(0.8, 0.12, 0.01), Vector3(0, -0.07, 0.017), Color(0.42, 0.6, 0.72))      # mar
+		_caja(nodo, Vector3(0.8, 0.15, 0.01), Vector3(0, -0.2, 0.017), Color(0.62, 0.66, 0.5))       # loma
+		var sol := _caja(nodo, Vector3(0.07, 0.07, 0.01), Vector3(0.24, 0.17, 0.019), Color(0.98, 0.92, 0.7))
+		sol.rotation.z = PI / 4
 	# el vidrio, donde puede aparecer el Compañero (puzle 4)
 	vidrio = load("res://escenas/superficie.tscn").instantiate()
 	vidrio.name = "vidrio_cuadro"

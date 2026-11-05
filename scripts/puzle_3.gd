@@ -171,9 +171,10 @@ func _crear_rejilla(lado: String) -> StaticBody3D:
 	forma.shape = BoxShape3D.new()
 	forma.shape.size = Vector3(0.42, 0.26, 0.06)
 	rejilla.add_child(forma)
-	_caja(rejilla, Vector3(0.4, 0.24, 0.015), Vector3(0, 0, 0.008), Color(0.12, 0.12, 0.13))   # el hueco oscuro
-	for i in 6:   # las tablillas
-		_caja(rejilla, Vector3(0.38, 0.012, 0.02), Vector3(0, -0.095 + i * 0.038, 0.018), Color(0.72, 0.73, 0.74))
+	if not Modelos.poner(rejilla, "rejilla"):   # en 3D (objetos.glb); si no está, con cajas
+		_caja(rejilla, Vector3(0.4, 0.24, 0.015), Vector3(0, 0, 0.008), Color(0.12, 0.12, 0.13))   # el hueco oscuro
+		for i in 6:   # las tablillas
+			_caja(rejilla, Vector3(0.38, 0.012, 0.02), Vector3(0, -0.095 + i * 0.038, 0.018), Color(0.72, 0.73, 0.74))
 	rejilla.presionado.connect(usar_ducto.bind(lado))
 	return rejilla
 

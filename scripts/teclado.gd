@@ -36,6 +36,9 @@ func _crear_cuerpo() -> void:
 	forma.shape = BoxShape3D.new()
 	forma.shape.size = Vector3(0.2, 0.26, 0.06)
 	add_child(forma)
+	if Modelos.poner(self, "teclado"):   # en 3D (objetos.glb); si no está, con cajas
+		_poner_cartel()
+		return
 	var malla := MeshInstance3D.new()
 	malla.mesh = BoxMesh.new()
 	malla.mesh.size = Vector3(0.14, 0.2, 0.03)
@@ -52,6 +55,10 @@ func _crear_cuerpo() -> void:
 		tecla.mesh.material = claro
 		tecla.position = Vector3(-0.038 + 0.038 * (i % 3), 0.03 - 0.035 * floori(i / 3.0), 0.018)
 		add_child(tecla)
+	_poner_cartel()
+
+
+func _poner_cartel() -> void:
 	var cartel := Label3D.new()
 	cartel.text = cartel_texto
 	cartel.font_size = 24

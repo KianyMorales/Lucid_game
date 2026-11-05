@@ -1444,8 +1444,406 @@ def silla_celular(g):
     otro(g, silla_madera, giro=180)
 
 
+# ------------------------------------------------------------------
+# los objetos, parte 2 (05/11/2026): platos, cartas, el candado, las rejillas,
+# el cuarto de TV, el recuerdo, los detalles del hogar y el cuadro que cambia
+# de lugar. Mismo origen y mismas medidas que sus cajas en cada script.
+# ------------------------------------------------------------------
+
+def torno(g, c, perfil, mat, lados=24, liso=True):
+    """Una pieza redonda: el perfil (radio, alto) gira alrededor del eje y."""
+    bm = bmesh.new()
+    anillos = []
+    for r, y in perfil:
+        if r < 1e-5:
+            anillos.append([bm.verts.new((0.0, y, 0.0))])
+        else:
+            anillos.append([bm.verts.new((r * math.cos(math.tau * k / lados), y, r * math.sin(math.tau * k / lados)))
+                            for k in range(lados)])
+    for a, b in zip(anillos, anillos[1:]):
+        if len(a) == 1 and len(b) == 1:
+            continue
+        for k in range(lados):
+            k2 = (k + 1) % lados
+            if len(a) == 1:
+                bm.faces.new((a[0], b[k2], b[k]))
+            elif len(b) == 1:
+                bm.faces.new((a[k], a[k2], b[0]))
+            else:
+                bm.faces.new((a[k], a[k2], b[k2], b[k]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return pieza(bm, mat, g, c, liso=liso)
+
+
+def plato(g):
+    # un plato hondo de loza; el color lo pone capa_real.gd (más amarillento si es viejo)
+    torno(g, (0, 0, 0), [(0, 0.0), (0.038, 0.0), (0.042, 0.002), (0.046, 0.004), (0.06, 0.012), (0.063, 0.014),
+                         (0.062, 0.0152), (0.058, 0.0135), (0.046, 0.0065), (0.04, 0.0055), (0, 0.0055)],
+          col(LOZA, 0.25), lados=32)
+
+
+def carta(g):
+    papel = col((0.9, 0.87, 0.78), 0.85)
+    caja(g, (0, 0, 0), (0.16, 0.003, 0.11), papel, bisel=0.001)
+    pliegue = col((0.8, 0.77, 0.68), 0.85)
+    for lado in (-1, 1):   # la solapa del sobre, en V
+        caja(g, (0.04 * lado, 0.0017, -0.022), (0.094, 0.0004, 0.0025), pliegue, rot=girar_y(0.6 * lado))
+    caja(g, (0.055, 0.002, -0.03), (0.025, 0.001, 0.02), col((0.45, 0.25, 0.25), 0.7))          # el sello
+    caja(g, (0.055, 0.0026, -0.03), (0.018, 0.0004, 0.013), col((0.62, 0.42, 0.38), 0.7))
+    tinta = col((0.35, 0.35, 0.4), 0.8)
+    for i, largo in enumerate((0.07, 0.06, 0.045)):   # la dirección
+        caja(g, (-0.01 - (0.07 - largo) / 2, 0.002, 0.01 + i * 0.012), (largo, 0.0006, 0.004), tinta)
+
+
+def olla(g):
+    # el origen en el centro (como el cilindro que reemplaza)
+    metal = col((0.42, 0.43, 0.45), 0.4, 0.7)
+    torno(g, (0, -0.07, 0), [(0, 0.0), (0.112, 0.0), (0.12, 0.006), (0.125, 0.02), (0.13, 0.12), (0.134, 0.124),
+                             (0.13, 0.127), (0.124, 0.124), (0.124, 0.02), (0, 0.02)], metal, lados=32)
+    torno(g, (0, 0.055, 0), [(0.132, 0.0), (0.12, 0.008), (0.06, 0.018), (0.0, 0.02)], metal, lados=32)   # la tapa
+    cilindro(g, (0, 0.082, 0), 0.018, 0.016, col((0.15, 0.15, 0.16), 0.6), lados=16)           # la perilla
+    for lado in (-1, 1):
+        caja(g, (0.15 * lado, 0.035, 0), (0.04, 0.014, 0.05), col((0.15, 0.15, 0.16), 0.6), bisel=0.005)
+
+
+def taza_sucia(g):
+    # el origen en el centro (como el cilindro que reemplaza)
+    if "taza_sucia" not in MATS:
+        material("taza_sucia", (0.7, 0.68, 0.62), rugosidad=0.35, doble=True)
+    torno(g, (0, -0.045, 0), [(0, 0.0), (0.034, 0.0), (0.036, 0.004), (0.04, 0.09), (0.037, 0.09), (0.033, 0.006),
+                              (0, 0.006)], "taza_sucia", lados=24)
+    cilindro(g, (0, -0.03, 0), 0.032, 0.002, col((0.32, 0.22, 0.14), 0.3), lados=20)          # el resto de café seco
+    for k in range(11):
+        a = math.pi * (k / 10.0 - 0.5)
+        cilindro(g, (0.045 + 0.018 * math.cos(a), 0.02 * math.sin(a), 0), 0.006, 0.007, "taza_sucia",
+                 lados=8, tapas=False, rot=girar_z(a))
+
+
+def teclado(g):
+    # la cajita de los códigos (puzles 1, 3 y 6), mira hacia +z
+    caja(g, (0, 0, -0.012), (0.17, 0.23, 0.008), col((0.55, 0.56, 0.58), 0.4, 0.6), bisel=0.003)   # la placa en la pared
+    caja(g, (0, 0, 0), (0.14, 0.2, 0.03), col((0.25, 0.27, 0.3), 0.45, 0.3), bisel=0.008)
+    caja(g, (0, 0.075, 0.0152), (0.11, 0.032, 0.002), col((0.1, 0.12, 0.13), 0.2))                 # donde va el cartel
+    tecla = col((0.8, 0.8, 0.78), 0.5)
+    for i in range(12):
+        caja(g, (-0.038 + 0.038 * (i % 3), 0.03 - 0.035 * (i // 3), 0.017), (0.03, 0.025, 0.008), tecla, bisel=0.003)
+    for x in (-0.072, 0.072):   # los tornillos
+        for y in (-0.105, 0.105):
+            cilindro(g, (x, y, -0.007), 0.004, 0.003, "metal", eje="z", lados=10)
+
+
+def rejilla(g):
+    # la rejilla suelta del ducto (puzle 3), mira hacia +z; le falta un tornillo
+    caja(g, (0, 0, 0.004), (0.4, 0.24, 0.008), col((0.06, 0.06, 0.07), 0.9))                         # el hueco oscuro
+    marco = col((0.72, 0.73, 0.74), 0.45, 0.4)
+    caja(g, (0, 0.118, 0.016), (0.42, 0.024, 0.016), marco, bisel=0.003)
+    caja(g, (0, -0.118, 0.016), (0.42, 0.024, 0.016), marco, bisel=0.003)
+    caja(g, (0.198, 0, 0.016), (0.024, 0.26, 0.016), marco, bisel=0.003)
+    caja(g, (-0.198, 0, 0.016), (0.024, 0.26, 0.016), marco, bisel=0.003)
+    for i in range(6):   # las tablillas, inclinadas
+        caja(g, (0, -0.095 + i * 0.038, 0.016), (0.372, 0.03, 0.003), marco, rot=inclinar_x(-0.7))
+    for x, y in ((-0.198, 0.118), (0.198, 0.118), (-0.198, -0.118)):
+        cilindro(g, (x, y, 0.025), 0.005, 0.003, "metal_oscuro", eje="z", lados=10)
+    cilindro(g, (0.198, -0.118, 0.025), 0.003, 0.003, col((0.05, 0.05, 0.05)), eje="z", lados=8)  # el agujero vacío
+
+
+# --- el cuarto de TV ---
+
+material("tela_sofa_tv", tex=tex_tela("objeto_tela_sofa_tv", (0.42, 0.44, 0.47)), escala=0.8, rugosidad=0.95)
+material("cobija_tv", tex=tex_tela("objeto_cobija_tv", (0.38, 0.47, 0.4), trama=60, fuerza=0.25), escala=0.6,
+         rugosidad=0.95)
+MATS["cobija_tv_doble"] = MATS["cobija_tv"].copy()   # la misma tela, vista de los dos lados
+MATS["cobija_tv_doble"].use_backface_culling = False
+MATS["cobija_tv_doble"].name = "cobija_tv_doble"
+ESCALA["cobija_tv_doble"] = 0.6
+
+
+def sofa_tv(g):
+    # contra la pared norte, mirando a la tele: el respaldo hacia -z
+    tela = "tela_sofa_tv"
+    caja(g, (0, 0.13, 0), (1.96, 0.2, 0.8), tela, bisel=0.02)                                        # la base
+    for x in (-0.42, 0.42):
+        caja(g, (x, 0.32, 0.06), (0.82, 0.16, 0.66), tela, bisel=0.05, seg=3)                       # el asiento
+        caja(g, (x, 0.62, -0.3), (0.82, 0.42, 0.2), tela, bisel=0.06, seg=3, rot=inclinar_x(-0.12))   # el respaldo
+    for x in (-0.92, 0.92):
+        caja(g, (x, 0.4, 0), (0.17, 0.34, 0.85), tela, bisel=0.06, seg=3)                            # los brazos
+    for x in (-0.9, 0.9):
+        for z in (-0.34, 0.34):
+            cilindro(g, (x, 0.02, z), 0.02, 0.04, "madera_oscura", lados=10)
+    # la cobija: una tela arrugada sobre el asiento, que cae por delante
+    verts, caras = [], []
+    filas, cols = 14, 22
+    for i in range(filas + 1):
+        v = i / filas                                   # de atrás (0) hacia adelante (1)
+        for j in range(cols + 1):
+            u = j / cols
+            x = -0.45 + 1.25 * u
+            z = -0.2 + 0.62 * v
+            y = 0.445 + 0.025 * math.sin(u * 17.0 + v * 3.0) * math.cos(v * 9.0 + u * 4.0)
+            y += 0.11 * math.exp(-((x - 0.5) ** 2 + (z - 0.08) ** 2) / 0.03)   # un bulto, donde quedó amontonada
+            if v > 0.75:                                # cae por el borde del asiento
+                caida = (v - 0.75) / 0.25
+                z = -0.2 + 0.62 * 0.75 + 0.06 * caida
+                y -= 0.22 * caida * (0.6 + 0.4 * math.sin(u * 9.0))
+            verts.append((x, y, z))
+    for i in range(filas):
+        for j in range(cols):
+            a = i * (cols + 1) + j
+            caras.append((a, a + 1, a + cols + 2, a + cols + 1))
+    malla(g, verts, caras, "cobija_tv_doble", liso=True)
+    # la almohada, en un brazo
+    caja(g, (-0.6, 0.5, -0.08), (0.5, 0.14, 0.34), col((0.88, 0.87, 0.84), 0.95), bisel=0.06, seg=4,
+         rot=girar_y(0.2) @ girar_z(-0.3))
+
+
+def mueble_tele(g):
+    # un mueble bajo de madera debajo de la tele; el frente hacia -z (hacia el cuarto)
+    caja(g, (0, 0.27, 0), (1.4, 0.42, 0.4), "madera", bisel=0.008)
+    caja(g, (0, 0.495, 0), (1.42, 0.03, 0.42), "madera", bisel=0.006)
+    for x in (-0.35, 0.35):
+        caja(g, (x, 0.27, -0.2), (0.66, 0.36, 0.01), "madera_oscura", bisel=0.003)                     # las puertas
+        caja(g, (x + (0.25 if x < 0 else -0.25), 0.3, -0.21), (0.012, 0.08, 0.012), "metal", bisel=0.003)
+    for x in (-0.64, 0.64):
+        for z in (-0.16, 0.16):
+            cilindro(g, (x, 0.03, z), 0.018, 0.06, "metal_oscuro", lados=10)
+
+
+def marco_tele(g):
+    # el marco negro alrededor de la pantalla (pantalla_tv); la pared queda hacia +z
+    negro = col((0.06, 0.06, 0.07), 0.35)
+    caja(g, (0, 0.33, 0), (1.04, 0.04, 0.05), negro, bisel=0.008)
+    caja(g, (0, -0.34, 0), (1.04, 0.06, 0.05), negro, bisel=0.008)
+    for x in (-0.5, 0.5):
+        caja(g, (x, 0, 0), (0.04, 0.7, 0.05), negro, bisel=0.008)
+    caja(g, (0, 0, 0.036), (0.94, 0.62, 0.024), negro, bisel=0.01)                                     # la espalda
+    caja(g, (0, 0, 0.065), (0.3, 0.2, 0.04), "metal_oscuro")                                           # el soporte
+    cilindro(g, (0.42, -0.34, -0.026), 0.004, 0.002, col((0.3, 0.35, 0.4), 0.3), eje="z", lados=8)    # la lucecita, apagada
+
+
+def libros_tv(g):
+    colores = [(0.55, 0.3, 0.28), (0.3, 0.38, 0.5), (0.62, 0.55, 0.38), (0.35, 0.45, 0.36), (0.5, 0.48, 0.45)]
+    hojas = col((0.9, 0.87, 0.78), 0.9)
+    for pila in range(3):
+        alto = 0.0
+        for i in range(4 + pila):
+            grosor = 0.035 + 0.01 * ((i + pila) % 3)
+            c = (-0.27 + pila * 0.27, alto + grosor / 2.0, 0.02 * (i % 2))
+            giro = girar_y(0.12 * ((i + pila) % 3) - 0.1)
+            tapa = col(colores[(i + pila) % len(colores)], 0.7)
+            caja(g, (0, 0, 0), (0.24, grosor, 0.17), tapa, bisel=0.002, m=(Vector(c), 0.0, giro))
+            # las hojas, un poco afuera del lomo por el frente
+            caja(g, (0.004, 0, 0), (0.236, grosor - 0.006, 0.172), hojas, m=(Vector(c), 0.0, giro))
+            alto += grosor
+
+
+def enchufe(g):
+    # en la pared este del cuarto: el frente hacia -x
+    caja(g, (0, 0, 0), (0.015, 0.11, 0.07), col((0.93, 0.93, 0.91), 0.4), bisel=0.004)
+    for y in (0.025, -0.025):
+        cilindro(g, (-0.0072, y, 0), 0.016, 0.002, col((0.86, 0.86, 0.84), 0.4), eje="x", lados=20)
+        for z in (-0.006, 0.006):
+            cilindro(g, (-0.0082, y, z), 0.0025, 0.002, col((0.1, 0.1, 0.1)), eje="x", lados=8)
+
+
+# --- el recuerdo ---
+
+def silla_abrigo(g):
+    # la silla del comedor con el abrigo colgado del respaldo (hacia -z)
+    otro(g, silla_madera)
+    abrigo = col((0.32, 0.36, 0.42), 0.9)
+    esfera(g, (0, 0.8, -0.2), 0.2, abrigo, escala=(1.2, 0.35, 0.35), seg=16)                          # sobre el respaldo
+    caja(g, (0, 0.6, -0.235), (0.44, 0.42, 0.035), abrigo, bisel=0.015, rot=inclinar_x(0.06))          # cae por detrás
+    caja(g, (0, 0.66, -0.165), (0.4, 0.3, 0.03), abrigo, bisel=0.012)                                   # y por delante
+    for x in (-0.24, 0.24):
+        caja(g, (x, 0.55, -0.21), (0.08, 0.38, 0.07), abrigo, bisel=0.03, seg=3, rot=girar_z(0.05 if x > 0 else -0.05))
+    for y in (0.72, 0.64):
+        cilindro(g, (0.04, y, -0.148), 0.007, 0.004, col((0.15, 0.14, 0.13), 0.5), eje="z", lados=10)
+
+
+def bolsa_compras(g):
+    papel = col((0.72, 0.6, 0.42), 0.9)
+    caja(g, (0, 0.16, 0), (0.28, 0.32, 0.18), papel, bisel=0.006)
+    caja(g, (0, 0.33, 0), (0.285, 0.03, 0.185), col((0.66, 0.54, 0.37), 0.9), bisel=0.008)              # el borde doblado
+    cilindro(g, (-0.06, 0.38, 0.02), 0.03, 0.34, col((0.78, 0.58, 0.32), 0.9), lados=12,
+             rot=girar_z(0.25) @ inclinar_x(0.1))                                                       # el pan
+    for k in range(3):                                                                                  # unas hojas verdes
+        esfera(g, (0.06 + 0.02 * k, 0.36 + 0.02 * (k % 2), -0.03 + 0.03 * k), 0.05, col((0.36, 0.52, 0.3), 0.8),
+               escala=(1.0, 0.7, 0.8), seg=10)
+    cilindro(g, (0.08, 0.38, 0.05), 0.022, 0.16, col((0.5, 0.62, 0.55), 0.2), lados=14)                # una botella
+    cilindro(g, (0.08, 0.48, 0.05), 0.009, 0.05, col((0.5, 0.62, 0.55), 0.2), lados=10)
+
+
+def perchero_abrigo(g):
+    madera = col((0.35, 0.3, 0.25), 0.6)
+    cilindro(g, (0, 0.85, 0), 0.02, 1.7, madera, lados=12)
+    esfera(g, (0, 1.72, 0), 0.03, madera, seg=12)
+    for k in range(4):   # las patas y los ganchos
+        a = k * math.tau / 4 + 0.4
+        caja(g, (math.cos(a) * 0.16, 0.03, math.sin(a) * 0.16), (0.32, 0.03, 0.035), madera, bisel=0.008, rot=girar_y(-a))
+        cilindro(g, (math.cos(a) * 0.08, 1.6, math.sin(a) * 0.08), 0.01, 0.14, madera, lados=8,
+                 rot=girar_y(-a) @ girar_z(-1.0))
+    abrigo = col((0.32, 0.36, 0.42), 0.9)
+    esfera(g, (-0.02, 1.52, 0), 0.12, abrigo, escala=(0.45, 0.4, 1.2), seg=14)                         # los hombros
+    caja(g, (-0.03, 1.2, 0), (0.09, 0.62, 0.36), abrigo, bisel=0.04, seg=3)
+    caja(g, (-0.03, 1.02, 0), (0.1, 0.3, 0.4), abrigo, bisel=0.045, seg=3)
+
+
+# --- los detalles del hogar (aparecen con la lucidez) ---
+
+material("manta_hogar", tex=tex_tela("objeto_manta_hogar", (0.72, 0.42, 0.3), trama=50, fuerza=0.3), escala=0.5,
+         rugosidad=0.95)
+material("pantalla_hogar", (0.95, 0.82, 0.6), rugosidad=0.95, doble=True)
+material("cortina_hogar", (0.45, 0.55, 0.6), rugosidad=0.95, doble=True)
+
+
+def manta_doblada(g):
+    # una manta tejida, doblada, sobre los pies de la cama (el origen en su centro)
+    for i, y in enumerate((0.005, 0.02, 0.035)):   # apenas encima del colchón
+        caja(g, (0.005 * i, y, 0), (0.6 - 0.01 * i, 0.016, 0.88 - 0.01 * i), "manta_hogar", bisel=0.007, seg=2)
+    cilindro(g, (0.3, 0.02, 0), 0.025, 0.86, "manta_hogar", eje="z", lados=12)                         # el doblez
+    for z in (-0.3, 0.0, 0.3):   # rayas claras
+        caja(g, (0, 0.0435, z), (0.6, 0.002, 0.05), col((0.85, 0.65, 0.45), 0.95))
+
+
+def lampara_hogar(g):
+    bronce = col((0.3, 0.28, 0.26), 0.45, 0.5)
+    torno(g, (0, 0, 0), [(0, 0.0), (0.15, 0.0), (0.15, 0.012), (0.12, 0.03), (0.03, 0.04), (0, 0.04)], bronce)
+    cilindro(g, (0, 0.73, 0), 0.012, 1.38, bronce, lados=12)
+    esfera(g, (0, 1.45, 0), 0.03, col((0.98, 0.95, 0.88), 0.2), seg=12)                               # la ampolleta
+    cilindro(g, (0, 1.5, 0), 0.2, 0.28, "pantalla_hogar", r2=0.13, lados=28, tapas=False)
+    for r, y in ((0.2, 1.36), (0.13, 1.64)):   # los bordes de la pantalla
+        torno(g, (0, y, 0), [(r, -0.005), (r + 0.004, 0.0), (r, 0.005)], "pantalla_hogar", lados=28)
+
+
+def alfombra_hogar(g):
+    caja(g, (0, 0.006, 0), (2.2, 0.012, 1.5), col((0.55, 0.3, 0.3), 0.95), bisel=0.005)
+    caja(g, (0, 0.0075, 0), (1.9, 0.013, 1.2), col((0.78, 0.62, 0.42), 0.95), bisel=0.005)
+    caja(g, (0, 0.008, 0), (1.5, 0.0132, 0.8), col((0.72, 0.55, 0.38), 0.95), bisel=0.005)
+    caja(g, (0, 0.0085, 0), (0.5, 0.0135, 0.3), col((0.55, 0.3, 0.3), 0.95), bisel=0.005, rot=girar_y(math.pi / 4))
+    flecos = col((0.85, 0.78, 0.64), 0.95)
+    for lado in (-1, 1):
+        for k in range(30):
+            caja(g, (lado * 1.135, 0.003, -0.72 + k * 0.05), (0.07, 0.004, 0.012), flecos)
+
+
+def cortinas_hogar(g):
+    # a cada lado de la ventana (a lo largo de z), con pliegues y la barra
+    madera = col((0.35, 0.3, 0.25), 0.6)
+    for lado in (-0.85, 0.85):
+        verts, caras = [], []
+        filas, cols = 8, 14
+        for i in range(filas + 1):
+            y = 0.25 + 2.0 * i / filas
+            ancho = 0.35 * (1.15 - 0.15 * i / filas)   # un poco más ancha abajo
+            for j in range(cols + 1):
+                z = lado + (j / cols - 0.5) * ancho
+                verts.append((0.025 * math.sin(j / cols * math.tau * 2.5), y, z))
+        for i in range(filas):
+            for j in range(cols):
+                a = i * (cols + 1) + j
+                caras.append((a, a + 1, a + cols + 2, a + cols + 1))
+        malla(g, verts, caras, "cortina_hogar", liso=True)
+        for j in range(4):   # las argollas
+            torno(g, (0, 2.28, lado - 0.15 + j * 0.1), [(0.02, -0.004), (0.024, 0.0), (0.02, 0.004)], madera, lados=10)
+    cilindro(g, (0, 2.28, 0), 0.015, 2.1, madera, eje="z", lados=12)
+    for z in (-1.06, 1.06):
+        esfera(g, (0, 2.28, z), 0.028, madera, seg=12)
+
+
+# --- el cuadro que cambia de lugar (puzle 4) ---
+
+def tex_cuadro_mar(nombre, w=480, h=330):
+    y, x = grilla(h, w)
+    rgb = mezclar(color((0.66, 0.8, 0.88), (h, w)), color((0.86, 0.9, 0.92), (h, w)), np.clip((0.95 - y) * 1.5, 0, 1))
+    agua = mezclar(color((0.42, 0.6, 0.72), (h, w)), color((0.36, 0.52, 0.64), (h, w)), np.clip((0.5 - y) * 3, 0, 1))
+    mar = y < 0.5
+    rgb[mar] = agua[mar]
+    rgb[y < 0.27 + 0.06 * np.sin(x * 4 + 0.5)] = (0.62, 0.66, 0.5)   # la loma
+    rgb[y < 0.15 + 0.04 * np.sin(x * 7 + 2)] = (0.55, 0.6, 0.44)
+    rgb[np.abs(x - 0.8) + np.abs(y - 0.8) * 0.69 < 0.06] = (0.98, 0.92, 0.7)   # el sol, un rombo como antes
+    rgb *= (0.92 + 0.16 * fbm(h, w, 40, 3))[..., None]   # pinceladas
+    return guardar(nombre, rgb)
+
+
+material("pintura_cuadro_movil", tex=tex_cuadro_mar("objeto_cuadro_movil"), rugosidad=0.8)
+
+
+def cuadro_movil(g):
+    # el marco y la pintura; el vidrio (superficie.gd) va adelante, en z = 0,012
+    caja(g, (0, 0, -0.008), (0.86, 0.61, 0.014), col((0.82, 0.8, 0.76), 0.6))                         # el fondo
+    caja(g, (0, 0, 0.0), (0.8, 0.55, 0.004), "pintura_cuadro_movil", ajuste=True)
+    marco = col((0.82, 0.8, 0.76), 0.55)
+    for y in (0.3, -0.3):
+        caja(g, (0, y, 0.005), (0.9, 0.05, 0.04), marco, bisel=0.01, seg=3)
+    for x in (-0.425, 0.425):
+        caja(g, (x, 0, 0.005), (0.05, 0.65, 0.04), marco, bisel=0.01, seg=3)
+    dorado = col((0.72, 0.62, 0.4), 0.4, 0.6)
+    for y in (0.27, -0.27):   # el filete dorado de adentro
+        caja(g, (0, y, 0.01), (0.81, 0.012, 0.02), dorado)
+    for x in (-0.4, 0.4):
+        caja(g, (x, 0, 0.01), (0.012, 0.55, 0.02), dorado)
+
+
+
+
+# --- el interruptor de la luz (escenarios, 05/11/2026): la placa y la tecla por separado ---
+
+def interruptor_placa(g):
+    # mira hacia +z, como escenas/interruptor.tscn
+    blanco = col((0.95, 0.95, 0.94), 0.35)
+    caja(g, (0, 0, 0), (0.08, 0.12, 0.012), blanco, bisel=0.004, seg=3)
+    caja(g, (0, 0, 0.006), (0.036, 0.06, 0.004), col((0.85, 0.85, 0.83), 0.4))                   # el hueco de la tecla
+    for y in (-0.045, 0.045):
+        cilindro(g, (0, y, 0.0062), 0.003, 0.001, col((0.7, 0.7, 0.7), 0.4, 0.6), eje="z", lados=10)   # los tornillos
+
+
+def interruptor_palanca(g):
+    # la tecla: gira en x (interruptor.gd)
+    # el nodo "palanca" está 2 cm delante de la placa: la tecla queda apenas afuera
+    caja(g, (0, 0, -0.011), (0.03, 0.05, 0.01), col((0.97, 0.97, 0.96), 0.3), bisel=0.003, seg=2)
+
+
+# --- las puertas que se abren (escenarios, 05/11/2026) ---
+# puerta.gd estira la hoja al ancho y alto de cada puerta; los herrajes y las
+# bisagras van aparte, sin estirarse.
+
+def puerta_hoja(g):
+    # 0,88 x 2,09 x 0,05, con el centro en el origen: blanca de hospital, con una
+    # placa de metal abajo (de los dos lados) y el canto un poco redondeado
+    blanco = col((0.94, 0.95, 0.95), 0.4)
+    caja(g, (0, 0, 0), (0.88, 2.09, 0.05), blanco, bisel=0.006, seg=2)
+    for lado in (-1, 1):
+        caja(g, (0, -0.94, lado * 0.0255), (0.84, 0.18, 0.002), col((0.78, 0.79, 0.8), 0.35, 0.7))
+        for y in (-0.6, 0.2):   # dos tableros apenas marcados
+            caja(g, (0, y + 0.2, lado * 0.0252), (0.66, 0.002, 0.002), col((0.86, 0.87, 0.87), 0.4))
+            caja(g, (0, y - 0.3 + 0.2, lado * 0.0252), (0.66, 0.002, 0.002), col((0.86, 0.87, 0.87), 0.4))
+
+
+def puerta_herrajes(g):
+    # la manija de palanca y la placa para empujar, de los dos lados; el origen en el eje de la manija
+    acero = col((0.78, 0.79, 0.8), 0.3, 0.8)
+    for lado in (-1, 1):
+        z = lado * 0.025
+        caja(g, (0, 0.25, z + lado * 0.002), (0.1, 0.3, 0.004), acero, bisel=0.002)                       # la placa
+        cilindro(g, (0, 0, z + lado * 0.004), 0.028, 0.008, acero, eje="z", lados=20)                     # la roseta
+        cilindro(g, (0, 0, z + lado * 0.03), 0.009, 0.05, acero, eje="z", lados=12)
+        caja(g, (-0.055, 0, z + lado * 0.055), (0.12, 0.018, 0.018), acero, bisel=0.006, seg=2)           # la palanca
+        caja(g, (0, -0.06, z + lado * 0.003), (0.03, 0.05, 0.006), acero, bisel=0.002)                    # la cerradura
+        cilindro(g, (0, -0.06, z + lado * 0.0065), 0.007, 0.002, col((0.2, 0.2, 0.2), 0.4), eje="z", lados=10)
+
+
+def puerta_bisagra(g):
+    cilindro(g, (0, 0, 0), 0.01, 0.1, col((0.62, 0.62, 0.6), 0.35, 0.8), lados=12)
+    for y in (-0.05, 0.05):
+        esfera(g, (0, y, 0), 0.01, col((0.62, 0.62, 0.6), 0.35, 0.8), seg=10)
+
 OBJETOS = [cama_hospital, escritorio, batas, taza_vieja, planta_marchita, foto, mesa_cocina,
-           llave_dorada, llave_sala, llave_tv, gancho, celular, silla_celular]
+           llave_dorada, llave_sala, llave_tv, gancho, celular, silla_celular,
+           # la parte 2
+           plato, carta, olla, taza_sucia, teclado, rejilla, sofa_tv, mueble_tele, marco_tele, libros_tv, enchufe,
+           silla_abrigo, bolsa_compras, perchero_abrigo, manta_doblada, lampara_hogar, alfombra_hogar,
+           cortinas_hogar, cuadro_movil, interruptor_placa, interruptor_palanca, puerta_hoja, puerta_herrajes,
+           puerta_bisagra]
 
 
 MUEBLES = [

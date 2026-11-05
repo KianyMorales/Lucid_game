@@ -44,8 +44,8 @@ func _probar() -> void:
 	comprobar(lista.size() == 23, "hay 23 platos, los días desde que salió (%d)" % lista.size())
 	comprobar(lista[0].name == "plato_01" and lista[22].name == "plato_23", "van del plato_01 (el más viejo) al plato_23")
 	comprobar(lista[0].get_child_count() > lista[22].get_child_count(), "el más viejo tiene moho; el más nuevo, no")
-	var loza_vieja: Color = (lista[0].get_child(0) as MeshInstance3D).mesh.material.albedo_color
-	var loza_nueva: Color = (lista[22].get_child(0) as MeshInstance3D).mesh.material.albedo_color
+	var loza_vieja: Color = _material_de(lista[0].get_child(0)).albedo_color
+	var loza_nueva: Color = _material_de(lista[22].get_child(0)).albedo_color
 	comprobar(loza_vieja.get_luminance() < loza_nueva.get_luminance(), "la loza vieja está más amarillenta")
 	var dentro_de_la_mesa := true
 	for plato: Node3D in lista:
@@ -105,3 +105,9 @@ func comprobar(condicion: bool, descripcion: String) -> void:
 	else:
 		fallas += 1
 		print("  FALLA ", descripcion)
+
+
+# El material de la loza: el del modelo en 3D (objetos.glb) o el de su cilindro.
+func _material_de(malla: MeshInstance3D) -> StandardMaterial3D:
+	var propio := malla.get_surface_override_material(0) as StandardMaterial3D
+	return propio if propio else malla.mesh.material as StandardMaterial3D

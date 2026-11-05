@@ -923,6 +923,36 @@ La idea: que LUCID se vea más profesional, frío y misterioso, pero tranquilo, 
 
   Las 28 pruebas pasan (1017 comprobaciones).
 
+### 55. Los objetos en 3D, parte 2: lo que quedaba con cajas
+
+- **Modelos nuevos en `objetos.glb`** (`blender_muebles.py`, con el mismo origen y las mismas medidas que sus cajas; si un modelo falta, el script sigue armándolo con cajas):
+  - **La cocina:** los 23 platos (hondos; la loza de los viejos sigue más amarillenta y los restos y el moho siguen igual), las dos tazas sucias y la olla con tapa.
+  - **La entrada:** las cartas, con la solapa, el sello y la dirección.
+  - **Los puzles:** el teclado de los códigos y candados (puzles 1, 3 y 6) y las dos rejillas del ducto (con un tornillo que falta: es la suelta).
+  - **El cuarto de TV:** el sofá con una cobija arrugada que cae por el borde y la almohada, el mueble de la tele, el marco de la tele, los libros apilados (con sus hojas) y el enchufe.
+  - **El recuerdo:** la silla con el abrigo colgado, las bolsas de compras (con pan, verduras y una botella) y el perchero con el abrigo.
+  - **Los detalles del hogar:** la manta doblada, la lámpara de pie, la alfombra con flecos y las cortinas con pliegues y su barra.
+  - **El cuadro que cambia de lugar:** con marco, filete dorado y el paisaje pintado (cielo, mar, loma y el sol en rombo, como antes); el vidrio del Compañero sigue adelante.
+- **Cómo aparecen:** los platos, las cartas y los detalles del hogar se desvanecen como los muebles (con su propia transparencia): cuando se ven del todo quedan sólidos y con sombra, sin verse "fantasmas". Las ayudas nuevas están en `modelos.gd` (`copia_con_tono`) y `torno()` en Blender, para las piezas redondas.
+- **Arreglo:** los reflejos de la calidad alta (entrada 53) intentaban moverse cuando el mundo ya se había ido (al cerrar una partida en las pruebas). Ahora se fijan antes (`graficos.gd`).
+- **Revisado con capturas** de cada objeto. Al revisarlas se arreglaron la cobija (antes eran discos planos), la almohada y el cuadro (la pintura estaba al revés).
+- **Pruebas:** `prueba_muebles.gd` (50 comprobaciones: además, que cada objeto nuevo use su modelo) y `prueba_erosion.gd` (lee el color de la loza del modelo).
+
+  Las 28 pruebas pasan (1025 comprobaciones).
+
+### 56. Los escenarios en 3D: puertas, ventanas, escalera e interruptores
+
+- **Marcos de puertas y ventanas** (`blender_apartamento.py`, grupo `Marcos`, sin choque): en cada hueco, un forro fino adentro y molduras blancas de los dos lados de la pared. Las ventanas tienen además un alféizar de cada lado. Los pasos abiertos (de piso a techo) no llevan marco. El forro es tan fino que no le quita lugar a la hoja de las puertas.
+- **La puerta de entrada:** de madera, con tableros, manija, mirilla y una placa abajo, en el mismo grupo de siempre (`Puerta_entrada-col`): el recuerdo la sigue escondiendo entera. Antes usaba el material del techo.
+- **La escalera:** una baranda de metal con pasamanos que sigue la espiral, barrotes cada ~12 cm y un poste más grueso cada tanto; también en el hueco del piso 2. La baranda que choca es la misma de antes, ahora invisible (`Baranda-colonly`): no se cae por el borde. La columna del centro sigue viéndose y chocando (`Columna-col`).
+- **Las puertas que se abren** (`puerta.gd`): la hoja en 3D (se estira al ancho y alto de cada puerta), con placa de metal abajo y dos tableros apenas marcados; la manija de palanca, la placa para empujar y la cerradura de los dos lados, y tres bisagras (sin estirarse). Si los modelos faltan, siguen las cajas.
+- **Los interruptores de la luz** (`interruptor.gd`): la placa con sus tornillos y la tecla, en 3D. La tecla se sigue moviendo igual.
+- **Cuadros por segundo:** iguales que antes (medido en la sala, el pasillo y la escalera: baja ~40, media ~26).
+- **Revisado con capturas** en el hospital y en la casa: el pasillo, una ventana con cortinas, la escalera desde abajo y desde arriba y la puerta de entrada.
+- **Pruebas:** `prueba_muebles.gd` (57 comprobaciones: además, los marcos, la baranda que se ve y la que choca, la columna, la puerta de entrada, las puertas con su modelo ajustado al ancho y los interruptores).
+
+  Las 28 pruebas pasan (1032 comprobaciones).
+
 ## Créditos
 
 - Letra de la nota: **Caveat**, de The Caveat Project Authors, con licencia SIL Open Font License 1.1 (`ui/fuentes/caveat_licencia_OFL.txt`).

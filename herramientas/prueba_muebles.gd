@@ -108,6 +108,46 @@ func _probar() -> void:
 	var pantalla: Array = celular.celular.get_children().filter(func(n): return n is MeshInstance3D and n.mesh is BoxMesh)
 	comprobar(pantalla.size() == 1 and (pantalla[0].mesh.material as StandardMaterial3D).emission_enabled, "y la pantalla encendida sigue aparte, con su luz")
 	comprobar(escena.get_node("momentos").celular.has_node("celular"), "el celular del Acto III también")
+	# la parte 2 (05/11/2026)
+	var platos: Node = escena.get_node("capa_real/platos")
+	comprobar(platos.get_children().filter(func(n): return String(n.name).begins_with("plato_")).all(func(p): return p.has_node("plato"))
+			and platos.get_node("olla").mesh is ArrayMesh, "los 23 platos, las tazas y la olla usan su modelo")
+	comprobar(escena.get_node("capa_real/cartas").get_children().all(func(c): return un_modelo.call(c, "carta")), "las cartas de la entrada también")
+	var puzle_3: Node = escena.get_node("puzle_3")
+	comprobar(puzle_3.candado.has_node("teclado") and get_nodes_in_group("teclados").all(func(t): return t.has_node("teclado")),
+			"los teclados y candados de los puzles usan su modelo")
+	var rejillas: Array = puzle_3.get_children().filter(func(n): return String(n.name).begins_with("rejilla_"))
+	comprobar(rejillas.size() == 2 and rejillas.all(func(r): return un_modelo.call(r, "rejilla")), "las dos rejillas del ducto también")
+	var tv: Node = escena.get_node("cuarto_tv")
+	comprobar(un_modelo.call(tv.get_node("sofa"), "sofa_tv") and un_modelo.call(tv.get_node("mueble_tele"), "mueble_tele")
+			and un_modelo.call(tv.get_node("libros"), "libros_tv") and tv.has_node("marco_tele") and tv.get_node("enchufe").mesh is ArrayMesh,
+			"el cuarto de TV: el sofá con la cobija, la tele, los libros y el enchufe")
+	var recuerdo: Node = escena.get_node("recuerdo")
+	comprobar(recuerdo.disparador.has_node("silla_abrigo") and recuerdo.disparador.has_node("bolsa_compras")
+			and recuerdo.escena_del_recuerdo.has_node("perchero_abrigo"), "el recuerdo: la silla con el abrigo, las bolsas y el perchero")
+	var hogar: Node = escena.get_node("detalles_hogar")
+	comprobar(hogar.MODELOS.keys().all(func(n): return un_modelo.call(hogar.detalles[n].nodo, hogar.MODELOS[n])),
+			"los detalles del hogar (manta, lámpara, alfombra y cortinas) usan su modelo")
+	comprobar(un_modelo.call(escena.get_node("cuadro_movil/cuadro"), "cuadro_movil"), "el cuadro que cambia de lugar también")
+
+	print("Los escenarios en 3D")
+	var apartamento: Node = escena.get_node("apartamento")
+	comprobar(apartamento.find_child("Marcos*", true, false) is MeshInstance3D, "las puertas y ventanas tienen marco (y las ventanas, alféizar)")
+	var pasamanos := apartamento.find_child("Pasamanos*", true, false)
+	var baranda := apartamento.find_child("Baranda*", true, false)
+	comprobar(pasamanos is MeshInstance3D and baranda != null and not baranda is MeshInstance3D and baranda.find_children("*", "CollisionShape3D").size() > 0,
+			"la escalera tiene baranda de metal; la que choca sigue ahí, invisible")
+	var columna := apartamento.find_child("Columna*", true, false)
+	comprobar(columna is MeshInstance3D and columna.find_children("*", "CollisionShape3D").size() > 0, "y la columna del centro sigue chocando")
+	var entrada := apartamento.find_child("Puerta_entrada*", true, false)
+	comprobar(entrada is MeshInstance3D and (entrada as MeshInstance3D).mesh.get_surface_count() >= 2, "la puerta de entrada es de madera, con su manija")
+	var puertas := get_nodes_in_group("puertas")
+	comprobar(puertas.all(func(p): return p.hoja.has_node("puerta_hoja") and p.hoja.has_node("puerta_herrajes")),
+			"las %d puertas que se abren usan su modelo (la hoja, la manija y las bisagras)" % puertas.size())
+	var angosta: Node = puertas.filter(func(p): return p.ancho < 0.8)[0]
+	comprobar(is_equal_approx(angosta.hoja.get_node("puerta_hoja").scale.x, (angosta.ancho - 0.02) / 0.88), "la hoja se ajusta al ancho de cada puerta")
+	comprobar(get_nodes_in_group("interruptores").all(func(i): return i.get_node("placa").mesh is ArrayMesh and i.palanca.mesh is ArrayMesh),
+			"los interruptores de la luz también")
 
 	print("Hospital o casa, según la capa real")
 	capa.forzar(0.0)

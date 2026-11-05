@@ -127,6 +127,10 @@ func _crear_disparador() -> void:
 	forma.shape.size = Vector3(0.9, 1.0, 0.9)
 	forma.position.y = 0.5
 	disparador.add_child(forma)
+	_bolsa(disparador, Vector3(0.35, 0, 0.25))
+	_bolsa(disparador, Vector3(0.1, 0, 0.38))
+	if Modelos.poner(disparador, "silla_abrigo"):   # en 3D (objetos.glb); si no está, con cajas
+		return
 	var madera := Color(0.5, 0.42, 0.34)
 	_caja(disparador, Vector3(0.45, 0.05, 0.45), Vector3(0, 0.45, 0), madera)       # asiento
 	_caja(disparador, Vector3(0.45, 0.5, 0.05), Vector3(0, 0.72, -0.2), madera)     # respaldo
@@ -134,8 +138,6 @@ func _crear_disparador() -> void:
 		for z in [-0.2, 0.2]:
 			_caja(disparador, Vector3(0.04, 0.45, 0.04), Vector3(x, 0.22, z), madera)
 	_caja(disparador, Vector3(0.48, 0.55, 0.08), Vector3(0, 0.72, -0.15), Color(0.32, 0.36, 0.42))   # el abrigo
-	_bolsa(disparador, Vector3(0.35, 0, 0.25))
-	_bolsa(disparador, Vector3(0.1, 0, 0.38))
 
 
 # Lo que solo existe durante el recuerdo: la puerta abierta, la luz de afuera,
@@ -169,11 +171,21 @@ func _crear_escena_del_recuerdo() -> void:
 	_bolsa(escena_del_recuerdo, _en_plano(6.6, 0.9, 0.0))
 	_bolsa(escena_del_recuerdo, _en_plano(6.9, 1.1, 0.0))
 	# el perchero con el abrigo
-	_caja(escena_del_recuerdo, Vector3(0.04, 1.7, 0.04), _en_plano(7.3, 1.4, 0.85), Color(0.35, 0.3, 0.25))
-	_caja(escena_del_recuerdo, Vector3(0.1, 0.7, 0.4), _en_plano(7.28, 1.4, 1.25), Color(0.32, 0.36, 0.42))
+	var perchero := Modelos.copia("perchero_abrigo")
+	if perchero:
+		perchero.position = _en_plano(7.3, 1.4, 0.0)
+		escena_del_recuerdo.add_child(perchero)
+	else:
+		_caja(escena_del_recuerdo, Vector3(0.04, 1.7, 0.04), _en_plano(7.3, 1.4, 0.85), Color(0.35, 0.3, 0.25))
+		_caja(escena_del_recuerdo, Vector3(0.1, 0.7, 0.4), _en_plano(7.28, 1.4, 1.25), Color(0.32, 0.36, 0.42))
 
 
 func _bolsa(padre: Node3D, en: Vector3) -> void:
+	var bolsa := Modelos.copia("bolsa_compras")
+	if bolsa:
+		bolsa.position = en
+		padre.add_child(bolsa)
+		return
 	_caja(padre, Vector3(0.28, 0.36, 0.18), en + Vector3(0, 0.18, 0), Color(0.72, 0.6, 0.42))
 
 

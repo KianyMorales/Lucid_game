@@ -299,12 +299,16 @@ func _capa_real() -> float:
 
 # Vuelve a tomar los reflejos si la capa real cambió bastante desde la última vez.
 func _revisar_reflejos() -> void:
+	if not is_instance_valid(_mundo):   # el mundo ya se fue (al volver al menú o en las pruebas)
+		return
 	var capa := _capa_real()
 	if absf(capa - _capa_de_los_reflejos) < 0.15:
 		return
 	_capa_de_los_reflejos = capa
 	tomas_de_reflejos += 1
 	for i in sondas.size():
+		if not is_instance_valid(sondas[i]):
+			continue
 		# moverla un milímetro (para un lado y para el otro) hace que se vuelva a tomar
 		sondas[i].position.y = ALTO_PISO * (i + 0.5) + 0.001 * (tomas_de_reflejos % 2)
 

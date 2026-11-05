@@ -49,6 +49,7 @@ var _forzada := -1.0
 var mezcla := 0.0
 var _tiempo := 0.0
 var _materiales_objetos: Array = []
+var _modelos_objetos: Array[GeometryInstance3D] = []   # los platos y las cartas en 3D
 var polvo: ShaderMaterial
 
 
@@ -135,6 +136,8 @@ func _aplicar() -> void:
 		objeto.visible = alfa > 0.01
 	for material: StandardMaterial3D in _materiales_objetos:
 		material.albedo_color.a = alfa
+	for modelo in _modelos_objetos:
+		modelo.transparency = 1.0 - alfa
 
 
 # Polvo sobre los muebles y objetos (y los platos): una capa encima de su material.
@@ -187,20 +190,27 @@ func _platos() -> void:
 		plato.name = "plato_%02d" % (i + 1)
 		plato.position = Vector3(-0.52 + (i % 5) * 0.13, 0.0, -0.32 + floori(i / 5.0) * 0.16)
 		platos.add_child(plato)
-		# la loza: los viejos, más amarillentos
-		_cilindro(plato, 0.062, 0.045, 0.014, Vector3(0, 0.007, 0), Color(0.9, 0.89, 0.85).lerp(Color(0.74, 0.7, 0.6), edad))
+		# la loza: los viejos, más amarillentos (el plato en 3D es hondo: los restos van más abajo)
+		var loza := Color(0.9, 0.89, 0.85).lerp(Color(0.74, 0.7, 0.6), edad)
+		var hondo := _modelo(plato, "plato", Vector3.ZERO, loza)
+		if hondo == null:
+			_cilindro(plato, 0.062, 0.045, 0.014, Vector3(0, 0.007, 0), loza)
+		var fondo := 0.0065 if hondo else 0.0155
 		# los restos: oscuros y secos en los viejos, apenas unas migas en los nuevos
 		var resto := Color(0.72, 0.58, 0.42).lerp(Color(0.28, 0.2, 0.13), edad)
 		var radio := lerpf(0.012, 0.042, minf(edad * 1.6, 1.0))
-		_cilindro(plato, radio, radio, 0.003, Vector3(0.006, 0.0155, 0.004), resto)
+		_cilindro(plato, radio, radio, 0.003, Vector3(0.006, fondo, 0.004), resto)
 		# moho verde en los más viejos
 		if edad > 0.65:
 			for k in 3:
 				var giro := k * TAU / 3.0 + i
-				_esfera(plato, 0.008 + 0.006 * edad, Vector3(cos(giro) * 0.02, 0.017, sin(giro) * 0.02), Color(0.36, 0.46, 0.26))
+				_esfera(plato, 0.008 + 0.006 * edad, Vector3(cos(giro) * 0.02, fondo + 0.0015, sin(giro) * 0.02), Color(0.36, 0.46, 0.26))
 	for taza in [Vector3(0.45, 0.045, 0.28), Vector3(0.15, 0.045, -0.3)]:
-		_cilindro(platos, 0.04, 0.035, 0.09, taza, Color(0.7, 0.68, 0.62))
-	var olla := _cilindro(platos, 0.13, 0.12, 0.14, Vector3(0.42, 0.07, -0.18), Color(0.42, 0.43, 0.45))
+		if _modelo(platos, "taza_sucia", taza) == null:
+			_cilindro(platos, 0.04, 0.035, 0.09, taza, Color(0.7, 0.68, 0.62))
+	var olla := _modelo(platos, "olla", Vector3(0.42, 0.07, -0.18))
+	if olla == null:
+		olla = _cilindro(platos, 0.13, 0.12, 0.14, Vector3(0.42, 0.07, -0.18), Color(0.42, 0.43, 0.45))
 	olla.name = "olla"
 
 
@@ -219,9 +229,23 @@ func _cartas() -> void:
 		carta.position = Vector3(azar.randf_range(-0.4, 0.4), 0.002 + i * 0.003, azar.randf_range(-0.35, 0.25))
 		carta.rotation.y = azar.randf_range(-0.8, 0.8)
 		cartas.add_child(carta)
+		if _modelo(carta, "carta", Vector3.ZERO):
+			continue
 		_caja(carta, Vector3(0.16, 0.003, 0.11), Vector3.ZERO, Color(0.9, 0.87, 0.78))
 		_caja(carta, Vector3(0.025, 0.001, 0.02), Vector3(0.055, 0.002, -0.03), Color(0.45, 0.25, 0.25))   # el sello
 		_caja(carta, Vector3(0.07, 0.001, 0.005), Vector3(-0.01, 0.002, 0.01), Color(0.35, 0.35, 0.4))      # la dirección
+
+
+# El modelo en 3D (objetos.glb); se desvanece con su propia transparencia (sin
+# transparencia queda sólido, con sombra). Devuelve null si no está (entonces se
+# arma con cajas).
+func _modelo(padre: Node3D, nombre: String, en: Vector3, tono = null) -> MeshInstance3D:
+	var modelo := Modelos.copia_con_tono(nombre, tono) if tono is Color else Modelos.copia(nombre)
+	if modelo:
+		modelo.position = en
+		padre.add_child(modelo)
+		_modelos_objetos.append(modelo)
+	return modelo
 
 
 func _en_plano(x: float, y: float, alto: float) -> Vector3:

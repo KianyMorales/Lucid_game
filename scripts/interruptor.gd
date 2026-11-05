@@ -24,6 +24,12 @@ var texto_pista: String:
 
 func _ready() -> void:
 	add_to_group("interruptores")
+	# en 3D (objetos.glb): la placa y la tecla; si no están, quedan las cajas de la escena
+	for parte in [["placa", "interruptor_placa"], ["palanca", "interruptor_palanca"]]:
+		var modelo := Modelos.copia(parte[1])
+		if modelo:
+			(get_node(parte[0]) as MeshInstance3D).mesh = modelo.mesh
+			modelo.free()
 	for ruta in focos:
 		var foco := get_node_or_null(ruta)
 		if foco == null:

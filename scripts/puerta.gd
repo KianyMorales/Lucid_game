@@ -81,6 +81,9 @@ func _construir() -> void:
 	forma.shape = BoxShape3D.new()
 	forma.shape.size = Vector3(ancho - 0.02, alto - 0.01, 0.05)
 	hoja.add_child(forma)
+	if _poner_modelo():
+		bisagra.rotation.y = deg_to_rad(-GIRO) if abierta else 0.0
+		return
 	var malla := MeshInstance3D.new()
 	malla.mesh = BoxMesh.new()
 	malla.mesh.size = forma.shape.size
@@ -112,6 +115,26 @@ func _construir() -> void:
 	placa.position = Vector3(ancho / 2 - 0.12, -alto / 2 + 1.25, 0)
 	hoja.add_child(placa)
 	bisagra.rotation.y = deg_to_rad(-GIRO) if abierta else 0.0
+
+
+# En 3D (objetos.glb): la hoja estirada al tamaño de esta puerta, y la manija, las
+# placas y las bisagras sin estirar. Devuelve false si no están (entonces, cajas).
+func _poner_modelo() -> bool:
+	var hoja_3d := Modelos.copia("puerta_hoja")
+	if hoja_3d == null:
+		return false
+	hoja_3d.scale = Vector3((ancho - 0.02) / 0.88, (alto - 0.01) / 2.09, 1.0)
+	hoja.add_child(hoja_3d)
+	var herrajes := Modelos.copia("puerta_herrajes")
+	if herrajes:
+		herrajes.position = Vector3(ancho / 2 - 0.12, -alto / 2 + 1.0, 0)
+		hoja.add_child(herrajes)
+	for y in [-alto / 2 + 0.25, 0.0, alto / 2 - 0.25]:
+		var pieza := Modelos.copia("puerta_bisagra")
+		if pieza:
+			pieza.position = Vector3(-ancho / 2 + 0.01, y, 0.027)   # del lado hacia donde abre
+			hoja.add_child(pieza)
+	return true
 
 
 func interactuar() -> void:

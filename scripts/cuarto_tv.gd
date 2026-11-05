@@ -121,6 +121,8 @@ func _solo_ventanas_grandes() -> void:
 func _crear_sofa() -> void:
 	# contra la pared norte, mirando a la tele (pared sur)
 	var sofa := _examinable("sofa", TEXTO_SOFA, Vector2(3.0, 11.5), Vector3(2.0, 0.85, 0.9))
+	if Modelos.poner(sofa, "sofa_tv"):   # en 3D (objetos.glb); si no está, con cajas
+		return
 	var tela := _material(Color(0.42, 0.44, 0.47))
 	_caja(sofa, Vector3(2.0, 0.42, 0.85), Vector3(0, 0.21, 0), tela)                # la base
 	_caja(sofa, Vector3(2.0, 0.45, 0.2), Vector3(0, 0.6, -0.33), tela)              # el respaldo
@@ -139,10 +141,16 @@ func _crear_sofa() -> void:
 func _crear_tele() -> void:
 	# un mueble bajo debajo de la pantalla (la pantalla es la superficie pantalla_tv)
 	var mueble := _examinable("mueble_tele", TEXTO_TELE, Vector2(3.0, 9.3), Vector3(1.4, 0.5, 0.4))
-	_caja(mueble, Vector3(1.4, 0.5, 0.4), Vector3(0, 0.25, 0), _material(Color(0.3, 0.27, 0.24)))
+	if not Modelos.poner(mueble, "mueble_tele"):
+		_caja(mueble, Vector3(1.4, 0.5, 0.4), Vector3(0, 0.25, 0), _material(Color(0.3, 0.27, 0.24)))
 	# el marco negro de la tele, alrededor de la pantalla
 	var marco := _material(Color(0.06, 0.06, 0.07))
 	var centro := _en_plano(3.0, 9.1, 1.2)
+	var en_3d := Modelos.copia("marco_tele")
+	if en_3d:
+		en_3d.position = centro
+		add_child(en_3d)
+		return
 	for lado in [[Vector3(1.0, 0.04, 0.05), Vector3(0, 0.33, 0)], [Vector3(1.0, 0.04, 0.05), Vector3(0, -0.33, 0)],
 			[Vector3(0.04, 0.7, 0.05), Vector3(0.5, 0, 0)], [Vector3(0.04, 0.7, 0.05), Vector3(-0.5, 0, 0)]]:
 		var pieza := _caja(self, lado[0], centro + lado[1], marco)
@@ -151,6 +159,8 @@ func _crear_tele() -> void:
 
 func _crear_libros() -> void:
 	var libros := _examinable("libros", TEXTO_LIBROS, Vector2(5.0, 11.4), Vector3(0.8, 0.5, 0.5))
+	if Modelos.poner(libros, "libros_tv"):
+		return
 	var colores := [Color(0.55, 0.3, 0.28), Color(0.3, 0.38, 0.5), Color(0.62, 0.55, 0.38), Color(0.35, 0.45, 0.36), Color(0.5, 0.48, 0.45)]
 	for pila in 3:
 		var alto := 0.0
@@ -162,7 +172,12 @@ func _crear_libros() -> void:
 
 
 func _crear_enchufe() -> void:
-	var placa := _caja(self, Vector3(0.015, 0.11, 0.07), _en_plano(ENCHUFE.x, ENCHUFE.y, 0.3), _material(Color(0.93, 0.93, 0.91)))
+	var placa: Node3D = Modelos.copia("enchufe")
+	if placa:
+		placa.position = _en_plano(ENCHUFE.x, ENCHUFE.y, 0.3)
+		add_child(placa)
+	else:
+		placa = _caja(self, Vector3(0.015, 0.11, 0.07), _en_plano(ENCHUFE.x, ENCHUFE.y, 0.3), _material(Color(0.93, 0.93, 0.91)))
 	placa.name = "enchufe"
 
 

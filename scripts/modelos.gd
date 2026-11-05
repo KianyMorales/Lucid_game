@@ -32,6 +32,20 @@ static func copia(nombre: String) -> MeshInstance3D:
 	return modelo
 
 
+# Una copia con todas sus partes de un mismo color (los platos: más amarillentos si
+# son viejos). Devuelve null si no hay modelo.
+static func copia_con_tono(nombre: String, tono: Color) -> MeshInstance3D:
+	var modelo := copia(nombre)
+	if modelo == null:
+		return null
+	for i in modelo.mesh.get_surface_count():
+		var original := modelo.mesh.surface_get_material(i) as StandardMaterial3D
+		var propio: StandardMaterial3D = original.duplicate() if original else StandardMaterial3D.new()
+		propio.albedo_color = tono
+		modelo.set_surface_override_material(i, propio)
+	return modelo
+
+
 # Las mallas del .glb, sin crear sus nodos (cada objeto está en su origen).
 static func _leer() -> void:
 	var estado := (load(OBJETOS) as PackedScene).get_state()

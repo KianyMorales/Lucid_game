@@ -68,7 +68,7 @@ material("gris_pared", (0.72, 0.72, 0.7), rugosidad=0.9)
 material("gris_techo", (0.85, 0.85, 0.84), rugosidad=0.9)
 material("gris_escalera", (0.55, 0.5, 0.45), rugosidad=0.9)
 
-GRUPOS.update({"Piso-col": [], "Paredes-col": [], "Techo-col": [], "Baranda-col": [],
+GRUPOS.update({"Piso-col": [], "Paredes-col": [], "Techo-col": [],
                "Escalera": [], "Rampa-colonly": [], "Cielo": []})
 
 
@@ -120,6 +120,45 @@ for nombre, x0, y0, x1, y1 in ESPACIOS_PISO_2 + [("descanso",) + DESCANSO]:
 for nombre, x0, y0, x1, y1 in ESPACIOS_PISO_2 + [("hueco",) + HUECO]:
     losa("Techo-col", x0, y0, x1, y1, 2 * ALTO_PISO - LOSA + 0.1, 0.1, "gris_techo")
 
+
+# ------------------------------------------------------------------
+# los marcos de puertas y ventanas (escenarios, 05/11/2026): sin choque
+# ------------------------------------------------------------------
+# En cada hueco: un forro fino en los costados (y arriba y abajo), y del lado de
+# cada cara de la pared, las molduras (los dos costados y el de arriba). Las
+# ventanas tienen además un alféizar de cada lado, con su moldura debajo.
+FORRO = 0.008      # el forro de adentro del hueco: no le quita lugar a la hoja de la puerta
+MOLDURA = 0.07     # el ancho de las molduras
+SALE = 0.015       # cuánto salen de la pared
+
+material("marco_blanco", (0.92, 0.92, 0.9), rugosidad=0.4)
+GRUPOS["Marcos"] = []
+
+
+def marco(horizontal, fija, base, a, b, abajo, arriba):
+    def poner(u, alto, w, t):
+        # u: a lo largo de la pared; alto: el centro en altura; w: hacia un lado de la pared
+        px, py = (u, fija + w) if horizontal else (fija + w, u)
+        tam = (t[0], t[1], t[2]) if horizontal else (t[2], t[1], t[0])
+        caja("Marcos", a_godot(px, py, base + alto), tam, "marco_blanco", bisel=0.002)
+
+    hondo = GROSOR + 0.004
+    ventana = abajo > 0.0
+    poner(a + FORRO / 2, (abajo + arriba) / 2, 0.0, (FORRO, arriba - abajo, hondo))
+    poner(b - FORRO / 2, (abajo + arriba) / 2, 0.0, (FORRO, arriba - abajo, hondo))
+    poner((a + b) / 2, arriba - FORRO / 2, 0.0, (b - a, FORRO, hondo))
+    if ventana:
+        poner((a + b) / 2, abajo + FORRO / 2, 0.0, (b - a, FORRO, hondo))
+    for lado in (-1, 1):
+        w = lado * (GROSOR / 2 + SALE / 2)
+        desde = abajo if ventana else 0.0
+        hasta = arriba + MOLDURA
+        for u in (a - MOLDURA / 2, b + MOLDURA / 2):
+            poner(u, (desde + hasta) / 2, w, (MOLDURA, hasta - desde, SALE))
+        poner((a + b) / 2, arriba + MOLDURA / 2, w, (b - a, MOLDURA, SALE))
+        if ventana:   # el alféizar y la moldura de abajo
+            poner((a + b) / 2, abajo - 0.015, lado * (GROSOR / 2 + 0.03), (b - a + 2 * MOLDURA + 0.04, 0.03, 0.06))
+            poner((a + b) / 2, abajo - 0.03 - MOLDURA / 2, w, (b - a + 2 * MOLDURA, MOLDURA, SALE))
 # ------------------------------------------------------------------
 # paredes: cada una es un tramo recto con huecos (puertas y ventanas)
 # ------------------------------------------------------------------
@@ -164,6 +203,8 @@ def pared(desde, hasta, huecos=(), piso=1):
         bloque(cursor, a, 0.0, tope)        # pared hasta el hueco
         bloque(a, b, 0.0, abajo)            # debajo (antepecho de la ventana)
         bloque(a, b, arriba, tope)          # encima (dintel)
+        if arriba < ALTO - 0.01:            # los pasos abiertos, de piso a techo, no llevan marco
+            marco(horizontal, fija, base, a, b, abajo, arriba)
         cursor = b
     bloque(cursor, fin, 0.0, tope)
 
@@ -213,10 +254,29 @@ pared((0, 9), (6, 9), piso=2)     # ático y baño / TV y libros
 pared((7.5, 5), (14, 5), piso=2)  # cuarto vacío / rellano
 pared((7.5, 8), (14, 8), piso=2)  # rellano / huéspedes
 
-# la puerta de entrada siempre está cerrada: por ahora es una tabla fija.
-# Más adelante será una puerta de verdad (la que abre el amigo al final).
+# la puerta de entrada siempre está cerrada: es fija (recuerdo.gd la esconde durante
+# el recuerdo). Desde el 05/11/2026 es de madera, con tableros, la manija, la mirilla
+# y una placa abajo; todo en el mismo grupo, así se esconde junta.
 GRUPOS["Puerta_entrada-col"] = []
-caja("Puerta_entrada-col", a_godot(6.75, 0.0, ALTO_PUERTA / 2), (1.0, ALTO_PUERTA, 0.05), "gris_techo")
+material("madera_puerta", tex=tex_vetas("puerta_entrada", (0.45, 0.33, 0.23)), escala=0.8, rugosidad=0.55)
+material("metal_puerta", (0.62, 0.6, 0.55), rugosidad=0.35, metal=0.8)
+caja("Puerta_entrada-col", a_godot(6.75, 0.0, ALTO_PUERTA / 2), (0.98, ALTO_PUERTA - 0.01, 0.05), "madera_puerta",
+     bisel=0.004)
+for lado in (-1, 1):   # los tableros, de los dos lados
+    z = lado * 0.027
+    for alto, tam in ((1.5, 0.75), (0.55, 0.65)):
+        for x in (6.53, 6.97):
+            caja("Puerta_entrada-col", a_godot(x, 0.0, alto) + Vector((0, 0, z)), (0.34, tam, 0.008), "madera_puerta",
+                 bisel=0.006, seg=2)
+    caja("Puerta_entrada-col", a_godot(6.75, 0.0, 0.08) + Vector((0, 0, lado * 0.028)), (0.94, 0.14, 0.004),
+         "metal_puerta")
+    cilindro("Puerta_entrada-col", a_godot(7.12, 0.0, 1.0) + Vector((0, 0, lado * 0.032)), 0.028, 0.012,
+             "metal_puerta", eje="z", lados=16)                                                      # la roseta
+    esfera("Puerta_entrada-col", a_godot(7.12, 0.0, 1.0) + Vector((0, 0, lado * 0.06)), 0.03, "metal_puerta", seg=14)
+    cilindro("Puerta_entrada-col", a_godot(7.12, 0.0, 1.0) + Vector((0, 0, lado * 0.045)), 0.009, 0.03,
+             "metal_puerta", eje="z", lados=10)
+    cilindro("Puerta_entrada-col", a_godot(6.75, 0.0, 1.55) + Vector((0, 0, lado * 0.027)), 0.01, 0.006,
+             "metal_puerta", eje="z", lados=12)                                                      # la mirilla
 
 # ------------------------------------------------------------------
 # escalera de caracol
@@ -258,8 +318,14 @@ for k in range(ESCALONES):
     giro = Matrix.Rotation(math.radians(ANGULO_INICIO + g), 3, Vector((0, 1, 0)))
     caja("Escalera", centro, (largo, 0.06, ancho), "gris_escalera", rot=giro)
 
-# columna del centro y baranda de afuera (con colisión: no se cae por el borde)
-cilindro("Baranda-col", a_godot(ESCALERA[0], ESCALERA[1], ALTO_PISO / 2 + 0.5), RADIO_COLUMNA,
+# columna del centro (con choque) y baranda de afuera. La baranda que se ve es de
+# metal, con pasamanos, postes y barrotes (escenarios, 05/11/2026); la que choca
+# es la de siempre, ahora invisible: no se cae por el borde.
+GRUPOS["Columna-col"] = []
+GRUPOS["Baranda-colonly"] = []
+GRUPOS["Pasamanos"] = []
+material("metal_baranda", (0.55, 0.57, 0.6), rugosidad=0.35, metal=0.7)
+cilindro("Columna-col", a_godot(ESCALERA[0], ESCALERA[1], ALTO_PISO / 2 + 0.5), RADIO_COLUMNA,
          ALTO_PISO + 1.0, "gris_escalera", lados=12)
 TRAMOS_BARANDA = 24
 for i in range(TRAMOS_BARANDA):
@@ -269,7 +335,37 @@ for i in range(TRAMOS_BARANDA):
     medio = (p0 + p1) / 2
     largo = Vector((p1.x - p0.x, 0, p1.z - p0.z)).length
     giro = Matrix.Rotation(math.atan2(-(p1.z - p0.z), p1.x - p0.x), 3, Vector((0, 1, 0)))
-    caja("Baranda-col", medio + Vector((0, 0.5, 0)), (largo + 0.02, 1.0, 0.05), "gris_escalera", rot=giro)
+    caja("Baranda-colonly", medio + Vector((0, 0.5, 0)), (largo + 0.02, 1.0, 0.05), "gris_escalera", rot=giro)
+
+
+def tubo_entre(grupo, p0, p1, r, mat, lados=10):
+    """Un tubo recto de p0 a p1 (en Godot)."""
+    d = p1 - p0
+    rot = Vector((0, 1, 0)).rotation_difference(d.normalized()).to_matrix()
+    cilindro(grupo, (p0 + p1) / 2, r, d.length, mat, lados=lados, rot=rot)
+
+
+ALTO_PASAMANOS = 0.95
+RADIO_BARANDA = RADIO_ESCALON + 0.04
+# el pasamanos: un tubo que sigue la espiral; sube un poco más allá de cada punta
+PASOS_PASAMANOS = 48
+anterior = None
+for i in range(PASOS_PASAMANOS + 1):
+    g = VUELTA * i / PASOS_PASAMANOS
+    p = punto_espiral(ANGULO_INICIO + g, RADIO_BARANDA, alto_en(g) + ALTO_PASAMANOS)
+    if anterior is not None:
+        tubo_entre("Pasamanos", anterior, p, 0.022, "metal_baranda")
+    esfera("Pasamanos", p, 0.0225, "metal_baranda", seg=10)   # las uniones, redondas
+    anterior = p
+# los barrotes, uno cada ~12 cm, y un poste más grueso cada tanto
+largo_espiral = math.radians(VUELTA) * RADIO_BARANDA
+barrotes = int(largo_espiral / 0.12)
+for i in range(barrotes + 1):
+    g = VUELTA * i / barrotes
+    abajo = punto_espiral(ANGULO_INICIO + g, RADIO_BARANDA, alto_en(g))
+    arriba = punto_espiral(ANGULO_INICIO + g, RADIO_BARANDA, alto_en(g) + ALTO_PASAMANOS)
+    poste = i % 8 == 0
+    tubo_entre("Pasamanos", abajo, arriba, 0.02 if poste else 0.008, "metal_baranda", lados=10 if poste else 6)
 
 # baranda del hueco en el piso 2: deja pasar del rellano al descanso y nada más
 for desde, hasta in [((10.5, 6.5), (10.5, 8.0)),       # rellano / hueco
@@ -277,7 +373,17 @@ for desde, hasta in [((10.5, 6.5), (10.5, 8.0)),       # rellano / hueco
                      ((12.25, 5.0), (12.25, 6.3))]:    # borde este del descanso
     (xa, ya), (xb, yb) = desde, hasta
     t = (max(abs(xb - xa), 0.05), 1.0, max(abs(yb - ya), 0.05))
-    caja("Baranda-col", a_godot((xa + xb) / 2, (ya + yb) / 2, ALTO_PISO + 0.5), t, "gris_escalera")
+    caja("Baranda-colonly", a_godot((xa + xb) / 2, (ya + yb) / 2, ALTO_PISO + 0.5), t, "gris_escalera")
+    a = a_godot(xa, ya, ALTO_PISO)
+    b = a_godot(xb, yb, ALTO_PISO)
+    alto = Vector((0, ALTO_PASAMANOS, 0))
+    tubo_entre("Pasamanos", a + alto, b + alto, 0.022, "metal_baranda")
+    largo = (b - a).length
+    n = max(1, int(largo / 0.12))
+    for k in range(n + 1):
+        p = a + (b - a) * (k / n)
+        poste = k == 0 or k == n
+        tubo_entre("Pasamanos", p, p + alto, 0.02 if poste else 0.008, "metal_baranda", lados=10 if poste else 6)
 
 # ------------------------------------------------------------------
 # unir las piezas por grupo y exportar

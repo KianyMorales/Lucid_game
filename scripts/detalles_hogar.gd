@@ -59,6 +59,10 @@ func _aplicar(lucidez: float) -> void:
 		detalle.nodo.visible = alfa > 0.01
 		for material: StandardMaterial3D in detalle.materiales:
 			material.albedo_color.a = alfa
+		if detalle.materiales.is_empty():   # el modelo en 3D (las cajas usan sus materiales)
+			for modelo in detalle.nodo.get_children():
+				if modelo is GeometryInstance3D:
+					modelo.transparency = 1.0 - alfa
 
 
 # La misma claridad suavizada que usa el resto del mundo (0 a 100).
@@ -70,7 +74,15 @@ func _lucidez_que_se_ve() -> float:
 	return estado.lucidez_visible() if estado else 0.0
 
 
+const MODELOS := {"manta": "manta_doblada", "lampara": "lampara_hogar", "alfombra": "alfombra_hogar",
+		"cortinas": "cortinas_hogar"}   # en 3D (objetos.glb); si no están, con cajas
+
+
 func _formas(nombre: String, nodo: Node3D, materiales: Array) -> void:
+	var modelo := Modelos.copia(MODELOS[nombre])
+	if modelo:   # se desvanece con su propia transparencia (ver _aplicar)
+		nodo.add_child(modelo)
+		return
 	match nombre:
 		"manta":   # una manta tejida, doblada
 			_caja(nodo, Vector3(0.6, 0.05, 0.88), Vector3.ZERO, Color(0.72, 0.42, 0.3), materiales)
