@@ -72,11 +72,37 @@ def color(c, forma):
 def mezclar(a, b, t):
     return a * (1 - t[..., None]) + b * t[..., None]
 
-def guardar(nombre, rgb):
+RELIEVES = {}   # nombre de la imagen -> su mapa de normales (mejora visual, parte 3)
+
+def guardar(nombre, rgb, relieve=0.0):
+    """Guarda la textura. Con relieve > 0 también hace su mapa de normales: lo oscuro
+    (las juntas, la trama, la veta) queda un poco hundido."""
     h, w, _ = rgb.shape
     img = bpy.data.images.new(nombre, w, h, alpha=False)
     rgba = np.ones((h, w, 4), dtype=np.float32)
     rgba[..., :3] = np.clip(rgb, 0, 1)
+    img.pixels.foreach_set(rgba.ravel())
+    img.filepath_raw = os.path.join(CARPETA_TEX, nombre + ".png")
+    img.file_format = "PNG"
+    img.save()
+    if relieve > 0:
+        RELIEVES[img.name] = guardar_normales(nombre + "_relieve", rgb, relieve)
+    return img
+
+def guardar_normales(nombre, rgb, fuerza):
+    alto = np.clip(rgb, 0, 1) @ np.array([0.3, 0.59, 0.11])
+    # suavizado 3 x 3, para que un pixel suelto no haga un pozo
+    alto = sum(np.roll(np.roll(alto, dy, 0), dx, 1) for dy in (-1, 0, 1) for dx in (-1, 0, 1)) / 9.0
+    k = fuerza * alto.shape[1] / 128.0
+    gx = (np.roll(alto, -1, 1) - np.roll(alto, 1, 1)) * 0.5 * k
+    gy = (np.roll(alto, -1, 0) - np.roll(alto, 1, 0)) * 0.5 * k
+    n = np.stack([-gx, -gy, np.ones_like(gx)], axis=-1)
+    n /= np.linalg.norm(n, axis=-1, keepdims=True)
+    h, w = alto.shape
+    img = bpy.data.images.new(nombre, w, h, alpha=False, is_data=True)
+    img.colorspace_settings.name = "Non-Color"   # antes de los pixeles: cambiarlo después los borra
+    rgba = np.ones((h, w, 4), dtype=np.float32)
+    rgba[..., :3] = n * 0.5 + 0.5
     img.pixels.foreach_set(rgba.ravel())
     img.filepath_raw = os.path.join(CARPETA_TEX, nombre + ".png")
     img.file_format = "PNG"
@@ -107,7 +133,7 @@ def tex_vetas(nombre, base, tam=512, fuerza=0.12):
     tono = 0.9 + 0.2 * ruido_suave(tam, tam, 2, 12)
     fino = fbm(tam, tam, 40, 2)
     rgb = color(base, (tam, tam)) * (tono * ((1 - fuerza) + fuerza * grano * (0.8 + 0.4 * fino)))[..., None]
-    return guardar(nombre, rgb)
+    return guardar(nombre, rgb, relieve=1.5)
 
 def tex_azulejos(nombre, c1, n, c2=None, junta=0.035, color_junta=(0.55, 0.55, 0.52), tam=512, variacion=0.05):
     y, x = grilla(tam, tam)
@@ -203,7 +229,7 @@ def tex_tela(nombre, base, tam=512, trama=120, fuerza=0.1):
     tejido = 0.5 + 0.25 * (np.sin(2 * np.pi * x * trama) + np.sin(2 * np.pi * y * trama))
     rgb = color(base, (tam, tam)) * ((1 - fuerza) + fuerza * tejido)[..., None]
     rgb *= (0.86 + 0.24 * fbm(tam, tam, 5))[..., None]
-    return guardar(nombre, rgb)
+    return guardar(nombre, rgb, relieve=1.0)
 
 def tex_colcha(nombre, paleta, tam=512, n=6):
     y, x = grilla(tam, tam)
@@ -313,6 +339,13 @@ def material(nombre, c=(0.8, 0.8, 0.8), tex=None, escala=1.0, rugosidad=0.7, met
         t = nodos.new("ShaderNodeTexImage")
         t.image = tex
         m.node_tree.links.new(t.outputs["Color"], p.inputs["Base Color"])
+        if tex.name in RELIEVES:
+            nt = nodos.new("ShaderNodeTexImage")
+            nt.image = RELIEVES[tex.name]
+            nt.image.colorspace_settings.name = "Non-Color"
+            nm = nodos.new("ShaderNodeNormalMap")
+            m.node_tree.links.new(nt.outputs["Color"], nm.inputs["Color"])
+            m.node_tree.links.new(nm.outputs["Normal"], p.inputs["Normal"])
     else:
         p.inputs["Base Color"].default_value = (*lineal(c), 1.0)
     p.inputs["Roughness"].default_value = rugosidad

@@ -1,7 +1,8 @@
 extends CanvasLayer
 
 # Pausa segura (tarea 1.8). Con Esc el juego se detiene y aparece un menú con
-# "Continuar", el volumen general, "Reducir parpadeos" (tarea 1.7) y "Salir del juego".
+# "Continuar", el volumen general, la calidad gráfica (baja, media o alta),
+# "Reducir parpadeos" (tarea 1.7) y "Salir del juego".
 #
 # - Salir no pide confirmación, para no ponerle obstáculos a quien quiere irse:
 #   muestra la pantalla de recursos de ayuda, y desde ahí se cierra el juego.
@@ -11,6 +12,8 @@ extends CanvasLayer
 #   experiencia. El volumen general baja todo junto (ver ajustes.gd).
 
 const SEGUNDOS_AVISO := 6.0
+const CALIDADES := ["baja", "media", "alta"]   # como en graficos.gd
+const NOMBRES_CALIDAD := ["Baja", "Media", "Alta"]
 
 # qué hacer para cerrar el juego (las pruebas lo cambian para no cerrarse solas)
 var al_cerrar: Callable = func(): get_tree().quit()
@@ -20,6 +23,7 @@ var boton_continuar: Button
 var boton_salir: Button
 var volumen: HSlider
 var parpadeos: CheckButton
+var calidad: OptionButton
 var recursos: Control
 var aviso: Label
 
@@ -167,6 +171,24 @@ func _crear_menu() -> void:
 	volumen.value_changed.connect(func(valor): _ajustes().cambiar_volumen_general(valor / 100.0))
 	columna.add_child(volumen)
 
+	# la calidad gráfica (mejora visual, 05/11/2026): se nota al instante, detrás del menú
+	var grupo_calidad := VBoxContainer.new()
+	grupo_calidad.add_theme_constant_override("separation", 2)
+	columna.add_child(grupo_calidad)
+	var fila := HBoxContainer.new()
+	grupo_calidad.add_child(fila)
+	var etiqueta_calidad := Label.new()
+	etiqueta_calidad.text = "Calidad gráfica"
+	etiqueta_calidad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	fila.add_child(etiqueta_calidad)
+	calidad = OptionButton.new()
+	for nombre in NOMBRES_CALIDAD:
+		calidad.add_item(nombre)
+	calidad.selected = CALIDADES.find(_ajustes().calidad) if _ajustes().calidad in CALIDADES else 1
+	calidad.item_selected.connect(func(i): _ajustes().cambiar_calidad(CALIDADES[i]))
+	fila.add_child(calidad)
+	grupo_calidad.add_child(_explicacion("Si el juego va lento, elige una más baja. Con alta se ven la luz que rebota y los reflejos."))
+
 	# la opción y su explicación van juntas, más cerca que el resto del menú
 	var grupo := VBoxContainer.new()
 	grupo.add_theme_constant_override("separation", 2)
@@ -176,15 +198,20 @@ func _crear_menu() -> void:
 	parpadeos.button_pressed = _ajustes().reducir_parpadeos
 	parpadeos.toggled.connect(func(si): _ajustes().cambiar_reducir_parpadeos(si))
 	grupo.add_child(parpadeos)
+	grupo.add_child(_explicacion("Si las luces que parpadean te molestan: el Compañero se ve más estable y aparece suave."))
+
+	boton_salir = _boton(columna, "Salir del juego", salir)
+
+
+# el texto chico y más tenue que va debajo de una opción
+func _explicacion(texto: String) -> Label:
 	var explicacion := Label.new()
-	explicacion.text = "Si las luces que parpadean te molestan: el Compañero se ve más estable y aparece suave."
+	explicacion.text = texto
 	explicacion.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	explicacion.max_lines_visible = 2
 	explicacion.add_theme_font_size_override("font_size", 13)
 	explicacion.add_theme_color_override("font_color", Color(1, 1, 1, 0.7))
-	grupo.add_child(explicacion)
-
-	boton_salir = _boton(columna, "Salir del juego", salir)
+	return explicacion
 
 
 func _boton(padre: Control, texto: String, accion: Callable) -> Button:

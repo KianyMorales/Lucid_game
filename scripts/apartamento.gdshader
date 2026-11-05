@@ -26,6 +26,13 @@ shader_type spatial;
 // no sea pareja: en unas zonas se ve más el apartamento y en otras el hospital, y
 // esas manchas se mueven despacio. En los actos I y II vale 0 (no cambia nada).
 // Todo se dibuja con código (ruido) mientras no haya texturas de un artista.
+//
+// El relieve (mejora visual, parte 3, 04/11/2026): cada superficie tiene una
+// "altura" de unos milímetros (las juntas hundidas, el poro de la pintura, las
+// vetas y las rendijas de la madera, los agujeritos del cielo raso) y con ella se
+// inclina la normal: la luz rasante de la madrugada marca el relieve. La aspereza
+// también cambia un poco de un lugar a otro (el vinilo brilla menos donde más se
+// pisa). El relieve fino se apaga de lejos, para que no titile.
 
 global uniform float capa_real;
 global uniform float capa_mezcla;
@@ -89,6 +96,18 @@ float junta(vec2 p, float tamano, float ancho) {
 	return 1.0 - smoothstep(ancho * 0.5, ancho, min(d.x, d.y));
 }
 
+// Inclina la normal según cómo cambia la altura (en metros) de un punto al de al
+// lado en la pantalla: relieve sin texturas.
+vec3 con_relieve(vec3 normal, vec3 vertice, float altura) {
+	vec3 dpdx = dFdx(vertice);
+	vec3 dpdy = dFdy(vertice);
+	vec3 r1 = cross(dpdy, normal);
+	vec3 r2 = cross(normal, dpdx);
+	float det = dot(dpdx, r1);
+	vec3 gradiente = sign(det) * (dFdx(altura) * r1 + dFdy(altura) * r2);
+	return normalize(abs(det) * normal - gradiente);
+}
+
 
 vec3 hospital_pared(float altura) {
 	vec3 color = BLANCO_PARED;
@@ -142,6 +161,18 @@ vec3 apartamento_piso(vec2 p) {
 }
 
 
+// el relieve de las tablas (metros): rendijas hundidas entre tablas y la veta
+float alto_madera(vec2 p, float cerca) {
+	float fila = floor(p.y / TABLA);
+	float largo = p.x + azar(vec2(fila, 3.0)) * 2.0;
+	float borde = min(fract(p.y / TABLA), 1.0 - fract(p.y / TABLA)) * TABLA;
+	float punta = min(fract(largo / 1.2), 1.0 - fract(largo / 1.2)) * 1.2;
+	float rendija = 1.0 - smoothstep(0.002, 0.007, min(borde, punta));
+	float veta = ruido(vec2(largo * 1.5, p.y * 40.0)) + ruido(vec2(largo * 4.0, p.y * 120.0)) * 0.5 * cerca;
+	return -0.003 * rendija + 0.0006 * veta;
+}
+
+
 // yeso liso, un poco amarillento y desparejo
 vec3 apartamento_techo(vec2 p) {
 	return YESO * (0.94 + 0.07 * manchas(p * 0.8));
@@ -173,6 +204,11 @@ void fragment() {
 	}
 	vec3 color;
 	float rugosidad = 0.9;
+	// el relieve (metros) y qué tan cerca se ve: el detalle fino se apaga de lejos
+	float alto = 0.0;
+	float paso = length(fwidth(pos_mundo));   // cuánto mide un pixel en el mundo
+	float cerca = 1.0 - smoothstep(0.002, 0.006, paso);
+	float medio = 1.0 - smoothstep(0.01, 0.03, paso);
 
 	if (cual == 0) {
 		// a lo largo de la pared (las paredes van de norte a sur o de este a oeste)
@@ -189,6 +225,17 @@ void fragment() {
 		float descascarado = smoothstep(1.0 - capa * 0.65, 1.0 - capa * 0.65 + 0.04, pintura);
 		color = mix(color, papel_tapiz(u, pos_mundo.y), descascarado);
 
+		// el relieve: el poro de la pintura, el zócalo y la franja salen un poco de
+		// la pared; el papel tapiz tiene las flores apenas en relieve y donde la
+		// pintura se descascaró queda un escaloncito
+		float poro = (ruido(vec2(u, pos_mundo.y) * 90.0) - 0.5) * 0.0008 * cerca;
+		float sale = 0.004 * (1.0 - smoothstep(0.115, 0.125, altura))
+				+ 0.002 * smoothstep(0.845, 0.855, altura) * (1.0 - smoothstep(0.995, 1.005, altura));
+		vec2 celda = fract(vec2(u * 5.0, pos_mundo.y * 5.0) + vec2(0.0, 0.5 * step(0.5, fract(u * 2.5))));
+		float flor = 0.0009 * (1.0 - smoothstep(0.12, 0.15, length(celda - 0.5)));
+		alto = mix(poro + sale * medio, flor * medio + poro * 0.5, real);
+		alto += 0.0015 * (1.0 - descascarado) * medio * step(0.01, capa);
+
 		// la humedad sube desde el piso, con bordes irregulares y más oscuros
 		float h = manchas(vec2(u * 1.2, pos_mundo.y * 0.8));
 		float zona = smoothstep(1.6, 0.0, altura + (h - 0.5) * 1.2);
@@ -201,16 +248,22 @@ void fragment() {
 		// un poco de polvo y grisura en todo
 		color = mix(color, color * 0.85 + 0.04, capa * 0.5 * manchas(pos_mundo.xy * 0.5 + pos_mundo.zy * 0.5));
 	} else if (cual == 1 || (cual == 3 && arriba)) {
+		float grano_fino = (ruido(pos_mundo.xz * 150.0) - 0.5) * 0.00015 * cerca;
 		if (cual == 1) {
 			color = hospital_piso(pos_mundo.xz);
-			rugosidad = 0.35;   // el vinilo brilla
+			// el vinilo brilla, menos donde más se pisa
+			rugosidad = 0.3 + 0.18 * manchas(pos_mundo.xz * 0.9 + 21.0);
+			alto = -0.0025 * junta(pos_mundo.xz, BALDOSA, 0.008) * medio + grano_fino;
 		} else {
 			color = ESCALON;
 			rugosidad = 0.6;
+			alto = grano_fino * 3.0;
 		}
-		// el apartamento real: tablas de madera gastada
+		// el apartamento real: tablas de madera gastada (más ásperas en las rendijas)
 		color = mix(color, apartamento_piso(pos_mundo.xz), real);
-		rugosidad = mix(rugosidad, 0.8, real);
+		float madera = alto_madera(pos_mundo.xz, cerca) * medio;
+		rugosidad = mix(rugosidad, 0.72 + 0.12 * ruido(pos_mundo.xz * 3.0) - madera * 30.0, real);
+		alto = mix(alto, madera, real);
 		// el polvo del piso, más espeso en unos lugares que en otros
 		float polvo = manchas(pos_mundo.xz * 1.5);
 		// sobre las tablas del apartamento, un poco menos: si no, la madera no se ve
@@ -221,7 +274,10 @@ void fragment() {
 		bool escalon = length(pos_mundo.xz - centro_escalera) > radio_columna && pos_mundo.y < alto_piso - 0.05;
 		if (!abajo && escalon) {
 			float en_el_escalon = mod(pos_mundo.y + 0.001, alto_escalon);
-			color = mix(color, ANTIDESLIZANTE, step(alto_escalon - 0.03, en_el_escalon));
+			float franja = step(alto_escalon - 0.03, en_el_escalon);
+			color = mix(color, ANTIDESLIZANTE, franja);
+			// la franja antideslizante tiene canalitos
+			alto = franja * 0.0004 * sin(en_el_escalon * 1200.0) * cerca;
 		}
 		color = mix(color, MADERA * 0.8, real);   // en el apartamento, la escalera es de madera
 		rugosidad = 0.6;
@@ -231,8 +287,15 @@ void fragment() {
 		float h = manchas(pos_mundo.xz * 0.6 + 4.0);
 		float mancha = smoothstep(1.0 - capa * 0.8, 1.1 - capa * 0.8, h);
 		color = mix(color, COLOR_HUMEDAD, mancha * 0.55);
+		// el relieve: las placas un poco hundidas en su marco y los agujeritos; el
+		// yeso del apartamento, apenas ondulado
+		vec2 p = pos_mundo.xz;
+		float placas = -0.004 * (1.0 - junta(p, BALDOSA, 0.02)) * medio;
+		float agujeros = -0.0005 * step(0.9, azar(floor(p * 70.0))) * cerca;
+		alto = mix(placas + agujeros, 0.0006 * manchas(p * 6.0) * medio, real);
 	}
 
+	NORMAL = con_relieve(NORMAL, VERTEX, alto);
 	ALBEDO = color;
 	// con la capa real, todo se ve más opaco
 	ROUGHNESS = mix(rugosidad, 0.95, capa);

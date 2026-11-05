@@ -23,6 +23,7 @@ GameState="*res://scripts/estado_juego.gd"
 Telemetria="*res://scripts/telemetria.gd"
 Ajustes="*res://scripts/ajustes.gd"
 Guardado="*res://scripts/guardado.gd"
+Graficos="*res://scripts/graficos.gd"
 
 [display]
 

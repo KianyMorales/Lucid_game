@@ -2,7 +2,7 @@ extends Node3D
 
 # Un foco del techo: la luz y el bombillo que se ve, colgando de un cable.
 # Lo enciende y lo apaga un interruptor (interruptor.gd). Empiezan encendidos:
-# es el hospital blanco.
+# es el hospital blanco. La luz es cálida pero suave (04/11/2026).
 
 signal cambio(encendido: bool)
 
@@ -27,6 +27,14 @@ func _ready() -> void:
 	_material = bombillo.get_active_material(0).duplicate()
 	bombillo.material_override = _material
 	_actualizar()
+
+
+# Sombras suaves (graficos.gd las apaga en calidad baja).
+func poner_sombras(si: bool) -> void:
+	luz.shadow_enabled = si
+	luz.light_size = 0.12          # una fuente grande: bordes de sombra suaves
+	luz.shadow_blur = 1.5
+	luz.shadow_normal_bias = 1.5
 
 
 func alternar() -> void:

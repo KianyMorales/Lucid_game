@@ -80,6 +80,18 @@ func _probar() -> void:
 			"el volumen general se guarda para la próxima vez")
 	pausa.volumen.value = 100
 
+	print("La calidad gráfica")
+	var ajustes: Node = root.get_node("Ajustes")
+	var calidad_antes: String = ajustes.calidad
+	comprobar(pausa.calidad.item_count == 3 and pausa.calidad.get_item_text(pausa.calidad.selected).to_lower() == ajustes.calidad,
+			"el menú tiene baja, media y alta, con la elegida marcada")
+	pausa.calidad.select(0)
+	pausa.calidad.item_selected.emit(0)
+	guardado.load(AJUSTES_PRUEBA)
+	comprobar(ajustes.calidad == "baja" and guardado.get_value("pantalla", "calidad", "") == "baja",
+			"elegir Baja cambia la calidad y se guarda")
+	ajustes.cambiar_calidad(calidad_antes)
+
 	print("Salir: pantalla de recursos de ayuda")
 	pausa.pausar()
 	pausa.boton_salir.pressed.emit()

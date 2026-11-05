@@ -7,10 +7,13 @@ extends Node
 #   solo lo mueve el juego (canal de sonido "Pensamientos", tarea 1.6).
 # - "Reducir parpadeos" (tarea 1.7): para personas sensibles a las luces que
 #   parpadean. El holograma del Compañero casi no falla y aparece con un fundido suave.
+# - La calidad gráfica (baja, media o alta): cuánto pesa la luz (graficos.gd).
 
 var ruta := "user://ajustes.cfg"
 var volumen_general := 1.0
 var reducir_parpadeos := false
+# la calidad gráfica (graficos.gd): "baja", "media" o "alta"
+var calidad := "media"
 
 
 func _ready() -> void:
@@ -22,6 +25,7 @@ func cargar() -> void:
 	if archivo.load(ruta) == OK:
 		volumen_general = clampf(archivo.get_value("sonido", "volumen_general", 1.0), 0.0, 1.0)
 		reducir_parpadeos = archivo.get_value("pantalla", "reducir_parpadeos", false)
+		calidad = str(archivo.get_value("pantalla", "calidad", "media"))
 	_aplicar()
 
 
@@ -38,10 +42,19 @@ func cambiar_reducir_parpadeos(si: bool) -> void:
 	guardar()
 
 
+func cambiar_calidad(valor: String) -> void:
+	calidad = valor
+	var graficos := get_node_or_null("/root/Graficos")
+	if graficos:
+		graficos.aplicar()
+	guardar()
+
+
 func guardar() -> void:
 	var archivo := ConfigFile.new()
 	archivo.set_value("sonido", "volumen_general", volumen_general)
 	archivo.set_value("pantalla", "reducir_parpadeos", reducir_parpadeos)
+	archivo.set_value("pantalla", "calidad", calidad)
 	archivo.save(ruta)
 
 

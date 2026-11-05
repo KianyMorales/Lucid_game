@@ -869,6 +869,60 @@ Se reportó que faltaban pedazos del plano. El armado con el mouse funcionaba (s
 
   Las 27 pruebas pasan (990 comprobaciones).
 
+### 51. Mejora visual, parte 1: la luz
+
+La idea: que LUCID se vea más profesional, frío y misterioso, pero tranquilo, como un sueño; nunca de terror. El plan tiene tres partes: la luz, después el color y la neblina, y después los materiales.
+
+- **`scripts/graficos.gd`** (autoload `Graficos`): se pone solo cuando el mundo entra al juego. No cambia `escenas/principal.tscn`: le agrega lo nuevo al WorldEnvironment "ambiente" y a los focos.
+- **La luz de madrugada:** una luz azul grisácea (`DirectionalLight3D`) que entra por las ventanas desde el sur-sureste, con sombras de bordes suaves. El vidrio de las ventanas ya no hace sombra (`superficie.gd`): antes tapaba esa luz.
+- **El cielo** que se ve por las ventanas es un gris azulado frío.
+- **Los focos** (`foco.gd`, `foco.tscn`): una luz cálida pero suave, con sombras suaves.
+- **La oclusión ambiental (SSAO):** asienta los muebles en el piso y oscurece un poco las esquinas.
+- **La calidad gráfica** (`Ajustes.calidad`, se guarda en `ajustes.cfg`), medida en esta computadora (Intel UHD 770, ventana de 1600 x 900):
+  - **baja** (~52 cuadros por segundo): sin sombras ni oclusión; la madrugada es más débil, porque sin sombra atravesaría las paredes;
+  - **media** (~33, la de siempre): la sombra de la madrugada, oclusión liviana y sombra solo en el foco más cercano;
+  - **alta** (~15): además, la luz que rebota (SDFGI y SSIL) y sombra en los tres focos más cercanos.
+- La luz que rebota y las sombras de todos los focos juntos pesaban mucho en esta tarjeta de video (bajaban a 13 cuadros por segundo). Por eso solo los focos más cercanos tienen sombra, y la luz que rebota quedó solo en calidad alta.
+- Todavía falta elegir la calidad en el menú de pausa (al final de las tres partes).
+- **Pruebas:** `prueba_graficos.gd`, nueva (11 comprobaciones: la madrugada entra por las ventanas, solo el foco más cercano tiene sombra, los focos son cálidos, las tres calidades, y la calidad se guarda).
+
+  Las 28 pruebas pasan (1001 comprobaciones).
+
+### 52. Mejora visual, parte 2: el color y la neblina
+
+- **El color** (`graficos.gd`): tonemapping AgX, una corrección de color fría (las sombras van hacia el azul verdoso; los focos siguen viéndose cálidos) y un poco de glow suave en las luces.
+- **El hospital blanco, pero frío:** la bruma de la lucidez sigue siendo blanca, ahora con un tono frío. Cuánta bruma hay, la saturación, el brillo y la penumbra los sigue manejando `lucidez_mundo.gd`, como antes.
+- **Neblina volumétrica** ligera en todo el aire, más espesa justo adentro de cada ventana y en la escalera: la luz de la madrugada se ve entrar.
+- **Polvo** que flota cerca de cada ventana (partículas chiquitas y lentas).
+- **Grano de película** muy suave (`scripts/grano.gdshader`), encima del mundo y debajo del chat y de la pausa. Con "Reducir parpadeos" queda quieto. Sin viñeta ni aberración cromática.
+- **La calidad:** en baja no hay neblina volumétrica ni polvo. Con todo, en esta computadora: baja ~49 cuadros por segundo, media ~31, alta ~15.
+- **Revisado con capturas:** la lucidez (con poca, todo blanco y lavado; con mucha, aparecen los colores), la penumbra de un cuarto apagado (se sigue viendo el camino) y la superposición del Acto III se siguen distinguiendo.
+- **Pruebas:** `prueba_graficos.gd` (18 comprobaciones: además, AgX y glow, el color frío, la neblina en las ventanas y en la escalera, el polvo, el grano y que no haya rojos fuertes en las luces).
+
+  Las 28 pruebas pasan (1008 comprobaciones).
+
+### 53. Mejora visual, parte 3: el relieve y los reflejos
+
+- **Sin texturas bajadas:** todo el relieve se hace con código, como el resto de las texturas. No hizo falta bajar nada de Poly Haven ni de ambientCG.
+- **Paredes, piso y techo** (`apartamento.gdshader`): cada superficie tiene un relieve de pocos milímetros que cambia cómo le pega la luz. En el hospital: las juntas del vinilo hundidas, el poro de la pintura, el zócalo y la franja que salen un poco y las placas del techo hundidas en su marco, con sus agujeritos. En el apartamento real: las rendijas y la veta de las tablas, las flores del papel tapiz apenas en relieve, el borde de la pintura que se descascara y el yeso ondulado. El vinilo brilla menos donde más se pisa. El detalle fino se apaga de lejos para que no titile.
+- **Muebles** (`blender_comun.py`): la madera, la tela, el cartón y el mimbre tienen mapa de normales, hecho de la misma textura (lo oscuro queda un poco hundido). Se volvieron a exportar `muebles.glb` y `objetos.glb`; los mapas se importan comprimidos, como las demás texturas.
+- **Reflejos, solo en calidad alta** (`graficos.gd`): una sonda de reflejos por piso y reflejos de pantalla (SSR). El vinilo, los espejos y el metal reflejan el cuarto, suave. Las sondas se vuelven a tomar cuando cambia bastante la capa real, para que el piso del apartamento no refleje el hospital. En media costaban ~3 cuadros por segundo, por eso quedaron en alta.
+- **La calidad:** con todo, en esta computadora: baja ~43 cuadros por segundo, media ~26, alta ~11. El relieve cuesta ~2 y el resto de la diferencia con la parte 2 parece ser la computadora: la misma medición varía de una vez a otra.
+- **Revisado con capturas** (antes y después, de lejos y de cerca): de lejos el cambio es suave; de cerca se notan las rendijas del piso y el relieve del papel tapiz.
+- **Arreglo en calidad alta:** desde la parte 1 el hospital se veía casi todo blanco en alta, porque la luz que rebota (SDFGI) en paredes tan blancas se sumaba demasiado. Ahora rebota menos (energía 0.4, SSIL 0.4) y se ve parecido a media, con la luz más suave. Queda un detalle: los muebles de metal delgados tienen un borde blanco brillante en alta (viene de la luz que rebota, no de los reflejos).
+- **Pruebas:** `prueba_graficos.gd` (25 comprobaciones: además, el relieve de paredes y muebles, las sondas, que se vuelvan a tomar con la capa real y que los reflejos sean solo de la calidad alta).
+
+  Las 28 pruebas pasan (1015 comprobaciones).
+
+### 54. Mejora visual, parte 4: la calidad en la pausa
+
+- **En el menú de pausa** (`pausa.gd`), debajo del volumen: "Calidad gráfica", con Baja, Media y Alta. El cambio se ve al instante detrás del menú y se guarda para la próxima vez (`Ajustes.cambiar_calidad`).
+- **Textos nuevos (aprobados el 05/11/2026):** "Calidad gráfica", "Baja", "Media", "Alta" y la explicación "Si el juego va lento, elige una más baja. Con alta se ven la luz que rebota y los reflejos."
+- La explicación de "Reducir parpadeos" ahora usa la misma función que la de la calidad (`_explicacion`); se ve igual que antes.
+- **Pruebas:** `prueba_pausa.gd` (27 comprobaciones: además, que el menú tenga las tres calidades con la elegida marcada, y que elegir Baja la cambie y la guarde).
+
+  Las 28 pruebas pasan (1017 comprobaciones).
+
 ## Créditos
 
 - Letra de la nota: **Caveat**, de The Caveat Project Authors, con licencia SIL Open Font License 1.1 (`ui/fuentes/caveat_licencia_OFL.txt`).

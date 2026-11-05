@@ -64,6 +64,8 @@ func _reconstruir() -> void:
 	pantalla.mesh = quad
 	pantalla.material_override = material
 	pantalla.position.z = 0.0 if tipo == Tipo.VENTANA else 0.012
+	if tipo == Tipo.VENTANA:   # el vidrio deja pasar la luz de afuera (graficos.gd): no hace sombra
+		pantalla.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_agregar(pantalla)
 
 	if tipo != Tipo.VENTANA and tipo != Tipo.CUADRO:   # el cuadro ya tiene su marco
