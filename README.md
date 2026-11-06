@@ -953,6 +953,26 @@ La idea: que LUCID se vea más profesional, frío y misterioso, pero tranquilo, 
 
   Las 28 pruebas pasan (1032 comprobaciones).
 
+### 57. Los enchufes de las paredes
+
+- **15 enchufes** en las paredes de los dos pisos (`muebles.gd`, `ENCHUFES`), a 30 cm del piso, con el mismo modelo en 3D del enchufe del cuarto de TV. Solo se ven: no se usan ni cambian ningún puzle.
+- **Dónde:** sala (2), comedor, cocina (2), lavado (el de la lavadora), armario, estudio (2), dormitorio (2), ático, rellano y huéspedes (2). Los lugares salieron de una búsqueda automática de tramos de pared libres (con pared detrás y sin muebles, objetos, puertas, ventanas, marcos ni baranda delante).
+- **Dónde no:** en los pasillos (el puzle 1 y las líneas del puzle 4), en el cuarto vacío y en el de TV (para no confundirlos con el enchufe del cargador) ni en los baños.
+- **Revisado con capturas** en el hospital (blancos, como en un hospital) y en la casa.
+- **Pruebas:** `prueba_muebles.gd` (60 comprobaciones: además, que estén todos, que tengan la pared detrás y que ninguno quede tapado ni metido en un mueble).
+
+  Las 28 pruebas pasan (1035 comprobaciones).
+
+### 58. La foto de la sala
+
+- **La imagen** (`herramientas/blender_foto.py`, hecha en Blender): cuatro amigos en un banco del parque, con una guitarra, riéndose; una persona saluda a la cámara. Son personas animadas en 3D, distintas entre sí. Es el día que se conocieron: atrás de la foto dice "12 de marzo" (puzle 6), y las cartas de A. hablan de "aquella canción que tocábamos" y del "parque donde nos sentábamos". Nadie está marcado como el personaje.
+- **Dos versiones** del mismo tamaño que el hueco del marco:
+  - `texturas/foto_sala_borrosa.png`, desenfocada, para el hospital: se ven personas, pero no se distinguen las caras, como dice el texto del Acto I.
+  - `texturas/foto_sala.png`, nítida, para la casa.
+- **En el juego** (`muebles.gd`): la foto cambia con la capa real, como los muebles. En los Actos I y II está borrosa; en el Acto III, cuando domina la casa, se ve nítida.
+- Para rehacerla: `blender -b --python herramientas/blender_foto.py` (unos 2,5 minutos). Con `-- rapido` hace solo la nítida, más chica, para probar.
+- **Pruebas:** `prueba_muebles.gd` (61 comprobaciones: además, que la foto esté borrosa en el hospital y nítida en la casa).
+
 ## Créditos
 
 - Letra de la nota: **Caveat**, de The Caveat Project Authors, con licencia SIL Open Font License 1.1 (`ui/fuentes/caveat_licencia_OFL.txt`).

@@ -116,6 +116,27 @@ const DETALLES := [
 	["pared_rellano", 2, Vector2(9.15, 7.94), 0.0, "pared", Vector2(0.9, 0.12), "cartel_espera", "ganchos_paraguas"],
 ]
 
+# Los enchufes de las paredes (06/11/2026): solo se ven, a 30 cm del piso, en
+# tramos libres (sin muebles, objetos, puertas, ventanas ni marcos delante).
+# No hay en los pasillos (el puzle 1 y las líneas del puzle 4), ni en el cuarto
+# vacío y el de TV (para no confundirlos con el del cargador), ni en los baños.
+# piso, lugar en la cara de la pared (x, y), hacia dónde mira (N, S, E u O)
+const ENCHUFES := [
+	[1, Vector2(5.93, 1.2), "O"], [1, Vector2(4.0, 4.93), "S"],          # sala
+	[1, Vector2(0.07, 6.2), "E"],                                         # comedor
+	[1, Vector2(11.5, 0.07), "N"], [1, Vector2(13.93, 1.8), "O"],        # cocina
+	[1, Vector2(10.43, 6.4), "O"],                                        # lavado (el de la lavadora)
+	[1, Vector2(4.6, 7.57), "N"],                                         # armario
+	[1, Vector2(3.4, 11.93), "S"], [1, Vector2(0.07, 10.0), "E"],        # estudio
+	[1, Vector2(9.5, 8.07), "N"], [1, Vector2(12.1, 11.93), "S"],        # dormitorio
+	[2, Vector2(0.07, 1.6), "E"],                                         # ático
+	[2, Vector2(8.3, 7.93), "S"],                                         # rellano
+	[2, Vector2(12.1, 8.07), "N"], [2, Vector2(10.7, 11.93), "S"],       # huéspedes
+]
+const ALTO_ENCHUFE := 0.3
+# el enchufe en 3D mira hacia -x: cuánto girarlo para que mire hacia el cuarto
+const GIRO_ENCHUFE := {"N": -90.0, "S": 90.0, "E": 180.0, "O": 0.0}
+
 # colores
 const BLANCO := Color(0.9, 0.91, 0.92)
 const METAL := Color(0.68, 0.7, 0.72)
@@ -145,7 +166,25 @@ func _ready() -> void:
 	for dato in DETALLES:
 		_crear_detalle(dato[0], dato[1], dato[2], dato[3], dato[6], dato[7])
 	_cama_del_dormitorio.call_deferred()
+	_foto_de_la_sala.call_deferred()
+	_poner_enchufes()
 	_aplicar(0.0)
+
+
+# Los enchufes de las paredes (objetos.glb, el mismo del cuarto de TV). Si no está
+# el modelo, no se ponen: son solo decoración.
+func _poner_enchufes() -> void:
+	var enchufes := Node3D.new()
+	enchufes.name = "enchufes"
+	add_child(enchufes)
+	for dato in ENCHUFES:
+		var enchufe := Modelos.copia("enchufe")
+		if enchufe == null:
+			return
+		var lugar: Vector2 = dato[1]
+		enchufe.position = Vector3(lugar.x - CENTRO.x, ALTO_ENCHUFE + ALTO_PISO * (dato[0] - 1), CENTRO.y - lugar.y)
+		enchufe.rotation_degrees.y = GIRO_ENCHUFE[dato[2]]
+		enchufes.add_child(enchufe)
 
 
 func _process(_delta: float) -> void:
@@ -248,6 +287,39 @@ func _cama_del_dormitorio() -> void:
 		for malla: MeshInstance3D in casa.find_children("*", "MeshInstance3D", true, false):
 			malla.material_overlay = capa.polvo
 	muebles["cama_dormitorio"] = {"hospital": hospital, "casa": casa}
+	_aplicar(real)
+
+
+# La foto de la sala (acto_1_objetos.gd): cuatro amigos en un banco del parque, el
+# día que se conocieron (herramientas/blender_foto.py). En el hospital está
+# desenfocada y no se distinguen las caras; en la casa se ve nítida.
+const FOTO_HOSPITAL := "res://texturas/foto_sala_borrosa.png"
+const FOTO_CASA := "res://texturas/foto_sala.png"
+const FOTO_TAMANO := Vector2(0.5, 0.34)   # el hueco del paspartú
+const FOTO_ALTO := 0.23                   # el centro del hueco, desde abajo del marco
+const FOTO_DELANTE := 0.019               # justo delante del vidrio del marco
+
+
+func _foto_de_la_sala() -> void:
+	var foto := get_node_or_null("../acto_1_objetos/foto")
+	if foto == null or not ResourceLoader.exists(FOTO_HOSPITAL) or not ResourceLoader.exists(FOTO_CASA):
+		return
+	var versiones := {}
+	for lado in [["hospital", FOTO_HOSPITAL, 0.0], ["casa", FOTO_CASA, 0.0005]]:
+		var version := Node3D.new()
+		version.name = "imagen_" + lado[0]
+		foto.add_child(version)
+		var imagen := MeshInstance3D.new()
+		imagen.mesh = QuadMesh.new()
+		imagen.mesh.size = FOTO_TAMANO
+		var material := StandardMaterial3D.new()
+		material.albedo_texture = load(lado[1])
+		material.roughness = 0.25   # papel brillante, detrás del vidrio
+		imagen.mesh.material = material
+		imagen.position = Vector3(0, FOTO_ALTO, FOTO_DELANTE + lado[2])
+		version.add_child(imagen)
+		versiones[lado[0]] = version
+	muebles["foto_sala"] = versiones
 	_aplicar(real)
 
 

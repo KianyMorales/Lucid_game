@@ -100,6 +100,12 @@ func _probar() -> void:
 			"lo que se mira con E en el Acto I usa su modelo (%s y la cama)" % ", ".join(del_acto_1))
 	comprobar(un_modelo.call(objetos.get_node("mesa_cocina"), "mesa_cocina"), "la mesa de la cocina, donde se juntan los platos, también")
 	comprobar(is_equal_approx(objetos.get_node("foto").position.y, 1.32), "la foto sigue colgada en la pared")
+	var foto: Dictionary = muebles.muebles.get("foto_sala", {})
+	var textura := func(lado: String) -> String:
+		var imagen: MeshInstance3D = foto[lado].get_child(0)
+		return imagen.mesh.material.albedo_texture.resource_path
+	comprobar(foto.has("hospital") and foto.has("casa") and textura.call("hospital").ends_with("foto_sala_borrosa.png") \
+			and textura.call("casa").ends_with("foto_sala.png"), "la foto de la sala: borrosa en el hospital, nítida en la casa")
 	var tomados := {"copia_llave": "llave_dorada", "llave_sala": "llave_sala", "llave_tv": "llave_tv", "gancho": "gancho"}
 	comprobar(tomados.keys().all(func(id): var m := Objetos.modelo(id); var ok: bool = m is MeshInstance3D and m.name == tomados[id]; m.free(); return ok),
 			"las llaves y el gancho (en el mundo, en la mano y en el inventario) usan su modelo")
@@ -148,6 +154,27 @@ func _probar() -> void:
 	comprobar(is_equal_approx(angosta.hoja.get_node("puerta_hoja").scale.x, (angosta.ancho - 0.02) / 0.88), "la hoja se ajusta al ancho de cada puerta")
 	comprobar(get_nodes_in_group("interruptores").all(func(i): return i.get_node("placa").mesh is ArrayMesh and i.palanca.mesh is ArrayMesh),
 			"los interruptores de la luz también")
+
+	print("Los enchufes")
+	var enchufes: Array = escena.get_node("muebles/enchufes").get_children()
+	comprobar(enchufes.size() == escena.get_node("muebles").ENCHUFES.size() and enchufes.all(func(e): return e.mesh is ArrayMesh),
+			"hay %d enchufes en las paredes" % enchufes.size())
+	var espacio := root.world_3d.direct_space_state
+	var con_pared := enchufes.filter(func(e):
+		var atras: Vector3 = e.global_transform.basis.x * 0.15   # el enchufe mira hacia -x: la pared queda hacia +x
+		var golpe := espacio.intersect_ray(PhysicsRayQueryParameters3D.create(e.global_position, e.global_position + atras))
+		return not golpe.is_empty() and apartamento.is_ancestor_of(golpe.collider))
+	comprobar(con_pared.size() == enchufes.size(), "todos tienen la pared detrás (%d de %d)" % [con_pared.size(), enchufes.size()])
+	# lo que hay delante de cada uno: ningún mueble, objeto, puerta ni ventana
+	var cajas: Array = []
+	for g: GeometryInstance3D in escena.find_children("*", "GeometryInstance3D", true, false):
+		if not apartamento.is_ancestor_of(g) and not enchufes.has(g) and not g is GPUParticles3D:
+			cajas.append(g.global_transform * g.get_aabb())
+	var enchufes_tapados := enchufes.filter(func(e):
+		var adelante: Vector3 = -e.global_transform.basis.x
+		var zona := AABB(e.global_position, Vector3.ZERO).grow(0.12).expand(e.global_position + adelante * 0.4)
+		return cajas.any(func(c): return c.intersects(zona)))
+	comprobar(enchufes_tapados.is_empty(), "ninguno queda tapado ni metido en un mueble %s" % [enchufes_tapados.map(func(e): return e.global_position)])
 
 	print("Hospital o casa, según la capa real")
 	capa.forzar(0.0)
