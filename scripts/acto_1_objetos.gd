@@ -149,7 +149,7 @@ func _crear(nombre: String, en: Vector2, grados: float, tamano: Vector3, descrip
 			_caja(cuerpo, Vector3(0.02, 0.25, 0.02), Vector3(0, 0.42, 0), Color(0.45, 0.38, 0.22))   # el tallo
 			var caida := _caja(cuerpo, Vector3(0.06, 0.004, 0.12), Vector3(0.28, 0.003, 0.1), Color(0.55, 0.45, 0.25))
 			caida.rotation.y = 0.7   # una hoja en el piso
-		"foto":   # personas que no se distinguen: manchas de colores suaves, sin caras
+		"foto":   # (sin modelo) personas que no se distinguen; la imagen la pone muebles.gd
 			_caja(cuerpo, Vector3(0.62, 0.46, 0.025), Vector3(0, 0.23, 0), Color(0.22, 0.2, 0.18))
 			_caja(cuerpo, Vector3(0.54, 0.38, 0.005), Vector3(0, 0.23, 0.014), Color(0.78, 0.74, 0.66))
 			var colores := [Color(0.6, 0.5, 0.48), Color(0.52, 0.56, 0.62), Color(0.62, 0.58, 0.46), Color(0.5, 0.58, 0.5), Color(0.6, 0.52, 0.56)]

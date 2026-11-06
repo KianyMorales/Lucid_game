@@ -104,8 +104,8 @@ func _probar() -> void:
 	var textura := func(lado: String) -> String:
 		var imagen: MeshInstance3D = foto[lado].get_child(0)
 		return imagen.mesh.material.albedo_texture.resource_path
-	comprobar(foto.has("hospital") and foto.has("casa") and textura.call("hospital").ends_with("foto_sala_borrosa.png") \
-			and textura.call("casa").ends_with("foto_sala.png"), "la foto de la sala: borrosa en el hospital, nítida en la casa")
+	comprobar(foto.has("hospital") and foto.has("casa") and textura.call("hospital").ends_with("foto_sala_borrosa.jpg") \
+			and textura.call("casa").ends_with("foto_sala.jpg"), "la foto de la sala: borrosa en el hospital, nítida en la casa")
 	var tomados := {"copia_llave": "llave_dorada", "llave_sala": "llave_sala", "llave_tv": "llave_tv", "gancho": "gancho"}
 	comprobar(tomados.keys().all(func(id): var m := Objetos.modelo(id); var ok: bool = m is MeshInstance3D and m.name == tomados[id]; m.free(); return ok),
 			"las llaves y el gancho (en el mundo, en la mano y en el inventario) usan su modelo")

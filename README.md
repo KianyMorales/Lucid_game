@@ -965,13 +965,13 @@ La idea: que LUCID se vea más profesional, frío y misterioso, pero tranquilo, 
 
 ### 58. La foto de la sala
 
-- **La imagen** (`herramientas/blender_foto.py`, hecha en Blender): cuatro amigos en un banco del parque, con una guitarra, riéndose; una persona saluda a la cámara. Son personas animadas en 3D, distintas entre sí. Es el día que se conocieron: atrás de la foto dice "12 de marzo" (puzle 6), y las cartas de A. hablan de "aquella canción que tocábamos" y del "parque donde nos sentábamos". Nadie está marcado como el personaje.
-- **Dos versiones** del mismo tamaño que el hueco del marco:
-  - `texturas/foto_sala_borrosa.png`, desenfocada, para el hospital: se ven personas, pero no se distinguen las caras, como dice el texto del Acto I.
-  - `texturas/foto_sala.png`, nítida, para la casa.
-- **En el juego** (`muebles.gd`): la foto cambia con la capa real, como los muebles. En los Actos I y II está borrosa; en el Acto III, cuando domina la casa, se ve nítida.
-- Para rehacerla: `blender -b --python herramientas/blender_foto.py` (unos 2,5 minutos). Con `-- rapido` hace solo la nítida, más chica, para probar.
+- **La imagen** (la eligió el equipo): cuatro amigos en un banco del parque, en otoño, riéndose. Es una foto vieja, con los bordes gastados. Es el día que se conocieron: atrás de la foto dice "12 de marzo" (puzle 6), y las cartas de A. hablan del "parque donde nos sentábamos".
+- **Dos versiones** (1264 x 848, casi la misma forma que el hueco del marco):
+  - `texturas/foto_sala_borrosa.jpg`, con las caras borrosas, para el hospital: se ven personas, pero no se distinguen las caras, como dice el texto del Acto I.
+  - `texturas/foto_sala.jpg`, con las caras, para la casa.
+- **En el juego** (`muebles.gd`): la foto cambia con la capa real, como los muebles. En los Actos I y II tiene las caras borrosas; en el Acto III, cuando domina la casa, se ven.
 - **Pruebas:** `prueba_muebles.gd` (61 comprobaciones: además, que la foto esté borrosa en el hospital y nítida en la casa).
+- **Falta** mirarla dentro del juego, en la pared de la sala.
 
 ## Créditos
 

@@ -291,10 +291,10 @@ func _cama_del_dormitorio() -> void:
 
 
 # La foto de la sala (acto_1_objetos.gd): cuatro amigos en un banco del parque, el
-# día que se conocieron (herramientas/blender_foto.py). En el hospital está
-# desenfocada y no se distinguen las caras; en la casa se ve nítida.
-const FOTO_HOSPITAL := "res://texturas/foto_sala_borrosa.png"
-const FOTO_CASA := "res://texturas/foto_sala.png"
+# día que se conocieron. En el hospital tiene las caras borrosas y no se
+# distinguen; en la casa se ven.
+const FOTO_HOSPITAL := "res://texturas/foto_sala_borrosa.jpg"
+const FOTO_CASA := "res://texturas/foto_sala.jpg"
 const FOTO_TAMANO := Vector2(0.5, 0.34)   # el hueco del paspartú
 const FOTO_ALTO := 0.23                   # el centro del hueco, desde abajo del marco
 const FOTO_DELANTE := 0.019               # justo delante del vidrio del marco
@@ -305,6 +305,7 @@ func _foto_de_la_sala() -> void:
 	if foto == null or not ResourceLoader.exists(FOTO_HOSPITAL) or not ResourceLoader.exists(FOTO_CASA):
 		return
 	var versiones := {}
+	var capa := get_tree().get_first_node_in_group("capa_real")
 	for lado in [["hospital", FOTO_HOSPITAL, 0.0], ["casa", FOTO_CASA, 0.0005]]:
 		var version := Node3D.new()
 		version.name = "imagen_" + lado[0]
@@ -317,6 +318,8 @@ func _foto_de_la_sala() -> void:
 		material.roughness = 0.25   # papel brillante, detrás del vidrio
 		imagen.mesh.material = material
 		imagen.position = Vector3(0, FOTO_ALTO, FOTO_DELANTE + lado[2])
+		if capa and capa.polvo:   # como todo lo de la sala (en lo vertical casi no se nota)
+			imagen.material_overlay = capa.polvo
 		version.add_child(imagen)
 		versiones[lado[0]] = version
 	muebles["foto_sala"] = versiones
