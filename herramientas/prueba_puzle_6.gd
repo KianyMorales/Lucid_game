@@ -145,7 +145,9 @@ func _probar() -> void:
 	comprobar(jugador.freno == 1.0 and jugador.camara_pivot.rotation.z == 0.0, "lejos de la puerta, camina normal")
 	var ventana: Node3D = escena.get_node("superficies/ventana_sala")
 	comprobar(companero.actual == ventana and companero.gesto_actual() == "mirar_abajo", "el Compañero está en la ventana grande de la sala y mira la luz (%s)" % companero.gesto_actual())
-	comprobar(respuestas._pistas("celular") == CompaneroDialogos.AYUDA_CELULAR_PASO_1, "la ayuda del Compañero habla de las tres cosas de la sala")
+	comprobar(respuestas._pistas("celular") == CompaneroDialogos.AYUDA_CELULAR_PASO_1, "la ayuda del Compañero habla de las cosas de la sala")
+	comprobar(CompaneroDialogos.AYUDA_CELULAR_PASO_1[0].contains("oler") and CompaneroDialogos.AYUDA_CELULAR_PASO_1[1].contains("taza"),
+			"y también de la taza: el café se puede oler (el cuarto sentido)")
 	comprobar(puzle.lluvia.playing, "se oye la lluvia contra la ventana oeste")
 	# con el rayo de verdad: las tres cosas se pueden mirar, y el vidrio sigue libre
 	await _mirar(puzle.alfeizares.mirar.global_position)

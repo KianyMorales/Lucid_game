@@ -973,6 +973,16 @@ La idea: que LUCID se vea más profesional, frío y misterioso, pero tranquilo, 
 - **Pruebas:** `prueba_muebles.gd` (61 comprobaciones: además, que la foto esté borrosa en el hospital y nítida en la casa).
 - **Revisada con capturas en el juego**, en el hospital y en la casa. Las figuras viejas del modelo del marco asomaban por delante: la imagen va un poco más adelante y una franja del color del paspartú tapa lo que asomaba abajo.
 
+### 59. La cifra de muertes en la historia y la ayuda de la taza
+
+- **La historia** (`LUCID_Historia_Soledad_v2.docx`, en el epílogo): la frase de las muertes ahora es la misma del juego, «La soledad se asocia con más de 871 000 muertes al año: cerca de 100 cada hora.», con la línea «Fuente: Comisión sobre Conexión Social de la OMS, 2025.» debajo. Antes decía «La soledad y el aislamiento social se asocian con unas 871 000 muertes al año».
+- **El plan de trabajo** (`LUCID_Plan_de_Trabajo_Soledad_v2.docx`, «Pendientes por verificar»): las cifras de la OMS quedan como verificadas el 03/11/2026.
+- Respaldos de los dos documentos en `respaldos/` (`..._antes_cifra_muertes_20261106_1128.docx`). Solo se cambió el texto de `word/document.xml`; los nombres internos siguen con «/».
+- **La ayuda del Compañero** en el paso 1 del celular (`companero_dialogos.gd`) ahora nombra también la taza, el cuarto sentido (entrada 43): «Hay cosas en la sala que traen de vuelta: algo para mirar, algo para tocar, algo para escuchar y algo para oler.» y «La ventana, la tierra de la planta, la lluvia contra el vidrio y el café de la taza vieja.» (aprobados el 06/11/2026).
+- **Pruebas:** `prueba_puzle_6.gd` (además, que la ayuda hable de oler y de la taza).
+
+  Las 28 pruebas pasan (1037 comprobaciones).
+
 ## Créditos
 
 - Letra de la nota: **Caveat**, de The Caveat Project Authors, con licencia SIL Open Font License 1.1 (`ui/fuentes/caveat_licencia_OFL.txt`).

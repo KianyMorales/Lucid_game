@@ -326,10 +326,10 @@ const AYUDA_CUADRO_ARMADO := [   # el plano armado: falta la llave de la planta
 	"En la tierra hay una llave pequeña. Con la llave en la mano (Tab), podrías probar la tercera puerta a la izquierda.",
 ]
 # el puzle 6 cambia la ayuda según el paso (puzle_6.gd); en el paso 3, la de la historia
-const AYUDA_CELULAR_PASO_1 := [   # volver al presente: los tres sentidos
-	"Hay tres cosas en la sala que traen de vuelta: algo para mirar, algo para tocar y algo para escuchar.",
-	"La ventana, la tierra de la planta y la lluvia contra el vidrio.",
-]
+const AYUDA_CELULAR_PASO_1 := [   # volver al presente: los cuatro sentidos (la taza, desde el 02/11/2026)
+	"Hay cosas en la sala que traen de vuelta: algo para mirar, algo para tocar, algo para escuchar y algo para oler.",
+	"La ventana, la tierra de la planta, la lluvia contra el vidrio y el café de la taza vieja.",
+]   # aprobado el 06/11/2026
 const AYUDA_CELULAR_PASO_2 := [   # las cartas y la foto: el candado
 	"Las cartas de la entrada tienen fechas.",
 	"Si las ordenas de la más vieja a la más nueva, las palabras subrayadas dicen algo.",
