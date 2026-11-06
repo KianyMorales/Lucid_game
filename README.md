@@ -971,7 +971,7 @@ La idea: que LUCID se vea más profesional, frío y misterioso, pero tranquilo, 
   - `texturas/foto_sala.jpg`, con las caras, para la casa.
 - **En el juego** (`muebles.gd`): la foto cambia con la capa real, como los muebles. En los Actos I y II tiene las caras borrosas; en el Acto III, cuando domina la casa, se ven.
 - **Pruebas:** `prueba_muebles.gd` (61 comprobaciones: además, que la foto esté borrosa en el hospital y nítida en la casa).
-- **Falta** mirarla dentro del juego, en la pared de la sala.
+- **Revisada con capturas en el juego**, en el hospital y en la casa. Las figuras viejas del modelo del marco asomaban por delante: la imagen va un poco más adelante y una franja del color del paspartú tapa lo que asomaba abajo.
 
 ## Créditos
 

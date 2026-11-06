@@ -297,7 +297,7 @@ const FOTO_HOSPITAL := "res://texturas/foto_sala_borrosa.jpg"
 const FOTO_CASA := "res://texturas/foto_sala.jpg"
 const FOTO_TAMANO := Vector2(0.5, 0.34)   # el hueco del paspartú
 const FOTO_ALTO := 0.23                   # el centro del hueco, desde abajo del marco
-const FOTO_DELANTE := 0.019               # justo delante del vidrio del marco
+const FOTO_DELANTE := 0.021               # delante del vidrio y de las figuras viejas del modelo (objetos.glb)
 
 
 func _foto_de_la_sala() -> void:
@@ -322,6 +322,22 @@ func _foto_de_la_sala() -> void:
 			imagen.material_overlay = capa.polvo
 		version.add_child(imagen)
 		versiones[lado[0]] = version
+	# las figuras viejas del modelo asoman apenas debajo de la imagen: una franja
+	# del color del paspartú las tapa
+	var tapa := Node3D.new()
+	tapa.name = "franja_paspartu"
+	foto.add_child(tapa)
+	var franja := MeshInstance3D.new()
+	franja.mesh = QuadMesh.new()
+	franja.mesh.size = Vector2(FOTO_TAMANO.x, 0.02)
+	var paspartu := StandardMaterial3D.new()
+	paspartu.albedo_color = Color(0.92, 0.9, 0.85)
+	paspartu.roughness = 0.8
+	franja.mesh.material = paspartu
+	franja.position = Vector3(0, FOTO_ALTO - FOTO_TAMANO.y / 2.0 - 0.01, FOTO_DELANTE)
+	if capa and capa.polvo:
+		franja.material_overlay = capa.polvo
+	tapa.add_child(franja)
 	muebles["foto_sala"] = versiones
 	_aplicar(real)
 
