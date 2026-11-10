@@ -16,7 +16,7 @@ Juego en primera persona sobre la soledad extrema y la salud mental, hecho en **
 
 ## Estado
 
-Semana 1 del plan. Ya se puede recorrer en primera persona (F5) el greybox del apartamento: un dúplex de dos pisos unidos por una escalera de caracol, con un interruptor de luz en cada cuarto. También están el gestor de estado (lucidez y confianza) y la telemetría para el estudio. Todo tiene pruebas automáticas.
+Semana 5 del plan. El juego está completo: el menú de inicio, los tres actos con sus puzles, el final y el epílogo, y guardar y continuar la partida. Hay un ejecutable para Windows (ver abajo). Todo tiene pruebas automáticas (28 pruebas). LUCID es una experiencia de empatía: no es parte de un estudio.
 
 ## Cómo abrirlo
 
@@ -27,6 +27,19 @@ Semana 1 del plan. Ya se puede recorrer en primera persona (F5) el greybox del a
    ```
 3. En Godot, elige **Importar**, busca la carpeta `Lucid_game` y abre `project.godot`.
 4. Presiona **F5**: abre el menú de inicio (`escenas/menu_inicio.tscn`), con "Empezar" o, si hay una partida guardada, "Continuar". Para ir directo a la casa sin guardar nada, abre `escenas/principal.tscn` y presiona **F6**.
+
+### El juego exportado (Windows)
+
+Para jugar sin abrir Godot: `exportaciones/LUCID.exe` (un solo archivo, con todo adentro). No se sube al repositorio; para armarlo de nuevo:
+
+1. Instala las plantillas de exportación de Godot 4.7.2 (en Godot: *Editor → Administrar plantillas de exportación*).
+2. En la carpeta del proyecto:
+   ```bash
+   godot --headless --export-release "Windows Desktop" exportaciones/LUCID.exe
+   ```
+   La configuración está en `export_presets.cfg` (deja fuera `herramientas/`, `docs/` y `blender/`).
+
+En el juego exportado la telemetría está apagada: solo se enciende si se abre con `--telemetria`. La partida y los ajustes se guardan en `%APPDATA%\Godot\app_userdata\LUCID\`.
 
 Controles: **mouse** para mirar, **WASD** para caminar, **E** para usar lo que tienes enfrente, **Q** para mirar la pulsera, **Tab** para el inventario y **Esc** para pausar o salir.
 
@@ -1002,6 +1015,15 @@ La idea: que LUCID se vea más profesional, frío y misterioso, pero tranquilo, 
 - **Lo que no se pudo revisar sin una persona:** si los puzles se entienden, si alguien se pierde y cómo se siente jugarlo.
 
   Las 28 pruebas pasan (1040 comprobaciones).
+
+### 62. El ejecutable para Windows (tarea 5.3)
+
+- **Las plantillas de exportación** de Godot 4.7.2 se descargaron del GitHub oficial de Godot (la huella SHA-512 coincide con la publicada) y se instalaron solo las de Windows en `%APPDATA%\Godot\export_templates\4.7.2.stable\`.
+- **`export_presets.cfg`** (ahora sí va en el repositorio: no tiene claves): Windows de 64 bits, todo dentro del `.exe`, sin `herramientas/`, `docs/` ni `blender/`. Sale a `exportaciones/LUCID.exe` (126 MB), que no se sube.
+- **La telemetría** queda apagada en el ejecutable sin cambiar nada: solo se enciende con `--telemetria`.
+- **Revisado:** el `.exe` abre y se cierra solo, sin errores, en la Intel UHD 770. Con el paquete exportado se probó el menú de inicio, el aviso de «Antes de empezar» y la entrada al Acto I (captura del cuarto del hospital). La prueba guardó en un archivo aparte, así que la partida guardada que ya había no se tocó.
+- **Lo que no se probó:** jugar el ejecutable entero con el ratón y el teclado, y abrirlo en otra computadora.
+- **El README** cuenta cómo armar el ejecutable de nuevo, y el «Estado» ya dice que el juego está completo.
 
 ## Créditos
 
