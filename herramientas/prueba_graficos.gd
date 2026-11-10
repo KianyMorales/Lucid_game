@@ -105,6 +105,14 @@ func _probar() -> void:
 	DirAccess.remove_absolute(ajustes.ruta)
 	ajustes.ruta = ruta_antes
 	ajustes.calidad = "media"
+
+	print("Las manchas, sin cortes")
+	# con "sin(...) * 43758" el ruido sale cortado en rectángulos en la Intel UHD 770
+	var con_sin := ["res://scripts/apartamento.gdshader", "res://scripts/polvo.gdshader"].filter(func(ruta):
+		var codigo := FileAccess.get_file_as_string(ruta)
+		var desde := codigo.find("float azar(")
+		return desde < 0 or codigo.substr(desde, codigo.find("}", desde) - desde).contains("sin("))
+	comprobar(con_sin.is_empty(), "el ruido de las paredes, el piso y el polvo no usa la fórmula con sin %s" % [con_sin])
 	_terminar()
 
 

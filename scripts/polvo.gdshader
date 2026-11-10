@@ -13,8 +13,13 @@ uniform vec4 color_polvo : source_color = vec4(0.6, 0.57, 0.52, 1.0);
 varying vec3 pos_mundo;
 varying vec3 normal_mundo;
 
+// sin "sin(...) * 43758": en algunas tarjetas (la Intel UHD 770) esa fórmula da
+// números un poco distintos a cada lado del borde de una celda y las manchas salen
+// cortadas en rectángulos. Esta (de Dave Hoskins) no amplifica esos errores.
 float azar(vec2 p) {
-	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+	p3 += dot(p3, p3.yzx + 33.33);
+	return fract((p3.x + p3.y) * p3.z);
 }
 
 float ruido(vec2 p) {

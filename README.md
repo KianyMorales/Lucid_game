@@ -992,6 +992,17 @@ La idea: que LUCID se vea más profesional, frío y misterioso, pero tranquilo, 
 
   Las 28 pruebas pasan (1039 comprobaciones).
 
+### 61. Sin prueba piloto: la revisión del juego completo (tarea 5.2)
+
+- **El plan cambió** (10/11/2026): no hay quien juegue la prueba piloto, así que la 5.1 no se hace. La 5.2 pasa a ser una revisión del juego completo hecha con capturas automáticas. El plan de trabajo (`LUCID_Plan_de_Trabajo_Soledad_v2.docx`) ya lo dice; hay un respaldo en `respaldos/` (`..._antes_sin_piloto_20261110_0757.docx`).
+- **La revisión:** el menú de inicio y los tres actos, mirando desde las 13 puertas hacia los dos lados (82 capturas), y los errores que imprime Godot.
+- **Lo que se encontró y se arregló:** en los actos II y III, las manchas de papel tapiz y de humedad salían cortadas en rectángulos. La causa era la fórmula de azar de los shaders (`sin(...) * 43758`): en la Intel UHD 770 da números un poco distintos a cada lado del borde de una celda del ruido. `apartamento.gdshader` y `polvo.gdshader` usan ahora otra fórmula sin `sin` (de Dave Hoskins). Las manchas tienen otra forma, pero el mismo estilo.
+- **Lo que no hace falta arreglar:** los avisos «Parameter "material" is null» salen solo en las pruebas sin ventana (el renderizador de mentira); con ventana no aparecen.
+- **Pruebas:** `prueba_graficos.gd` (además, que el ruido de las paredes, el piso y el polvo no use la fórmula con `sin`).
+- **Lo que no se pudo revisar sin una persona:** si los puzles se entienden, si alguien se pierde y cómo se siente jugarlo.
+
+  Las 28 pruebas pasan (1040 comprobaciones).
+
 ## Créditos
 
 - Letra de la nota: **Caveat**, de The Caveat Project Authors, con licencia SIL Open Font License 1.1 (`ui/fuentes/caveat_licencia_OFL.txt`).
