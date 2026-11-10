@@ -313,11 +313,11 @@ const AYUDA := {
 const AYUDA_CUADRO_CON_PEDAZOS := [
 	"Llevas %d de 4 pedazos. El cuadro ya está en otro cuarto.",
 	"Podrías buscarlo en los cuartos que todavía no revisaste. Si un cuarto está oscuro, el interruptor está junto a la puerta.",
-	"Si miras un pedazo de cerca, puedes ir armando el plano.",
+	"Los pedazos que tomas quedan en el inventario (Tab). Desde ahí puedes ir armando el plano.",
 ]
 const AYUDA_CUADRO_COMPLETO := [   # con los cuatro pedazos, falta armarlos
 	"Ya tienes los cuatro pedazos. Falta armarlos.",
-	"Si miras un pedazo de cerca, puedes arrastrar cada pedazo con el mouse hasta el hueco donde va. Algunos están girados: con las flechas eliges uno y con R lo giras.",
+	"En el inventario (Tab), elige los pedazos del plano y arrastra cada uno con el mouse hasta el hueco donde va. Algunos están girados: con las flechas eliges uno y con R lo giras.",
 	"Las paredes del dibujo tienen que seguirse de un pedazo a otro. Cuando todo encaja, aparece la marca.",
 ]
 const AYUDA_CUADRO_ARMADO := [   # el plano armado: falta la llave de la planta

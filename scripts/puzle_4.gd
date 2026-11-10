@@ -9,7 +9,9 @@ extends Node3D
 #   cuarto del piso 2, y donde estuvo la pintura blanca se descascara y deja ver
 #   un pedazo del papel tapiz con parte de un dibujo. Hay que buscarlo cuarto por
 #   cuarto; el ático y el cuarto vacío empiezan a oscuras.
-#   Cada pedazo se mira con E: se abre el plano (del piso 1) para armarlo. Los
+#   Cada pedazo se toma con E y queda en el inventario (todos en una casilla, con
+#   un contador: 2/4). Desde el inventario se abre el plano (del piso 1) para
+#   armarlo con los pedazos que ya se tomaron. Los
 #   pedazos se arrastran con el mouse a su hueco y algunos llegan girados (se
 #   giran: con las flechas se elige uno y con R se gira; también con la rueda o clic derecho). Cuando los cuatro están bien
 #   puestos, aparece la marca: la planta marchita de la sala. En su tierra hay una
@@ -68,6 +70,10 @@ const CUARTOS := [
 ]
 const PLANTA := Vector2(0.5, 0.5)   # la planta marchita (acto_1_objetos.gd)
 const LLAVE := "llave_tv"
+# en el inventario, cada pedazo tomado es un objeto: pedazo_plano_1 ... pedazo_plano_4
+# (objetos.gd los junta en una sola casilla)
+const OBJETO_PEDAZO := "pedazo_plano_%d"
+const TEXTO_PEDAZO_TOMADO := "Un pedazo del plano (%d/%d)."
 const TEXTO_PLANTA := "Una planta marchita. La tierra está seca."
 const TEXTO_LLAVE := "Entre la tierra seca hay una llave pequeña."
 const PIXELES_POR_METRO := 32
@@ -83,7 +89,7 @@ const HUECOS := [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]
 @export var puerta: NodePath
 @export var companero: NodePath
 
-var pedazos := 0                   # cuántos encontró
+var pedazos := 0                   # cuántos aparecieron en la pared (los tomados: tomados())
 var lugares_de_pedazos: Array[int] = []   # en qué lugar del cuadro (cuadro_movil.gd) quedó cada uno
 var pared_blanca := false          # siguió la línea azul: no aparecen más pedazos
 var plano: Image                   # sin la marca: la marca aparece solo con el plano bien armado
@@ -116,6 +122,7 @@ func _ready() -> void:
 	_cuadro().cambio_de_lugar.connect(_al_cambiar_el_cuadro)
 	get_node(puerta).abierta_con_llave.connect(_al_abrir_con_llave)
 	_estado().acto_cambio.connect(_al_cambiar_de_acto)
+	_estado().objetos_cambio.connect(_actualizar_visor)
 	add_to_group("restaurable")
 
 
@@ -149,10 +156,8 @@ func poner_avance(datos: Dictionary) -> void:
 		return
 	if datos.get("cuadro") is Dictionary:
 		_cuadro().poner_como_estaba(datos.cuadro)
-	# los pedazos de la pared se pintan como llegaron (girados como al principio)
 	var lugares: Array = datos.get("pedazos", []) if datos.get("pedazos") is Array else []
 	for numero in mini(lugares.size(), PEDAZOS):
-		_pintar_pedazo(int(lugares[numero]), numero)
 		lugares_de_pedazos.append(int(lugares[numero]))
 	pedazos = lugares_de_pedazos.size()
 	_ultimo_pedazo = int(datos.get("ultimo_pedazo", -1))
@@ -161,6 +166,14 @@ func poner_avance(datos: Dictionary) -> void:
 		if guardada is Array and guardada.size() == PEDAZOS:
 			for i in PEDAZOS:
 				lista[1][i] = int(guardada[i])
+	# partidas de antes de tomar los pedazos a mano: el que ya estaba puesto en el
+	# plano cuenta como tomado
+	for numero in pedazos:
+		if en_hueco[numero] >= 0 and not tiene_pedazo(numero):
+			_estado().dar_objeto(OBJETO_PEDAZO % (numero + 1))
+	# los pedazos que siguen en la pared se pintan como llegaron (girados como al principio)
+	for numero in pedazos:
+		_pintar_pedazo(lugares_de_pedazos[numero], numero)
 	pared_blanca = datos.get("pared_blanca", false) == true
 	if datos.get("avance") is Dictionary:
 		for color in _avance:
@@ -278,6 +291,9 @@ func _resolver(camino: String) -> void:
 		return
 	_companero().quitar_gesto(_cuadro().vidrio)
 	_estado().resolver_puzle(PUZLE, camino)
+	# los pedazos del plano ya no sirven: salen del inventario
+	for numero in PEDAZOS:
+		_estado().quitar_objeto(OBJETO_PEDAZO % (numero + 1))
 
 
 # ------------------------------------------------------------------
@@ -296,9 +312,39 @@ func _al_cambiar_el_cuadro(_lugar: int, anterior: int) -> void:
 	_registrar("pedazo_del_plano", {"numero": pedazos, "cuarto": Cuadro.LUGARES[anterior][0]})
 
 
+# ¿Ya tomó ese pedazo (está en el inventario)?
+func tiene_pedazo(numero: int) -> bool:
+	return numero >= 0 and numero < PEDAZOS and _estado().tiene_objeto(OBJETO_PEDAZO % (numero + 1))
+
+
+# Cuántos pedazos tomó: el contador del inventario (2/4).
+func tomados() -> int:
+	var cuantos := 0
+	for numero in PEDAZOS:
+		if tiene_pedazo(numero):
+			cuantos += 1
+	return cuantos
+
+
+# Toma el pedazo de la pared (con E): sale de la pared y queda en el inventario.
+func tomar_pedazo(numero: int) -> void:
+	if numero < 0 or numero >= pedazos or tiene_pedazo(numero):
+		return
+	var en_la_pared := get_node_or_null("pedazo_%d" % (numero + 1))
+	if en_la_pared:
+		remove_child(en_la_pared)
+		en_la_pared.queue_free()
+	_estado().dar_objeto(OBJETO_PEDAZO % (numero + 1))
+	var interfaz := get_tree().get_first_node_in_group("interfaz")
+	if interfaz:
+		interfaz.avisar(TEXTO_PEDAZO_TOMADO % [tomados(), PEDAZOS])
+	_registrar("pedazo_tomado", {"numero": numero + 1, "tomados": tomados()})
+	_guardar("pedazo_tomado")
+
+
 # Pone el pedazo en un hueco (si había otro, ese queda suelto).
 func colocar(pedazo: int, hueco: int) -> void:
-	if pedazo < 0 or pedazo >= pedazos or hueco < 0 or hueco >= HUECOS.size():
+	if not tiene_pedazo(pedazo) or hueco < 0 or hueco >= HUECOS.size():
 		return
 	var otro := en_hueco.find(hueco)
 	if otro >= 0:
@@ -315,7 +361,7 @@ func soltar(pedazo: int) -> void:
 
 # Gira el pedazo 90 grados.
 func girar(pedazo: int) -> void:
-	if pedazo < 0 or pedazo >= pedazos:
+	if not tiene_pedazo(pedazo):
 		return
 	giro[pedazo] = (giro[pedazo] + 1) % 4
 	_despues_de_mover()
@@ -323,7 +369,7 @@ func girar(pedazo: int) -> void:
 
 # Los cuatro pedazos, cada uno en su hueco y derecho.
 func esta_armado() -> bool:
-	if pedazos < PEDAZOS:
+	if tomados() < PEDAZOS:
 		return false
 	for pedazo in PEDAZOS:
 		if en_hueco[pedazo] < 0 or HUECOS[en_hueco[pedazo]] != ORDEN_DE_PEDAZOS[pedazo] or giro[pedazo] != 0:
@@ -465,14 +511,16 @@ func imagen_juntada() -> Image:
 
 func _pintar_pedazo(lugar: int, numero: int) -> void:
 	_guardar("pedazo")
+	if tiene_pedazo(numero):
+		return   # ya lo tomó: no está en la pared
 	var pedazo := StaticBody3D.new()
 	pedazo.name = "pedazo_%d" % (numero + 1)
 	pedazo.set_script(load("res://scripts/interactuable.gd"))
-	pedazo.texto_pista = "[E] Mirar el pedazo"
+	pedazo.texto_pista = "[E] Tomar el pedazo"
 	pedazo.transform = Cuadro.transform_de(lugar)
 	pedazo.position += pedazo.transform.basis.z * -0.004   # pegado a la pared, detrás de donde estaba el cuadro
 	add_child(pedazo)
-	pedazo.presionado.connect(abrir_visor)
+	pedazo.presionado.connect(tomar_pedazo.bind(numero))
 	var forma := CollisionShape3D.new()
 	forma.shape = BoxShape3D.new()
 	forma.shape.size = Vector3(0.75, 0.75, 0.02)
@@ -490,7 +538,7 @@ func _pintar_pedazo(lugar: int, numero: int) -> void:
 
 
 # ------------------------------------------------------------------
-# el visor: el plano para armar (se abre al mirar un pedazo con E)
+# el visor: el plano para armar (se abre desde el inventario: «Armar el plano»)
 # ------------------------------------------------------------------
 
 func abrir_visor() -> void:
@@ -498,12 +546,16 @@ func abrir_visor() -> void:
 		return
 	visor_abierto = true
 	seleccionado = -1
+	# el aviso de "Un pedazo del plano (2/4)." no se ve detrás del plano
+	var interfaz := get_tree().get_first_node_in_group("interfaz")
+	if interfaz:
+		interfaz.aviso.text = ""
 	_actualizar_visor()
 	elegir_con_flechas(1)   # el primero ya queda elegido, para girarlo con R
 	_visor.visible = true
 	_jugador_bloqueado(true)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	_registrar("plano_mirado", {"pedazos": pedazos})
+	_registrar("plano_mirado", {"pedazos": tomados()})
 
 
 func cerrar_visor() -> void:
@@ -555,8 +607,8 @@ func _pedazos_a_la_vista() -> Array[int]:
 	for hueco in HUECOS.size():
 		if en_hueco.find(hueco) >= 0:
 			orden.append(en_hueco.find(hueco))
-	for pedazo in pedazos:
-		if en_hueco[pedazo] < 0:
+	for pedazo in PEDAZOS:
+		if tiene_pedazo(pedazo) and en_hueco[pedazo] < 0:
 			orden.append(pedazo)
 	return orden
 
@@ -581,14 +633,14 @@ func _actualizar_visor() -> void:
 	# volvieran a crear al girar, el mouse perdería el pedazo que tiene debajo
 	for pedazo in PEDAZOS:
 		var suelto: TextureRect = _sueltos.get_child(pedazo)
-		suelto.visible = pedazo < pedazos and en_hueco[pedazo] < 0
+		suelto.visible = tiene_pedazo(pedazo) and en_hueco[pedazo] < 0
 		if suelto.visible:
 			suelto.texture = ImageTexture.create_from_image(imagen_del_pedazo(pedazo))
 	_marcar_seleccion()
 	if armado:
 		_visor_texto.text = "El plano está armado. La cruz marca la planta marchita de la sala."
 	else:
-		_visor_texto.text = "Pedazos: %d de %d. Arrastra cada pedazo a su hueco. Flechas: elegir un pedazo. R: girarlo." % [pedazos, PEDAZOS]
+		_visor_texto.text = "Pedazos: %d de %d. Arrastra cada pedazo a su hueco. Flechas: elegir un pedazo. R: girarlo." % [tomados(), PEDAZOS]
 
 
 # Con el mouse: clic para elegir, arrastrar y soltar en un hueco (o de vuelta

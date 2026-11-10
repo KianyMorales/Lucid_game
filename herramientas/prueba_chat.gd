@@ -143,11 +143,17 @@ func _probar() -> void:
 	comprobar(respuestas.puzle_actual() == "platos" and respuestas.conversacion("ayuda").pasos.inicio.dice[0].begins_with("En la cocina, la puerta de la escalera"), "en el Acto II empieza diciendo dónde está el puzle 3")
 	estado.resolver_puzle("platos", "companero")
 	var puzle_4: Node = escena.get_node("puzle_4")
-	puzle_4.pedazos = 2
-	comprobar(respuestas.conversacion("ayuda").pasos.inicio.dice[0] == "Llevas 2 de 4 pedazos. El cuadro ya está en otro cuarto.", "en el puzle 4 cuenta cuántos pedazos lleva")
-	puzle_4.pedazos = 4
+	puzle_4.pedazos = 4   # los cuatro aparecieron en la pared...
+	comprobar(not respuestas.conversacion("ayuda").pasos.inicio.dice[0].begins_with("Llevas"), "los pedazos que siguen en la pared no cuentan")
+	for numero in [1, 2]:   # ...y tomó dos
+		estado.dar_objeto("pedazo_plano_%d" % numero)
+	comprobar(respuestas.conversacion("ayuda").pasos.inicio.dice[0] == "Llevas 2 de 4 pedazos. El cuadro ya está en otro cuarto.", "en el puzle 4 cuenta cuántos pedazos tomó")
+	for numero in [3, 4]:
+		estado.dar_objeto("pedazo_plano_%d" % numero)
 	comprobar(respuestas.conversacion("ayuda").pasos.inicio.dice[0].begins_with("Ya tienes los cuatro pedazos."), "y con los cuatro, que falta armarlos")
 	puzle_4.pedazos = 0
+	for numero in [1, 2, 3, 4]:
+		estado.quitar_objeto("pedazo_plano_%d" % numero)
 	estado.dar_objeto("gancho")
 	comprobar(CompaneroDialogos.pistas("habitacion_cerrada", 0, false, true)[0].begins_with("Ya tienes el gancho"), "en el puzle 2 sabe si ya tiene el gancho")
 

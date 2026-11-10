@@ -1,16 +1,39 @@
 class_name Objetos
 extends RefCounted
 
-# Los objetos que el personaje puede llevar: cómo se llaman en pantalla y su
-# modelo 3D (el que se ve en el mundo, en la mano y en el inventario).
-# Para agregar un objeto nuevo: su nombre en NOMBRES y su modelo en MODELOS (o su
-# forma con cajas en modelo()).
+# Los objetos que el personaje puede llevar: cómo se llaman en pantalla, qué dice
+# el inventario de cada uno, qué se hace con ellos y su modelo 3D (el que se ve en
+# el mundo y en la mano).
+# Para agregar un objeto nuevo: su nombre en NOMBRES, su frase en DESCRIPCIONES y
+# su modelo en MODELOS (o su forma con cajas en modelo()).
+# - Los que van juntos (como los pedazos del plano: pedazo_plano_1, _2...) se
+#   ponen en GRUPOS con cuántos son en total: el inventario los muestra en una
+#   sola casilla con un contador (2/4).
+# - Los que no se toman en la mano sino que abren algo van en ABREN: el texto del
+#   botón, el grupo del nodo que lo abre y su función.
 
 const NOMBRES := {
 	"copia_llave": "la copia de la llave",
 	"gancho": "el gancho de ropa",
 	"llave_sala": "la llave de la sala",
 	"llave_tv": "la llave pequeña",   # puzle 4: escondida en la planta marchita
+	"pedazo_plano": "los pedazos del plano",   # puzle 4: todos en una casilla
+}
+
+const DESCRIPCIONES := {
+	"copia_llave": "Una copia de la llave. No sabes de qué puerta es.",
+	"gancho": "Un gancho de alambre. Es largo y delgado.",
+	"llave_sala": "La llave de la sala.",
+	"llave_tv": "Una llave pequeña, con tierra seca.",
+	"pedazo_plano": "Pedazos de papel con partes de un dibujo.",
+}
+
+# id del grupo -> cuántos son en total (cada uno se llama <grupo>_1, <grupo>_2...)
+const GRUPOS := {"pedazo_plano": 4}
+
+# los que se usan abriendo algo, en vez de tomarlos en la mano
+const ABREN := {
+	"pedazo_plano": {"texto": "Armar el plano", "grupo": "puzle_4", "funcion": "abrir_visor"},
 }
 
 
@@ -18,10 +41,45 @@ static func nombre(id: String) -> String:
 	return NOMBRES.get(id, id)
 
 
+static func descripcion(id: String) -> String:
+	return DESCRIPCIONES.get(id, "")
+
+
+# El grupo al que pertenece (pedazo_plano_2 -> pedazo_plano), o el mismo id si va solo.
+static func grupo(id: String) -> String:
+	for nombre_grupo: String in GRUPOS:
+		if id.begins_with(nombre_grupo + "_") and id.substr(nombre_grupo.length() + 1).is_valid_int():
+			return nombre_grupo
+	return id
+
+
+# Lo que lleva, como lo muestra el inventario: una casilla por objeto, y una sola
+# por grupo con cuántos tiene de cuántos. Cada casilla: {id, cuantos, total, partes}.
+static func casillas(objetos: Array) -> Array[Dictionary]:
+	var lista: Array[Dictionary] = []
+	var por_grupo := {}
+	for objeto: String in objetos:
+		var id := grupo(objeto)
+		if not GRUPOS.has(id):
+			lista.append({"id": id, "cuantos": 1, "total": 0, "partes": [objeto]})
+		elif por_grupo.has(id):
+			por_grupo[id].cuantos += 1
+			por_grupo[id].partes.append(objeto)
+		else:
+			por_grupo[id] = {"id": id, "cuantos": 1, "total": GRUPOS[id], "partes": [objeto]}
+			lista.append(por_grupo[id])
+	return lista
+
+
+# ¿Se toma en la mano? (si no, abre algo: ABREN)
+static func se_toma_en_la_mano(id: String) -> bool:
+	return not ABREN.has(grupo(id))
+
+
 # El nombre con mayúscula, para los títulos del inventario.
 static func titulo(id: String) -> String:
 	var texto := nombre(id)
-	for articulo in ["la ", "el "]:
+	for articulo in ["la ", "el ", "las ", "los "]:
 		if texto.begins_with(articulo):
 			texto = texto.substr(articulo.length())
 	return texto[0].to_upper() + texto.substr(1) if texto != "" else texto

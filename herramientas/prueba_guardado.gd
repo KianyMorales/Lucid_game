@@ -91,19 +91,20 @@ func _probar() -> void:
 	pausa.pausar()
 	comprobar(_leer().punto == "pausa", "al abrir la pausa se guarda")
 	pausa.continuar()
-	# el puzle 4 a medias: el cuadro cambió dos veces de lugar (dos pedazos), uno ya
-	# está puesto en el plano, otro girado, y va por la mitad de la línea azul
+	# el puzle 4 a medias: el cuadro cambió dos veces de lugar (dos pedazos en la pared),
+	# tomó uno (el otro sigue en la pared) y ya lo puso en el plano, girado, y va por la mitad de la línea azul
 	var puzle_4 := escena.get_node("puzle_4")
 	var cuadro := escena.get_node("cuadro_movil")
 	cuadro.cambiar()
 	cuadro.cambiar()
 	await _cuadros(3)
 	comprobar(puzle_4.pedazos == 2 and _leer().punto == "pedazo", "al aparecer un pedazo del plano se guarda")
-	puzle_4.colocar(1, 2)
+	puzle_4.tomar_pedazo(0)
+	puzle_4.colocar(0, 2)
 	puzle_4.girar(0)
 	puzle_4._avance.azul = 2
 	await _cuadros(3)
-	comprobar(_leer().punto == "plano" and _leer().puzle_4.en_hueco[1] == 2, "al mover un pedazo en el plano se guarda")
+	comprobar(_leer().punto == "plano" and _leer().puzle_4.en_hueco[0] == 2, "al mover un pedazo en el plano se guarda")
 	var puzle_antes := {"lugares": puzle_4.lugares_de_pedazos.duplicate(), "en_hueco": puzle_4.en_hueco.duplicate(),
 			"giro": puzle_4.giro.duplicate(), "cuadro": cuadro.lugar, "visitados": cuadro.visitados.duplicate(),
 			"pared": puzle_4.get_node("pedazo_2").global_transform}
@@ -144,14 +145,14 @@ func _probar() -> void:
 	chat = escena.get_node("chat")
 	comprobar(cortados.llegados == 2 and chat.mensajes.filter(func(m): return m.has("cortado")).size() == 2, "los mensajes cortados que llegaron siguen en el chat")
 	comprobar(chat.respuestas.tiene_marca("pidio_paz") and chat.respuestas.nivel_de_ayuda.get("cuadro") == 2, "el Compañero recuerda lo que se habló")
-	comprobar(escena.get_node("inventario").grilla.get_child_count() == estado.objetos.size(), "el inventario muestra lo que lleva")
+	comprobar(escena.get_node("inventario").grilla.get_child_count() == Objetos.casillas(estado.objetos).size() and estado.tiene_objeto("pedazo_plano_1"), "el inventario muestra lo que lleva (también el pedazo tomado)")
 	var foco := escena.get_node_or_null("luces/piso_2/atico")
 	comprobar(foco == null or not foco.encendido, "el mundo se ve como en el Acto II (el ático a oscuras)")
 	puzle_4 = escena.get_node("puzle_4")
 	cuadro = escena.get_node("cuadro_movil")
-	comprobar(puzle_4.pedazos == 2 and puzle_4.lugares_de_pedazos == puzle_antes.lugares and puzle_4.has_node("pedazo_1")
+	comprobar(puzle_4.pedazos == 2 and puzle_4.tomados() == 1 and puzle_4.lugares_de_pedazos == puzle_antes.lugares and not puzle_4.has_node("pedazo_1")
 			and puzle_4.get_node("pedazo_2").global_transform.is_equal_approx(puzle_antes.pared),
-			"el puzle 4 a medias sigue como estaba: los dos pedazos, en la pared donde aparecieron")
+			"el puzle 4 a medias sigue como estaba: uno tomado y el otro en la pared donde apareció")
 	comprobar(cuadro.lugar == puzle_antes.cuadro and cuadro.visitados == puzle_antes.visitados, "el cuadro está donde estaba, y recuerda los cuartos donde ya estuvo")
 	comprobar(puzle_4.en_hueco == puzle_antes.en_hueco and puzle_4.giro == puzle_antes.giro, "el plano está armado como estaba (lo puesto y lo girado)")
 	comprobar(puzle_4.avance("azul") == 2 and not puzle_4.pared_blanca, "y la línea azul va por donde iba")

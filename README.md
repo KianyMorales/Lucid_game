@@ -1033,6 +1033,22 @@ La idea: que LUCID se vea más profesional, frío y misterioso, pero tranquilo, 
 
   Las 29 pruebas pasan (1051 comprobaciones).
 
+### 64. Un inventario más versátil y lindo, y los pedazos del plano se toman a mano
+
+- **Puzle 4 (`puzle_4.gd`):** antes, cada pedazo del plano contaba como encontrado apenas aparecía en la pared, y con E se abría el plano. Ahora la pared dice «[E] Tomar el pedazo»: al tomarlo sale de la pared, queda en el inventario y aparece «Un pedazo del plano (2/4).». El plano se abre desde el inventario y solo tiene los pedazos tomados. Cada pedazo tomado es un objeto (`pedazo_plano_1` … `_4`), así que se guarda con la partida. Al resolver el puzle, los pedazos salen del inventario. En las partidas guardadas de antes, un pedazo que ya estaba puesto en el plano cuenta como tomado.
+- **Objetos (`objetos.gd`):** cada objeto tiene ahora su frase (`DESCRIPCIONES`). Los que van juntos se declaran en `GRUPOS` con cuántos son en total, y los que abren algo en vez de tomarse en la mano, en `ABREN`. Un objeto nuevo se agrega con una línea en cada lista.
+- **El inventario (`inventario.gd`):**
+  - Los pedazos del plano van en **una sola casilla** con un contador que cambia con los que tiene el jugador (1/4, 2/4…). La casilla muestra un pedazo de verdad.
+  - Un clic (o Enter) usa la casilla: las llaves y el gancho se toman en la mano; los pedazos abren el plano («Armar el plano»).
+  - Abajo, el nombre y la frase del objeto elegido, y su botón. Con las flechas se elige una casilla; al abrir, ya hay una elegida.
+  - Panel oscuro con esquinas redondeadas, como el menú de inicio. Las casillas se iluminan al pasar el mouse, y la que está en la mano tiene un borde dorado y dice «En la mano».
+- **Textos nuevos** (aprobados el 10/11/2026): «[E] Tomar el pedazo», «Un pedazo del plano (%d/%d).», «Pedazos del plano», «Armar el plano», «Tomar en la mano», «Guardar en el inventario», la frase de cada objeto, y dos ayudas del Compañero que ahora dicen que los pedazos quedan en el inventario (Tab).
+- Al abrir el plano se borra el aviso del pedazo, para que no se vea detrás.
+- **Pruebas:** `prueba_puzle_4.gd` (tomar los pedazos, el contador, armar desde el inventario, las partidas de antes), `prueba_inventario.gd` (la casilla con contador, lo elegido abajo, Enter), `prueba_guardado.gd` y `prueba_chat.gd` (la ayuda cuenta los pedazos tomados, no los de la pared).
+- **Lo que no se probó:** jugarlo con el ratón y el teclado de verdad; solo se revisaron capturas del inventario, del aviso y del plano.
+
+  Las 29 pruebas pasan (1079 comprobaciones).
+
 ## Créditos
 
 - Letra de la nota: **Caveat**, de The Caveat Project Authors, con licencia SIL Open Font License 1.1 (`ui/fuentes/caveat_licencia_OFL.txt`).

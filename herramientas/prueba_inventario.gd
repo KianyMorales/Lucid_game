@@ -69,6 +69,36 @@ func _probar() -> void:
 	var tirar: Array = botones.filter(func(b): return b.text.to_lower().contains("tirar") or b.text.to_lower().contains("soltar"))
 	comprobar(tirar.is_empty(), "no hay botón para tirar objetos")
 
+	print("Lo elegido se ve abajo, y con el teclado")
+	var foco := root.gui_get_focus_owner()
+	comprobar(foco != null and foco.get_parent() == inventario.grilla, "al abrirlo, una casilla ya está elegida (para las flechas)")
+	inventario.grilla.get_node("copia_llave").grab_focus()
+	await _cuadros(1)
+	comprobar(inventario.detalle_nombre.text == "Copia de la llave" and inventario.detalle_texto.text == "Una copia de la llave. No sabes de qué puerta es.",
+			"abajo, el nombre y su frase: \"%s\"" % inventario.detalle_texto.text)
+	comprobar(inventario.boton_usar.text == "Tomar en la mano", "y el botón \"%s\"" % inventario.boton_usar.text)
+	await _tecla("ui_accept")
+	comprobar(estado.en_mano == "copia_llave", "Enter usa la casilla elegida: la copia queda en la mano")
+	comprobar(inventario.grilla.get_node("copia_llave").has_node("en_la_mano") and inventario.boton_usar.text == "Guardar en el inventario",
+			"la casilla dice \"En la mano\" y el botón \"%s\"" % inventario.boton_usar.text)
+	inventario.guardar()
+	await _cuadros(2)
+
+	print("Los que van juntos: una sola casilla con contador")
+	estado.dar_objeto("pedazo_plano_3")
+	estado.dar_objeto("pedazo_plano_1")
+	await _cuadros(2)
+	comprobar(inventario.grilla.get_child_count() == 3 and inventario.grilla.has_node("pedazo_plano"), "dos pedazos del plano: una casilla más, no dos")
+	comprobar(inventario.grilla.get_node("pedazo_plano/contador").text == "2/4", "con el contador 2/4")
+	estado.dar_objeto("pedazo_plano_2")
+	await _cuadros(2)
+	comprobar(inventario.grilla.get_node("pedazo_plano/contador").text == "3/4", "toma otro y el contador cambia: 3/4")
+	comprobar(not Objetos.se_toma_en_la_mano("pedazo_plano") and Objetos.se_toma_en_la_mano("gancho"), "los pedazos no se toman en la mano; el gancho sí")
+	for numero in [1, 2, 3]:
+		estado.quitar_objeto("pedazo_plano_%d" % numero)
+	await _cuadros(2)
+	comprobar(not inventario.grilla.has_node("pedazo_plano"), "sin pedazos, la casilla desaparece")
+
 	print("Esc y la pausa")
 	await _tecla("quit")
 	comprobar(not inventario.esta_abierto and not paused, "con el inventario abierto, Esc lo cierra (y no abre la pausa)")

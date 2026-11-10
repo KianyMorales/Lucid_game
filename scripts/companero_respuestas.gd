@@ -178,7 +178,7 @@ func _saludo_del_menu() -> String:
 
 func _pistas(puzle: String) -> Array:
 	var cuadro := get_tree().get_first_node_in_group("puzle_4")
-	var pedazos: int = cuadro.pedazos if cuadro else 0
+	var pedazos: int = cuadro.tomados() if cuadro else 0   # los que ya tomó (el contador del inventario)
 	var linea_azul: bool = cuadro.pared_blanca if cuadro else false
 	var con_gancho: bool = _estado() != null and _estado().tiene_objeto("gancho")
 	var armado: bool = cuadro.llave_escondida if cuadro else false
