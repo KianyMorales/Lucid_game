@@ -152,6 +152,30 @@ func _probar() -> void:
 			"las %d puertas que se abren usan su modelo (la hoja, la manija y las bisagras)" % puertas.size())
 	var angosta: Node = puertas.filter(func(p): return p.ancho < 0.8)[0]
 	comprobar(is_equal_approx(angosta.hoja.get_node("puerta_hoja").scale.x, (angosta.ancho - 0.02) / 0.88), "la hoja se ajusta al ancho de cada puerta")
+	# la hoja gira sobre su esquina: cerrada, en el centro del hueco; abierta, sin
+	# meterse en la pared ni en el marco del lado de las bisagras
+	var mal_cerradas := puertas.filter(func(p):
+		var giro: float = p.bisagra.rotation.y
+		p.bisagra.rotation.y = 0.0
+		var centro: Vector3 = p.global_transform.affine_inverse() * p.hoja.global_position
+		p.bisagra.rotation.y = giro
+		return not centro.is_equal_approx(Vector3(0, p.alto / 2, 0)))
+	comprobar(mal_cerradas.is_empty(), "cerradas, las hojas quedan en el centro del hueco, como antes")
+	var con_roce := puertas.filter(func(p):
+		var giro: float = p.bisagra.rotation.y
+		p.bisagra.rotation.y = deg_to_rad(-p.GIRO)
+		var a_la_puerta: Transform3D = p.global_transform.affine_inverse() * p.hoja.global_transform
+		p.bisagra.rotation.y = giro
+		var medio: Vector3 = Vector3(p.ancho - 0.02, p.alto - 0.01, p.MEDIO_GROSOR * 2) / 2
+		# las dos caras de la hoja, de punta a punta: lo que queda dentro de la
+		# pared o a la altura de la moldura (0,06 + 0,015 m) no pasa del hueco
+		for i in 21:
+			for cara in [-1.0, 1.0]:
+				var punto: Vector3 = a_la_puerta * Vector3(lerpf(-medio.x, medio.x, i / 20.0), 0, cara * medio.z)
+				if punto.z < 0.06 + 0.015 + 0.005 and punto.x < -p.ancho / 2 - 0.001:
+					return true
+		return false)
+	comprobar(con_roce.is_empty(), "abiertas, ninguna hoja se mete en la pared ni en el marco %s" % [con_roce.map(func(p): return p.name)])
 	comprobar(get_nodes_in_group("interruptores").all(func(i): return i.get_node("placa").mesh is ArrayMesh and i.palanca.mesh is ArrayMesh),
 			"los interruptores de la luz también")
 

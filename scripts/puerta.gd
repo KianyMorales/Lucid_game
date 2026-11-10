@@ -36,6 +36,7 @@ signal abierta_con_llave(objeto: String)
 
 const GIRO := 95.0
 const SEGUNDOS_GIRO := 0.6
+const MEDIO_GROSOR := 0.025   # la hoja mide 5 cm de grueso
 
 var bisagra: Node3D
 var hoja: AnimatableBody3D
@@ -67,19 +68,22 @@ func _construir() -> void:
 	for hijo in get_children():
 		if hijo.has_meta("generado"):
 			hijo.free()
+	# el eje de giro va en la esquina de la hoja del lado hacia donde abre (+Z),
+	# como las bisagras de verdad: así, abierta, la hoja no se mete en la pared
+	# ni en el marco. Cerrada queda en el mismo lugar que con el eje en el medio.
 	bisagra = Node3D.new()
-	bisagra.position = Vector3(-ancho / 2, 0, 0)
+	bisagra.position = Vector3(-ancho / 2 + 0.01, 0, MEDIO_GROSOR)
 	bisagra.set_meta("generado", true)
 	add_child(bisagra)
 
 	hoja = AnimatableBody3D.new()
 	hoja.sync_to_physics = false
-	hoja.position = Vector3(ancho / 2, alto / 2, 0)
+	hoja.position = Vector3(ancho / 2 - 0.01, alto / 2, -MEDIO_GROSOR)
 	hoja.set_script(load("res://scripts/puerta_hoja.gd"))
 	bisagra.add_child(hoja)
 	var forma := CollisionShape3D.new()
 	forma.shape = BoxShape3D.new()
-	forma.shape.size = Vector3(ancho - 0.02, alto - 0.01, 0.05)
+	forma.shape.size = Vector3(ancho - 0.02, alto - 0.01, MEDIO_GROSOR * 2)
 	hoja.add_child(forma)
 	if _poner_modelo():
 		bisagra.rotation.y = deg_to_rad(-GIRO) if abierta else 0.0

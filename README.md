@@ -983,6 +983,15 @@ La idea: que LUCID se vea más profesional, frío y misterioso, pero tranquilo, 
 
   Las 28 pruebas pasan (1037 comprobaciones).
 
+### 60. Las puertas abiertas ya no rozan el marco
+
+- **El problema:** la hoja (5 cm de grueso) giraba sobre una línea por el medio de su grosor. Abierta del todo, la mitad (unos 2,5 cm) se metía en la pared y en el marco del lado de las bisagras. Pasaba desde antes de los marcos; con ellos se notaba más.
+- **El arreglo** (`puerta.gd`): el eje de giro va ahora en la esquina de la hoja del lado hacia donde abre, como las bisagras de verdad (constante `MEDIO_GROSOR`). Cerrada, la hoja queda exactamente en el mismo lugar que antes, así que los puzles con puertas (el gancho por debajo, las llaves) no cambian. Abierta, queda dentro del hueco.
+- **Pruebas:** `prueba_muebles.gd` (además, que cerradas las hojas quedan en el centro del hueco y que abiertas ninguna se mete en la pared ni en el marco). Con el código viejo esta prueba falla en las 13 puertas.
+- **Lo que no se probó:** abrir y cerrar las puertas caminando en el juego con el ratón; solo se revisaron capturas de una puerta abierta. Como la puerta abre 95°, la punta de la hoja (lejos de la pared) pasa un poco más allá del hueco; eso es normal y no toca nada.
+
+  Las 28 pruebas pasan (1039 comprobaciones).
+
 ## Créditos
 
 - Letra de la nota: **Caveat**, de The Caveat Project Authors, con licencia SIL Open Font License 1.1 (`ui/fuentes/caveat_licencia_OFL.txt`).
