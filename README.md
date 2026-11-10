@@ -1082,9 +1082,21 @@ La idea: que LUCID se vea más profesional, frío y misterioso, pero tranquilo, 
 
   Las 30 pruebas pasan (1110 comprobaciones).
 
+### 68. Los sonidos de la introducción
+
+- **Los sonidos** (`sonidos/introduccion/`, traídos por el equipo; ver Créditos): `cama_rechina.mp3` (2,2 s), `bostezo_1.mp3` (1,1 s) y `bostezo_2.mp3` (0,9 s).
+- **Cuándo suenan** (`introduccion.gd`, `SONIDOS`): a los 3 s, al abrir los ojos, un bostezo; a los 5,2 s, al sentarse, la cama rechina; a los 9,3 s, al levantarse, la cama rechina otra vez, más baja y cortada a 1 s; a los 11,5 s, ya de pie, el otro bostezo. La cama suena en 3D, desde la cama; los bostezos, desde la cabeza.
+- **Sin género:** los dos bostezos venían con voz de hombre, y el personaje no tiene género. Suenan más bajos (−12 y −15 dB), un poco más agudos (×1,12 y ×1,15) y apagados (un filtro que corta los agudos sobre 2600 Hz, en un bus que la introducción crea y quita al terminar). Lo eligió el equipo el 10/11/2026 («más suaves y neutros»).
+- Si se pausa, los sonidos se pausan también.
+- **Pruebas:** `prueba_introduccion.gd` (además, cada sonido en su momento, los bostezos más bajos, más agudos y con el filtro, y la cama dos veces). También se escuchó la introducción entera con ventana: los cuatro sonidos suenan en su segundo, sin errores.
+- **Lo que no se probó:** cómo se oye de verdad (si los bostezos ya suenan neutros); eso hay que escucharlo.
+
+  Las 30 pruebas pasan (1117 comprobaciones).
+
 ## Créditos
 
 - Letra de la nota: **Caveat**, de The Caveat Project Authors, con licencia SIL Open Font License 1.1 (`ui/fuentes/caveat_licencia_OFL.txt`).
+- Sonidos de la introducción, de [Pixabay](https://pixabay.com), con la Licencia de Contenido de Pixabay (uso gratis, sin pedir crédito): la cama que rechina («25 cama rechinando - bed creaking») y un bostezo («yawn male»), de **freesound_community**; el otro bostezo («male yawning»), de **Dragon Studio**.
 
 ---
 

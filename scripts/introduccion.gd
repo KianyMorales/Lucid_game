@@ -17,8 +17,23 @@ extends Node
 # parpadeos» (ajustes.gd) no hay vaivén: solo se aclara la imagen.
 # Las frases son lo que piensa el personaje al despertar: se leen en pantalla, en
 # primera persona y sin género (no son "las voces", que solo se oyen).
+#
+# Los sonidos (sonidos/introduccion/, de Pixabay; ver Créditos en el README): un
+# bostezo al abrir los ojos, la cama que rechina al sentarse y al levantarse, y
+# otro bostezo ya de pie. Los bostezos venían con voz de hombre: suenan más bajos,
+# un poco más agudos y apagados, para que no tengan género (como el personaje).
 
 signal termino
+
+# [segundo, sonido, volumen (dB), tono, cuánto dura (0 = entero), es un bostezo]
+const SONIDOS := [
+	[3.0, "res://sonidos/introduccion/bostezo_1.mp3", -12.0, 1.12, 0.0, true],
+	[5.2, "res://sonidos/introduccion/cama_rechina.mp3", -6.0, 1.0, 0.0, false],
+	[9.3, "res://sonidos/introduccion/cama_rechina.mp3", -11.0, 1.05, 1.0, false],
+	[11.5, "res://sonidos/introduccion/bostezo_2.mp3", -15.0, 1.15, 0.0, true],
+]
+const BUS_BOSTEZOS := "introduccion_bostezos"   # con un filtro que los apaga un poco
+const CORTE_BOSTEZOS_HZ := 2600.0
 
 const DURACION := 14.0
 const FRASES := [
@@ -66,6 +81,8 @@ var _acostado: Transform3D
 var _sentado: Transform3D
 var _de_pie: Transform3D
 var _con_vaiven := true
+var sonados: Array[int] = []        # cuáles de SONIDOS ya sonaron
+var _cama_en := Vector3.ZERO
 
 
 # Empieza la introducción en ese mundo (principal.tscn).
@@ -87,6 +104,8 @@ func empezar() -> void:
 	_camara = _pivot.get_node("camara")
 	_de_pie = _pivot.global_transform
 	_calcular_poses(cama)
+	_cama_en = cama.global_position + Vector3(0, 0.5, 0)
+	_crear_bus_de_bostezos()
 	var ajustes := get_node_or_null("/root/Ajustes")
 	_con_vaiven = not (ajustes and ajustes.reducir_parpadeos)
 	_crear_pantalla()
@@ -149,6 +168,7 @@ func _aplicar() -> void:
 	_efecto.set_shader_parameter("borroso", lerpf(1.0, 0.0, _suave(clampf((t - 2.0) / 11.0, 0.0, 1.0))))
 	_efecto.set_shader_parameter("doble", (0.0 if not _con_vaiven else 1.0) * (1.0 - clampf((t - 5.0) / 7.0, 0.0, 1.0)) * clampf((t - 2.0) / 2.0, 0.0, 1.0))
 	# lo que piensa
+	_sonar_hasta(t)
 	_texto.text = ""
 	_texto.modulate.a = 0.0
 	for frase in FRASES:
@@ -180,9 +200,79 @@ func terminar() -> void:
 	jugador.bloqueado = false
 	if _capa:
 		_capa.queue_free()
+	_quitar_bus_de_bostezos()
 	_registrar("introduccion", {"termina": true})
 	termino.emit()
 	queue_free()
+
+
+# ------------------------------------------------------------------
+# los sonidos
+# ------------------------------------------------------------------
+
+# Hace sonar los que ya tocan (si se salta en el tiempo, los que quedaron atrás).
+func _sonar_hasta(t: float) -> void:
+	for i in SONIDOS.size():
+		if i in sonados or t < SONIDOS[i][0]:
+			continue
+		sonados.append(i)
+		_sonar(SONIDOS[i])
+
+
+func _sonar(datos: Array) -> void:
+	var stream: AudioStream = load(datos[1])
+	if stream == null:
+		return
+	var es_bostezo: bool = datos[5]
+	var sonido: Node
+	if es_bostezo:
+		# el bostezo sale de la propia cabeza: sin lugar en el cuarto
+		var plano := AudioStreamPlayer.new()
+		plano.bus = BUS_BOSTEZOS if AudioServer.get_bus_index(BUS_BOSTEZOS) >= 0 else &"Master"
+		plano.volume_db = datos[2]
+		plano.pitch_scale = datos[3]
+		plano.stream = stream
+		sonido = plano
+	else:
+		# la cama suena en la cama
+		var en_3d := AudioStreamPlayer3D.new()
+		en_3d.volume_db = datos[2]
+		en_3d.pitch_scale = datos[3]
+		en_3d.stream = stream
+		en_3d.unit_size = 3.0
+		sonido = en_3d
+	sonido.name = "sonido_%s_%d" % [String(datos[1]).get_file().get_basename(), int(datos[0] * 10)]
+	sonido.set_meta("segundo", datos[0])
+	add_child(sonido)
+	if sonido is AudioStreamPlayer3D:
+		sonido.global_position = _cama_en
+	sonido.play()
+	var dura: float = datos[4]
+	if dura > 0.0:
+		get_tree().create_timer(dura, false).timeout.connect(func(): if is_instance_valid(sonido): sonido.stop())
+	sonido.finished.connect(sonido.queue_free)
+
+
+# Un bus con un filtro que deja pasar menos agudos: los bostezos suenan apagados.
+func _crear_bus_de_bostezos() -> void:
+	if AudioServer.get_bus_index(BUS_BOSTEZOS) >= 0:
+		return
+	AudioServer.add_bus()
+	var bus := AudioServer.bus_count - 1
+	AudioServer.set_bus_name(bus, BUS_BOSTEZOS)
+	AudioServer.set_bus_send(bus, &"Master")
+	var filtro := AudioEffectLowPassFilter.new()
+	filtro.cutoff_hz = CORTE_BOSTEZOS_HZ
+	AudioServer.add_bus_effect(bus, filtro)
+
+
+func _quitar_bus_de_bostezos() -> void:
+	for hijo in get_children():
+		if hijo is AudioStreamPlayer:
+			hijo.stop()
+	var bus := AudioServer.get_bus_index(BUS_BOSTEZOS)
+	if bus >= 0:
+		AudioServer.remove_bus(bus)
 
 
 func _crear_pantalla() -> void:

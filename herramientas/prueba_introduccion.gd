@@ -54,12 +54,21 @@ func _probar() -> void:
 			"con la cabeza en la cama (altura %.2f)" % camara.global_position.y)
 	comprobar(intro._texto.text == "¿Dónde estoy?" and intro._texto.modulate.a > 0.5, "se pregunta: \"%s\"" % intro._texto.text)
 	comprobar(intro._efecto.get_shader_parameter("borroso") > 0.6, "todo se ve borroso")
+	var bostezo := _sonando(intro, "bostezo_1")
+	comprobar(bostezo is AudioStreamPlayer and bostezo.playing, "al abrir los ojos, un bostezo")
+	comprobar(bostezo != null and bostezo.pitch_scale > 1.05 and bostezo.volume_db <= -10.0 and bostezo.bus == intro.BUS_BOSTEZOS,
+			"más bajo, un poco más agudo y apagado (para que no tenga género)")
+	var bus := AudioServer.get_bus_index(intro.BUS_BOSTEZOS)
+	comprobar(bus >= 0 and AudioServer.get_bus_effect(bus, 0) is AudioEffectLowPassFilter, "(el filtro que lo apaga)")
 	var inventario: Node = escena.get_node("inventario")
 	inventario.abrir()
 	comprobar(not inventario.esta_abierto, "el inventario no se abre mientras despierta")
 
 	print("Se sienta, mareado")
 	_ir_a(intro, 7.0)
+	var cama: Node = _sonando(intro, "cama_rechina")
+	comprobar(cama is AudioStreamPlayer3D and cama.playing and cama.global_position.distance_to(escena.get_node("acto_1_objetos/cama").global_position) < 1.0,
+			"al sentarse, la cama rechina (en la cama)")
 	comprobar(intro._texto.text == "Me da vueltas la cabeza.", "\"%s\"" % intro._texto.text)
 	comprobar(intro._efecto.get_shader_parameter("doble") > 0.1, "la vista se ve doble")
 	comprobar(_mareo_maximo(intro, camara) > deg_to_rad(1.5), "y la cabeza se mece un poco (mareo, hasta %.1f°)" % rad_to_deg(_mareo_maximo(intro, camara)))
@@ -69,6 +78,10 @@ func _probar() -> void:
 
 	print("Se levanta")
 	_ir_a(intro, 11.0)
+	_ir_a(intro, 11.6)
+	comprobar(intro.sonados.size() == intro.SONIDOS.size() and _sonando(intro, "bostezo_2") != null,
+			"al levantarse, la cama rechina otra vez y ya de pie, otro bostezo")
+	comprobar(intro.get_children().filter(func(n): return n.has_meta("segundo") and String(n.name).contains("cama")).size() == 2, "(dos veces la cama)")
 	comprobar(intro._texto.text == "¿Cuánto tiempo dormí?", "\"%s\"" % intro._texto.text)
 	_ir_a(intro, 13.5)
 	comprobar(camara.global_position.distance_to(de_pie.origin) < 0.15 and intro._efecto.get_shader_parameter("borroso") < 0.05,
@@ -84,6 +97,7 @@ func _probar() -> void:
 			"la cámara vuelve a su lugar, derecha")
 	await _cuadros(2)
 	comprobar(not escena.has_node("introduccion") and root.find_children("pantalla_introduccion", "", true, false).is_empty(), "y la pantalla de la introducción se va")
+	comprobar(AudioServer.get_bus_index(Introduccion.BUS_BOSTEZOS) < 0, "y el filtro de los bostezos también")
 
 	print("Con «Reducir parpadeos», sin vaivén")
 	var ajustes: Node = root.get_node("Ajustes")
@@ -147,3 +161,11 @@ func comprobar(condicion: bool, descripcion: String) -> void:
 	else:
 		fallas += 1
 		print("  FALLA ", descripcion)
+
+
+# El sonido de la introducción que está sonando con ese archivo (o null).
+func _sonando(intro: Node, nombre: String) -> Node:
+	for hijo in intro.get_children():
+		if hijo.has_meta("segundo") and String(hijo.name).contains(nombre):
+			return hijo
+	return null
