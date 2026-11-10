@@ -1837,13 +1837,14 @@ def puerta_bisagra(g):
     for y in (-0.05, 0.05):
         esfera(g, (0, y, 0), 0.01, col((0.62, 0.62, 0.6), 0.35, 0.8), seg=10)
 
+from blender_mano import mano_pulsera   # la mano con la pulsera (Q), hecha con metabolas
 OBJETOS = [cama_hospital, escritorio, batas, taza_vieja, planta_marchita, foto, mesa_cocina,
            llave_dorada, llave_sala, llave_tv, gancho, celular, silla_celular,
            # la parte 2
            plato, carta, olla, taza_sucia, teclado, rejilla, sofa_tv, mueble_tele, marco_tele, libros_tv, enchufe,
            silla_abrigo, bolsa_compras, perchero_abrigo, manta_doblada, lampara_hogar, alfombra_hogar,
            cortinas_hogar, cuadro_movil, interruptor_placa, interruptor_palanca, puerta_hoja, puerta_herrajes,
-           puerta_bisagra]
+           puerta_bisagra, mano_pulsera]
 
 
 MUEBLES = [

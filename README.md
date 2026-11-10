@@ -1072,6 +1072,16 @@ La idea: que LUCID se vea más profesional, frío y misterioso, pero tranquilo, 
 
   Las 30 pruebas pasan (1107 comprobaciones).
 
+### 67. La mano de la pulsera, de verdad
+
+- **Antes:** al mirar la pulsera (Q) se veía una cápsula de piel sin mano, un cilindro de manga y un anillo blanco.
+- **Ahora** (`blender_mano.py`, nuevo; lo usa `blender_muebles.py` y sale en `objetos.glb` como `mano_pulsera`): una mano derecha y el antebrazo de una sola pieza suave, hecha con metabolas (como arcilla), alisada y reducida a unas 6000 caras. La mano está abierta y relajada, con cuatro dedos (cada uno es un tubo que se afina y se dobla de a poco) y el pulgar. Es neutra, como el personaje: tamaño medio, sin uñas pintadas, anillos ni vello, y el mismo tono de piel que ya tenía el juego. La manga de la bata es un tubo que se angosta, con dos pliegues suaves, y la pulsera es una banda plana con su placa y su cierre.
+- **En el juego** (`jugador.gd`): la muñeca usa el modelo con el dorso hacia la cámara (`GIRO_MANO` = 0, la pose elegida el 10/11/2026). El texto «PACIENTE / Nac.: 20/06» va sobre la placa, en el dorso de la muñeca (`PLACA_PULSERA`): se dibuja más grande y achicado para que las letras sean nítidas, y siempre encima de la pulsera, para que el borde de la banda no tape ninguna letra. Si el modelo no está, quedan las formas de antes. La animación de Q no cambia.
+- **Pruebas:** `prueba_puzles.gd` (además, que la muñeca es el modelo con la manga y la pulsera, y que el texto queda sobre la muñeca, del lado que mira a la cámara).
+- **Lo que no se probó:** cómo se ve moviéndose en el juego, con otras luces y otros cuartos; solo se revisaron capturas en el cuarto del hospital.
+
+  Las 30 pruebas pasan (1110 comprobaciones).
+
 ## Créditos
 
 - Letra de la nota: **Caveat**, de The Caveat Project Authors, con licencia SIL Open Font License 1.1 (`ui/fuentes/caveat_licencia_OFL.txt`).

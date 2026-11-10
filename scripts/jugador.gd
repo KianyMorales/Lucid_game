@@ -21,6 +21,10 @@ const PENDIENTE_MAXIMA := 50.0             # grados
 const TEXTO_PULSERA := "PACIENTE\nNac.: 20/06"
 const MUNECA_ABAJO := Vector3(0.05, -0.75, -0.45)
 const MUNECA_ARRIBA := Vector3(0.05, -0.2, -0.42)
+# la mano en 3D (blender_mano.py): cuánto se gira sobre el brazo, y dónde está la
+# placa de la pulsera en el modelo (ahí va el texto)
+const GIRO_MANO := 0.0
+const PLACA_PULSERA := Vector3(0.0, 0.06, 0.0345)
 # capa de choque de lo que solo se mira: el rayo lo ve, pero nadie choca con ello
 # (por ejemplo, el celular sobre la mesita: puzle_6.gd)
 const SOLO_PARA_MIRAR := 2
@@ -158,13 +162,21 @@ func _levantar_muneca(arriba: bool) -> void:
 			telemetria.registrar("pulsera")
 
 
-# El antebrazo con la manga de la bata y la pulsera blanca. Va pegado a la cámara.
+# La mano y el antebrazo con la manga de la bata y la pulsera blanca. Va pegado a
+# la cámara. En 3D (objetos.glb: mano_pulsera, blender_mano.py); si no está, con
+# formas simples.
 func _crear_muneca() -> void:
 	muneca = Node3D.new()
 	muneca.position = MUNECA_ABAJO
 	muneca.visible = false
 	muneca.rotation_degrees = Vector3(10, 0, 70)
 	$camara_pivot/camara.add_child(muneca)
+	var modelo := Modelos.copia("mano_pulsera")
+	if modelo:
+		modelo.rotation_degrees.y = GIRO_MANO
+		muneca.add_child(modelo)
+		_texto_de_la_pulsera(modelo.transform * PLACA_PULSERA)
+		return
 
 	var piel := StandardMaterial3D.new()
 	piel.albedo_color = Color(0.72, 0.6, 0.52)
@@ -195,14 +207,23 @@ func _crear_muneca() -> void:
 	pulsera.mesh.material = blanco
 	pulsera.position.y = 0.06
 	muneca.add_child(pulsera)
+	_texto_de_la_pulsera(Vector3(0.018, 0.06, 0.042))
+
+
+# Lo que dice la pulsera, derecho en la pantalla (la muñeca está girada 70°).
+func _texto_de_la_pulsera(en: Vector3) -> void:
 	var etiqueta := Label3D.new()
 	etiqueta.name = "texto_pulsera"
 	etiqueta.text = TEXTO_PULSERA
-	etiqueta.pixel_size = 0.0004
-	etiqueta.font_size = 32
-	etiqueta.modulate = Color(0.1, 0.12, 0.2)
+	# más grande y achicada: las letras quedan nítidas; siempre encima de la pulsera
+	# (si no, el borde de la banda tapa una parte)
+	etiqueta.font_size = 64
+	etiqueta.pixel_size = 0.0002
+	etiqueta.modulate = Color(0.08, 0.1, 0.18)
 	etiqueta.outline_size = 0
-	etiqueta.position = Vector3(0.018, 0.06, 0.042)
+	etiqueta.no_depth_test = true
+	etiqueta.render_priority = 1
+	etiqueta.position = en
 	etiqueta.rotation_degrees = Vector3(0, 0, -70)
 	muneca.add_child(etiqueta)
 

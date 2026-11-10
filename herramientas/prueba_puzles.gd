@@ -119,6 +119,18 @@ func _camino_del_companero() -> void:
 	await _segundos(0.4)
 	comprobar(jugador.muneca_levantada and jugador.muneca.visible and jugador.muneca.get_node("texto_pulsera").text.contains("20/06"),
 			"con Q se levanta la muñeca y se lee 20/06")
+	var mano: MeshInstance3D = jugador.muneca.get_node_or_null("mano_pulsera")
+	comprobar(mano != null and mano.mesh is ArrayMesh and mano.mesh.get_surface_count() >= 3,
+			"es una mano de verdad (objetos.glb), con la manga y la pulsera")
+	# el texto, delante de la pulsera (hacia la cámara) y no tapado por la muñeca
+	var texto: Label3D = jugador.muneca.get_node("texto_pulsera")
+	var camara: Camera3D = jugador.get_node("camara_pivot/camara")
+	var desde := camara.global_position
+	var caja_mano := mano.global_transform * mano.get_aabb() if mano else AABB()
+	comprobar(caja_mano.has_point(texto.global_position) or caja_mano.grow(0.01).has_point(texto.global_position),
+			"el texto queda sobre la muñeca")
+	comprobar(texto.global_position.distance_to(desde) < (mano.global_transform * Vector3(0.0, 0.06, 0.0)).distance_to(desde) + 0.002 if mano else false,
+			"y del lado que mira a la cámara (se puede leer)")
 	Input.action_release("pulsera")
 	await _segundos(0.4)
 	comprobar(not jugador.muneca.visible, "al soltar Q la muñeca baja y se esconde")
