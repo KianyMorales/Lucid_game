@@ -123,11 +123,12 @@ func _probar() -> void:
 			visto["manos"] = true
 		return final.etapa == "terminado"
 	await _hasta(mientras_negro, 60.0)
-	comprobar(visto.size() >= 5, "en negro suenan tres sonidos distintos (%d)" % (visto.size() - 2))
-	comprobar(final._sono.keys() == ["pasos", "llave", "puerta"], "pasos, una llave y una puerta que se abre, en ese orden")
+	comprobar(visto.size() >= 4, "en negro suenan dos sonidos distintos (%d)" % (visto.size() - 2))
+	comprobar(final._sono.keys() == ["pasos", "puerta"], "pasos y una puerta que se abre, en ese orden (sin la llave)")
 	var pasos: AudioStream = final.sonido_de_pasos()
 	comprobar(pasos.resource_path == "res://sonidos/final/pasos.wav" and absf(pasos.get_length() - 4.4) < 0.05, "los pasos son la grabación, recortada (%.2f s)" % pasos.get_length())
-	comprobar(final.PASOS_EN + pasos.get_length() < final.LLAVE_EN, "los pasos terminan antes de la llave")
+	comprobar(final.PASOS_EN + pasos.get_length() < final.PUERTA_EN, "los pasos terminan antes de la puerta")
+	comprobar(not final.has_method("sonido_de_llave"), "y ya no suena la llave hecha con código (el tintineo)")
 	var puerta: AudioStream = final.sonido_de_puerta()
 	comprobar(puerta.resource_path == "res://sonidos/final/puerta.wav" and absf(puerta.get_length() - 2.0) < 0.05, "la puerta es la grabación, recortada (%.2f s)" % puerta.get_length())
 	comprobar(final.PUERTA_EN + puerta.get_length() <= final.LUZ_DESDE + 0.5, "la puerta termina cuando entra la luz")

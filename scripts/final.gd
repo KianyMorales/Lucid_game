@@ -12,8 +12,8 @@ extends Node
 #   mantiene presionada, la barra se llena despacio. Si se suelta antes de llenarla,
 #   se vacía despacio y no pasa nada (se puede intentar de nuevo, sin límite). Si se
 #   suelta llena, el personaje dice «...ayuda.».
-# - Corte a negro. Pasos que suben la escalera del edificio, una llave (la copia de
-#   siempre) en la cerradura, una puerta que se abre. Una luz blanca entra despacio:
+# - Corte a negro. Pasos que suben la escalera del edificio y una puerta que se abre
+#   (la llave no se oye: se quitó el 10/11/2026). Una luz blanca entra despacio:
 #   «Luz que entra.» Después: «Manos que sostienen.»
 # - Al terminar empieza el epílogo (epilogo.gd, tarea 4.4), que termina con los
 #   recursos de ayuda.
@@ -21,8 +21,8 @@ extends Node
 #   final_barra_soltada_antes, final_ayuda, final_terminado.
 #
 # Textos de la historia, tal cual; "[E] Contestar" y el aviso de la barra se
-# aprobaron el 02/11/2026. Los pasos son una grabación (sonidos/final/pasos.wav);
-# los demás sonidos están hechos con código.
+# aprobaron el 02/11/2026. En negro solo suenan dos grabaciones: los pasos y la
+# puerta (sonidos/final/). El timbre y la línea de la llamada están hechos con código.
 
 signal terminado
 
@@ -43,7 +43,6 @@ const SEGUNDOS_VACIAR := 2.5                   # y se vacía despacio si la suel
 const SEGUNDOS_AYUDA := 2.8                    # «...ayuda.» antes del corte a negro
 # lo que pasa en negro, en segundos desde el corte
 const PASOS_EN := 1.5
-const LLAVE_EN := 7.5
 const PUERTA_EN := 9.0
 const LUZ_DESDE := 10.5
 const LUZ_HASTA := 14.5
@@ -229,10 +228,10 @@ func _cortar_a_negro() -> void:
 
 
 func _en_negro() -> void:
-	for sonido in [["pasos", PASOS_EN], ["llave", LLAVE_EN], ["puerta", PUERTA_EN]]:
+	for sonido in [["pasos", PASOS_EN], ["puerta", PUERTA_EN]]:
 		if _t >= sonido[1] and not _sono.has(sonido[0]):
 			_sono[sonido[0]] = true
-			sonidos_en_negro.stream = {"pasos": sonido_de_pasos, "llave": sonido_de_llave, "puerta": sonido_de_puerta}[sonido[0]].call()
+			sonidos_en_negro.stream = {"pasos": sonido_de_pasos, "puerta": sonido_de_puerta}[sonido[0]].call()
 			sonidos_en_negro.play()
 	# la luz entra como por una puerta que se abre: una franja que se ensancha
 	var abre := smoothstep(LUZ_DESDE, LUZ_HASTA, _t)
@@ -374,21 +373,6 @@ static func sonido_de_linea() -> AudioStreamWAV:
 # de código), recortada a los pasos (4,4 segundos).
 static func sonido_de_pasos() -> AudioStream:
 	return load(PASOS_GRABADOS)
-
-
-# Una llave en la cerradura: roces metálicos y un clic.
-static func sonido_de_llave() -> AudioStreamWAV:
-	var golpes := [0.05, 0.22, 0.31, 0.62, 0.95]
-	return _hacer(1.3, false, func(t: float, azar: RandomNumberGenerator) -> float:
-		var valor := 0.0
-		for desde: float in golpes:
-			if t >= desde:
-				var dentro := t - desde
-				valor += (sin(TAU * 2900.0 * dentro) + azar.randf_range(-0.6, 0.6)) * exp(-dentro * 70.0)
-		var clic := t - 0.95
-		if clic >= 0.0:
-			valor += sin(TAU * 420.0 * clic) * exp(-clic * 40.0) * 1.2
-		return valor * 0.45)
 
 
 # Una puerta que se abre: una grabación (no es de código), recortada a la puerta

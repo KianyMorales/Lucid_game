@@ -1093,6 +1093,15 @@ La idea: que LUCID se vea más profesional, frío y misterioso, pero tranquilo, 
 
   Las 30 pruebas pasan (1117 comprobaciones).
 
+### 69. El final, sin el tintineo de la llave
+
+- **Antes:** en la pantalla negra del final, después de los pasos, sonaba la llave en la cerradura (hecha con código: roces metálicos y un clic), que se oía como un tintineo.
+- **Ahora** (`final.gd`): en negro suenan solo las dos grabaciones, los pasos (1,5 s) y la puerta (9 s), en los mismos segundos de antes; entre los dos queda un silencio. Se quitaron `sonido_de_llave()` y `LLAVE_EN`. El timbre y la línea de la llamada (antes del negro) siguen como estaban.
+- **La historia** no cambia: el amigo sigue abriendo con la copia de la llave; solo que ya no se oye.
+- **Pruebas:** `prueba_final.gd` (pasos y puerta, en ese orden, y ya no está la llave hecha con código).
+
+  Las 30 pruebas pasan (1118 comprobaciones).
+
 ## Créditos
 
 - Letra de la nota: **Caveat**, de The Caveat Project Authors, con licencia SIL Open Font License 1.1 (`ui/fuentes/caveat_licencia_OFL.txt`).
