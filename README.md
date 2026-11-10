@@ -1102,10 +1102,21 @@ La idea: que LUCID se vea más profesional, frío y misterioso, pero tranquilo, 
 
   Las 30 pruebas pasan (1118 comprobaciones).
 
+### 70. Los pensamientos con susurros grabados
+
+- **Antes:** cada pensamiento sonaba con un susurro provisional hecho con código (ruido que subía y bajaba como sílabas).
+- **Los audios** (traídos por el equipo; ver Créditos): «ghostly whispers» (18,8 s) y «whisper voices» (28,2 s). `herramientas/convertir_susurros.py` (con la biblioteca de audio de Blender) los pasó a WAV mono de 22 050 Hz: `sonidos/pensamientos/susurros_1.wav` y `susurros_2.wav`, importados sin comprimir para poder cortarlos.
+- **Ahora** (`pensamientos.gd`, `pedazo_de_susurros`): cada frase suena con un pedazo de esas grabaciones, del mismo largo que antes (según lo larga que es la frase, de 0,8 a 4 s), siempre el mismo para la misma frase. Se busca una parte donde de verdad haya voz, y el pedazo entra y sale suave. La primera grabación sonaba unas 8 veces más baja que la segunda: se emparejan (`FUERZA_PAREJA`). Todo lo demás sigue igual: a un lado u otro de la cabeza, por el canal «Pensamientos» que el jugador no puede bajar, con el volumen de cada acto, y varias a la vez en el Acto III. Si una frase tiene su propia grabación (`<id>.ogg`), se usa esa; si faltan los susurros grabados, vuelve el de código.
+- **Pruebas:** `prueba_pensamientos.gd` (además, que están las dos grabaciones, que cada frase usa un pedazo de ellas y no el de código, que ninguno es un silencio, que cada una de las 42 frases tiene el suyo y que empiezan y terminan suave). También se escucharon con ventana tres frases y el coro del Acto III: suenan y terminan sin errores.
+- **Lo que no se probó:** cómo se oyen de verdad. Uno se llama «ghostly whispers» y el juego no debe dar miedo: hay que escucharlo; si suena muy de terror, se puede quitar de `SUSURROS_GRABADOS` y quedarse con el otro.
+
+  Las 30 pruebas pasan (1123 comprobaciones).
+
 ## Créditos
 
 - Letra de la nota: **Caveat**, de The Caveat Project Authors, con licencia SIL Open Font License 1.1 (`ui/fuentes/caveat_licencia_OFL.txt`).
 - Sonidos de la introducción, de [Pixabay](https://pixabay.com), con la Licencia de Contenido de Pixabay (uso gratis, sin pedir crédito): la cama que rechina («25 cama rechinando - bed creaking») y un bostezo («yawn male»), de **freesound_community**; el otro bostezo («male yawning»), de **Dragon Studio**.
+- Susurros de los pensamientos, de [Pixabay](https://pixabay.com), con la misma licencia: «ghostly whispers», de **freesound_community**, y «whisper voices 1», de **helamangile**.
 
 ---
 

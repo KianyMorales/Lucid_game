@@ -12,13 +12,21 @@ extends Node
 # - Cada pensamiento que suena se anota en la telemetría.
 # - Al empezar, en voz muy baja: "Todavía no es momento de salir." (Acto I).
 #
-# Mientras no haya grabaciones, cada frase suena como un susurro generado por
-# código (ver _susurro). Las grabaciones van en res://sonidos/pensamientos/<id>.ogg
+# Cada frase suena con un pedazo de los susurros grabados (sonidos/pensamientos/
+# susurros_*.wav), siempre el mismo para la misma frase. Si una frase tiene su propia
+# grabación (res://sonidos/pensamientos/<id>.ogg), se usa esa; si faltan los
+# susurros grabados, un susurro hecho con código (ver _susurro).
 
 signal pensamiento_dicho(id: String)   # el Compañero falla un momento (tarea 1.7)
 
 const VOCES := 6                    # cuántos pensamientos pueden sonar a la vez
 const CARPETA_GRABACIONES := "res://sonidos/pensamientos/"
+# los susurros grabados (de Pixabay): cada frase suena con un pedazo de ellos
+const SUSURROS_GRABADOS := ["res://sonidos/pensamientos/susurros_1.wav", "res://sonidos/pensamientos/susurros_2.wav"]
+const INTENTOS_PEDAZO := 12
+const FUERZA_MINIMA := 0.03            # un pedazo más bajo que esto casi no tiene voz
+const SEGUNDOS_SUAVE := 0.12
+const FUERZA_PAREJA := 0.07            # las dos grabaciones se emparejan a esta fuerza
 const PRIMERA_FRASE := "a1_no_es_momento"
 const SEGUNDOS_PRIMERA_FRASE := 3.0
 
@@ -36,7 +44,9 @@ var _ultima_ambiente := ""
 var _primera_dicha := false
 var _tiempo := 0.0
 var _segundos_primera := SEGUNDOS_PRIMERA_FRASE   # la introducción la retrasa
-var _susurros := {}                  # id -> sonido ya generado
+var _susurros := {}                  # id -> sonido ya hecho (un pedazo de las grabaciones)
+var _fuentes := []                   # los susurros grabados, cargados
+var _ganancias := {}                 # grabación -> cuánto se sube o se baja para emparejarlas
 
 
 func _ready() -> void:
@@ -174,11 +184,87 @@ func _sonido(id: String) -> AudioStream:
 		if ResourceLoader.exists(ruta):
 			return load(ruta)
 	if not _susurros.has(id):
-		_susurros[id] = _susurro(PensamientosFrases.FRASES[id].texto)
+		var texto: String = PensamientosFrases.FRASES[id].texto
+		var pedazo := pedazo_de_susurros(texto)
+		_susurros[id] = pedazo if pedazo else _susurro(texto)
 	return _susurros[id]
 
 
-# Susurro PROVISIONAL: ruido filtrado que sube y baja como sílabas, con un largo
+# ------------------------------------------------------------------
+# los susurros grabados (sonidos/pensamientos/susurros_*.wav)
+# ------------------------------------------------------------------
+
+# Un pedazo de los susurros grabados para esa frase, con el largo que tendría dicha
+# en voz baja (como el susurro de código). Siempre el mismo pedazo para la misma
+# frase; se busca una parte donde de verdad haya voz, y empieza y termina suave.
+# null si no están las grabaciones.
+func pedazo_de_susurros(texto: String) -> AudioStreamWAV:
+	var fuentes := _fuentes_de_susurros()
+	if fuentes.is_empty():
+		return null
+	var azar := RandomNumberGenerator.new()
+	azar.seed = hash(texto)
+	var fuente: AudioStreamWAV = fuentes[azar.randi() % fuentes.size()]
+	# las dos grabaciones no suenan igual de fuerte: se emparejan
+	var ganancia: float = _ganancias.get(fuente, 1.0)
+	var largo := int(clampf(texto.length() * 0.06, 0.8, 4.0) * fuente.mix_rate)
+	var total := fuente.data.size() / 2
+	if total <= largo:
+		return null
+	# entre varios lugares al azar, el primero con bastante voz (o el que más tenga)
+	var mejor := 0
+	var mejor_fuerza := -1.0
+	for intento in INTENTOS_PEDAZO:
+		var desde := azar.randi_range(0, total - largo)
+		var fuerza := _fuerza(fuente.data, desde, largo) * ganancia
+		if fuerza > mejor_fuerza:
+			mejor = desde
+			mejor_fuerza = fuerza
+		if fuerza >= FUERZA_MINIMA:
+			break
+	var datos := fuente.data.slice(mejor * 2, (mejor + largo) * 2)
+	if not is_equal_approx(ganancia, 1.0):
+		for i in largo:
+			datos.encode_s16(i * 2, clampi(int(datos.decode_s16(i * 2) * ganancia), -32768, 32767))
+	var suave := int(SEGUNDOS_SUAVE * fuente.mix_rate)
+	for i in suave:   # entra y sale suave: no se corta de golpe
+		var f := float(i) / suave
+		datos.encode_s16(i * 2, int(datos.decode_s16(i * 2) * f))
+		var j := (largo - 1 - i) * 2
+		datos.encode_s16(j, int(datos.decode_s16(j) * f))
+	var sonido := AudioStreamWAV.new()
+	sonido.format = AudioStreamWAV.FORMAT_16_BITS
+	sonido.mix_rate = fuente.mix_rate
+	sonido.stereo = false
+	sonido.data = datos
+	return sonido
+
+
+func _fuentes_de_susurros() -> Array:
+	if _fuentes.is_empty():
+		for ruta in SUSURROS_GRABADOS:
+			if ResourceLoader.exists(ruta):
+				var sonido: AudioStreamWAV = load(ruta)
+				# solo sirven sin comprimir (16 bits, una pista): así se pueden cortar
+				if sonido and sonido.format == AudioStreamWAV.FORMAT_16_BITS and not sonido.stereo:
+					_fuentes.append(sonido)
+					var fuerza := _fuerza(sonido.data, 0, sonido.data.size() / 2)
+					_ganancias[sonido] = clampf(FUERZA_PAREJA / maxf(fuerza, 0.001), 0.5, 8.0)
+	return _fuentes
+
+
+# Qué tan fuerte suena un tramo (0 a 1), mirando una muestra de cada 32.
+static func _fuerza(datos: PackedByteArray, desde: int, largo: int) -> float:
+	var suma := 0.0
+	var cuantas := 0
+	for i in range(desde, desde + largo, 32):
+		var valor := datos.decode_s16(i * 2) / 32768.0
+		suma += valor * valor
+		cuantas += 1
+	return sqrt(suma / maxi(cuantas, 1))
+
+
+# Susurro PROVISIONAL (si faltan las grabaciones): ruido filtrado que sube y baja como sílabas, con un largo
 # parecido al que tendría la frase dicha en voz baja. Siempre suena igual para
 # la misma frase.
 func _susurro(texto: String) -> AudioStreamWAV:

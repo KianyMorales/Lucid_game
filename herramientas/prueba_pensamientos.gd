@@ -61,7 +61,22 @@ func _probar() -> void:
 	print("Cómo suenan")
 	var voz: AudioStreamPlayer3D = pensamientos.decir("a1_cumpleanos")
 	comprobar(voz.playing and voz.bus == &"Pensamientos", "suena por el canal de los pensamientos")
-	comprobar(voz.stream is AudioStreamWAV and voz.stream.get_length() > 1.0, "con el susurro provisional (%.1f s)" % voz.stream.get_length())
+	comprobar(voz.stream is AudioStreamWAV and voz.stream.get_length() > 1.0, "con un susurro de %.1f s" % voz.stream.get_length())
+	comprobar(pensamientos._fuentes_de_susurros().size() == 2, "las dos grabaciones de susurros están (sin comprimir, para cortarlas)")
+	var texto: String = PensamientosFrases.FRASES["a1_cumpleanos"].texto
+	comprobar(voz.stream.data == pensamientos.pedazo_de_susurros(texto).data and voz.stream.data != pensamientos._susurro(texto).data,
+			"es un pedazo de las grabaciones, no el susurro hecho con código")
+	var pedazos := {}
+	var callados := []
+	for id in PensamientosFrases.FRASES:
+		var pedazo: AudioStreamWAV = pensamientos.pedazo_de_susurros(PensamientosFrases.FRASES[id].texto)
+		pedazos[pedazo.data] = true
+		if pensamientos._fuerza(pedazo.data, 0, pedazo.data.size() / 2) < pensamientos.FUERZA_MINIMA * 0.9:
+			callados.append(id)
+	comprobar(callados.is_empty(), "ningún pedazo es un silencio %s" % [callados])
+	comprobar(pedazos.size() == PensamientosFrases.FRASES.size(), "cada frase tiene su propio pedazo (%d)" % pedazos.size())
+	var primer: PackedByteArray = pensamientos.pedazo_de_susurros(texto).data
+	comprobar(absi(primer.decode_s16(0)) < 200 and absi(primer.decode_s16(primer.size() - 2)) < 200, "y empieza y termina suave")
 	var otra: AudioStreamPlayer3D = pensamientos.decir("a1_cumpleanos")
 	comprobar(otra.stream == voz.stream, "la misma frase siempre suena igual (no se genera dos veces)")
 	pensamientos.callar()
