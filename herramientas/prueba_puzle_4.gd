@@ -83,8 +83,18 @@ func _probar() -> void:
 		comprobar(not donde in cuartos, "está en un cuarto donde todavía no estuvo (%s)" % donde)
 		cuartos.append(donde)
 		await _ir_a(CENTROS[donde])   # lo encuentra
-		await _ir_a(PASILLO)          # y sale
-		comprobar(puzle.pedazos == i + 2, "al encontrarlo y salir del cuarto, deja el pedazo %d" % (i + 2))
+		if i < 2:
+			comprobar(cuadro.cuarto() == donde and puzle.pedazos == i + 1, "al entrar, el cuadro todavía se ve un momento")
+			await _segundos(cuadro.SEGUNDOS_A_LA_VISTA + 0.2)
+			comprobar(cuadro.esta_desvaneciendo(), "después se desvanece")
+			await _segundos(cuadro.SEGUNDOS_DESVANECER + 0.2)
+			comprobar(cuadro.cuarto() != donde and puzle.pedazos == i + 2 and puzle.has_node("pedazo_%d" % (i + 2)),
+					"sin salir del cuarto, el cuadro se va y deja el pedazo %d ahí mismo" % (i + 2))
+			comprobar(cuadro.cuarto_de_la_persona() == donde, "(la persona sigue en el cuarto)")
+			await _ir_a(PASILLO)
+		else:
+			await _ir_a(PASILLO)      # sale enseguida, antes de que se desvanezca
+			comprobar(puzle.pedazos == i + 2, "si sale antes de que se desvanezca, se va igual y deja el pedazo %d" % (i + 2))
 	comprobar(cuadro.visitas == 4, "hubo que encontrarlo cuatro veces")
 	var pedazo: StaticBody3D = puzle.get_node("pedazo_1")
 	comprobar(pedazo.texto_pista == "[E] Tomar el pedazo", "cada pedazo se toma con E")

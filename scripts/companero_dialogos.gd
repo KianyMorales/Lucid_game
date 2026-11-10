@@ -297,7 +297,7 @@ const AYUDA := {
 	],
 	"cuadro": [
 		"Mira lo que hay debajo.",   # de la historia
-		"Cuando encuentras el cuadro y sales del cuarto, se va. Donde estuvo, la pintura se cae y queda un pedazo de dibujo.",
+		"Cuando encuentras el cuadro en un cuarto, se va. Donde estuvo, la pintura se cae y queda un pedazo de dibujo.",
 		"El cuadro se esconde en los cuartos de este piso. Podrías buscarlo detrás de cada puerta; algunos cuartos están a oscuras.",
 		"Con cuatro pedazos se arma un plano. Si lo armas bien, aparece una marca: ahí hay algo escondido.",
 	],

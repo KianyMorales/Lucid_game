@@ -5,8 +5,8 @@ extends Node3D
 # (el cuarto de la TV y los libros). Las otras cuatro dan a cuartos sin salida.
 #
 # - Camino del Compañero: el cuadro (cuadro_movil.gd) empieza en el pasillo.
-#   Cuando la persona lo encuentra y sale del cuarto, el cuadro se esconde en otro
-#   cuarto del piso 2, y donde estuvo la pintura blanca se descascara y deja ver
+#   Cuando la persona lo encuentra en un cuarto, el cuadro se desvanece y se
+#   esconde en otro cuarto del piso 2 (en el pasillo, al salir), y donde estuvo la pintura blanca se descascara y deja ver
 #   un pedazo del papel tapiz con parte de un dibujo. Hay que buscarlo cuarto por
 #   cuarto; el ático y el cuarto vacío empiezan a oscuras.
 #   Cada pedazo se toma con E y queda en el inventario (todos en una casilla, con

@@ -1,13 +1,17 @@
 extends Node3D
 
 # El cuadro que cambia de lugar (tareas 3.1 y 3.8), en el piso 2.
-# Empieza en el pasillo. Desde el Acto II, cuando la persona lo encuentra (entra
-# al cuarto donde está) y después sale de ese cuarto, el cuadro se esconde en
-# otro cuarto del piso 2: el ático, el baño con bañera, el cuarto vacío o el de
-# huéspedes. Primero va a cuartos donde todavía no estuvo. Donde estuvo, el
-# puzle 4 pinta un pedazo del plano (puzle_4.gd). Nunca se mueve mientras la
-# persona está en el mismo cuarto, salvo cuando el puzle lo pide con cambiar()
-# (la línea roja). Tiene vidrio: el Compañero puede aparecer en él.
+# Empieza en el pasillo. Desde el Acto II, cuando la persona lo encuentra, el
+# cuadro se esconde en otro cuarto del piso 2: el ático, el baño con bañera, el
+# cuarto vacío o el de huéspedes. Primero va a cuartos donde todavía no estuvo.
+# Donde estuvo, el puzle 4 pinta un pedazo del plano (puzle_4.gd).
+# - En un cuarto: apenas la persona entra, el cuadro se ve un momento y se
+#   desvanece; el pedazo queda ahí mismo, para tomarlo sin salir.
+# - En el pasillo (donde empieza, con el Compañero en el vidrio y las voces): se
+#   va cuando la persona sale del pasillo.
+# Si la persona sale del cuarto antes de que se desvanezca, se va igual. El
+# puzle también lo mueve con cambiar() (la línea roja). Tiene vidrio: el
+# Compañero puede aparecer en él.
 #
 # Las posiciones van en metros sobre el plano, como en blender_apartamento.py.
 
@@ -18,6 +22,8 @@ const CENTRO := Vector2(7.0, 6.0)
 const ALTO_PISO := 3.0
 const ALTO_CUADRO := 1.5   # el centro del cuadro, sobre el piso 2
 const TAMANO := Vector2(0.9, 0.65)
+const SEGUNDOS_A_LA_VISTA := 1.0    # en un cuarto: cuánto se ve antes de irse
+const SEGUNDOS_DESVANECER := 0.7
 # los cuartos del piso 2 donde puede estar (en el plano: x, y, ancho, alto)
 const CUARTOS := {
 	"pasillo_alto": [Rect2(6.0, 0.0, 1.5, 12.0)],
@@ -42,6 +48,8 @@ var cuadro: Node3D
 var vidrio: Node3D
 
 var _encontrado := false
+var _a_la_vista := -1.0              # segundos que faltan para que se desvanezca (-1: no se va)
+var _desvanecer: Tween
 
 
 func _ready() -> void:
@@ -50,22 +58,47 @@ func _ready() -> void:
 	_poner_en(0)
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	var donde := cuarto_de_la_persona()
 	var suyo: String = LUGARES[lugar][0]
 	if donde == suyo:
 		if not _encontrado:
 			_encontrado = true
 			visitas += 1
+			# en un cuarto se va enseguida (en el pasillo, al salir)
+			if lugar != 0 and _se_mueve():
+				_a_la_vista = SEGUNDOS_A_LA_VISTA
+		elif _a_la_vista > 0.0:
+			_a_la_vista -= delta
+			if _a_la_vista <= 0.0:
+				_irse()
 	elif _encontrado:
-		# lo encontró y salió del cuarto: el cuadro se esconde en otro
+		# salió del cuarto (o del pasillo) sin que se fuera: se esconde ahora
 		_encontrado = false
 		if _se_mueve():
 			cambiar()
 
 
+# Se desvanece y después se esconde en otro cuarto.
+func _irse() -> void:
+	_a_la_vista = -1.0
+	_desvanecer = create_tween().set_parallel()
+	for malla: GeometryInstance3D in cuadro.find_children("*", "GeometryInstance3D", true, false):
+		_desvanecer.tween_property(malla, "transparency", 1.0, SEGUNDOS_DESVANECER)
+	_desvanecer.chain().tween_callback(cambiar)
+
+
+func esta_desvaneciendo() -> bool:
+	return _desvanecer != null and _desvanecer.is_valid() and _desvanecer.is_running()
+
+
 # Se esconde en otro cuarto: primero en uno donde todavía no estuvo.
 func cambiar() -> void:
+	if _desvanecer and _desvanecer.is_valid():
+		_desvanecer.kill()
+	_a_la_vista = -1.0
+	for malla: GeometryInstance3D in cuadro.find_children("*", "GeometryInstance3D", true, false):
+		malla.transparency = 0.0
 	var anterior := lugar
 	var libres: Array = range(1, LUGARES.size()).filter(func(i): return not i in visitados)
 	if libres.is_empty():

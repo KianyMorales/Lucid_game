@@ -1049,6 +1049,17 @@ La idea: que LUCID se vea más profesional, frío y misterioso, pero tranquilo, 
 
   Las 29 pruebas pasan (1079 comprobaciones).
 
+### 65. El cuadro se va apenas se lo encuentra en un cuarto
+
+- **Antes:** el cuadro se iba recién cuando la persona salía del cuarto, así que el pedazo aparecía cuando ya se había ido y había que volver a entrar para tomarlo.
+- **Ahora** (`cuadro_movil.gd`): en un cuarto, al entrar, el cuadro se ve un segundo (`SEGUNDOS_A_LA_VISTA`), se desvanece (0,7 s) y se esconde en otro cuarto. El pedazo queda ahí mismo, para tomarlo sin salir. Si la persona sale antes, se va igual. **En el pasillo no cambia:** ahí empieza, con el Compañero en el vidrio y las voces, y se va al salir del pasillo. La línea roja lo mueve como antes.
+- **Textos** (aprobados el 10/11/2026): la ayuda del Compañero dice «Cuando encuentras el cuadro en un cuarto, se va. Donde estuvo, la pintura se cae y queda un pedazo de dibujo.».
+- **La historia** (`LUCID_Historia_Soledad_v2.docx`): «Cuando el jugador lo encuentra en un cuarto, el cuadro se esconde en otro» y «El jugador toma cada pedazo y lo guarda en el inventario; desde ahí abre el plano y arma los pedazos que juntó» (esta última ya no era cierta desde la entrada 64). Respaldo en `respaldos/` (`..._antes_cuadro_al_entrar_20261110_1007.docx`).
+- **Pruebas:** `prueba_puzle_4.gd` (al entrar todavía se ve, después se desvanece, el pedazo queda sin salir del cuarto, y si sale antes se va igual).
+- **Visto en capturas:** mientras el paisaje se desvanece, el Compañero del vidrio se sigue viendo hasta el final y se va con el cuadro.
+
+  Las 29 pruebas pasan (1085 comprobaciones).
+
 ## Créditos
 
 - Letra de la nota: **Caveat**, de The Caveat Project Authors, con licencia SIL Open Font License 1.1 (`ui/fuentes/caveat_licencia_OFL.txt`).
