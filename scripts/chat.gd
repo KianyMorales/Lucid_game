@@ -94,6 +94,32 @@ func _process(delta: float) -> void:
 		aviso_escribiendo.text = "escribiendo" + ".".repeat(_puntos + 1)
 
 
+# ¿Se le puede escribir ahora sin interrumpir? (los mensajes que llegan solos y el
+# aviso de ayuda lo usan). Nada abierto: el chat, el plano, el teclado, las cartas
+# o el inventario bloquean al personaje. Sin pausa, fuera del recuerdo y de la
+# niebla de las voces. Con «del_todo», además sin un pensamiento sonando ni otro
+# aviso en pantalla (si se espera demasiado, quien llama lo pide sin eso).
+func persona_libre(del_todo := true) -> bool:
+	if esta_abierto or get_tree().paused:
+		return false
+	var jugador := get_tree().get_first_node_in_group("jugador")
+	if jugador == null or jugador.bloqueado:
+		return false
+	var recuerdo := get_tree().get_first_node_in_group("recuerdo")
+	if recuerdo and recuerdo.get("activo"):
+		return false
+	var estado := get_node_or_null("/root/GameState")
+	if estado and estado.niebla_activa():
+		return false
+	if not del_todo:
+		return true
+	var pensamientos := get_tree().get_first_node_in_group("pensamientos")
+	if pensamientos and pensamientos.sonando() > 0:
+		return false
+	var interfaz := get_tree().get_first_node_in_group("interfaz")
+	return interfaz == null or interfaz.aviso.modulate.a < 0.05
+
+
 func abrir() -> void:
 	var jugador := get_tree().get_first_node_in_group("jugador")
 	if esta_abierto or get_tree().paused or (jugador and jugador.bloqueado):

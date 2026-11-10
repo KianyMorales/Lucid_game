@@ -5,9 +5,16 @@ extends Node
 # letras que faltan forman CERCA, la contraseña del celular del Acto III
 # ("Lee lo que no llegó."). Los pensamientos dicen que se está cansando.
 #
-# - Llegan solos durante el Acto II, uno cada SEGUNDOS_ENTRE, aunque el chat esté
-#   cerrado: quedan en el hilo y un aviso dice que hay un mensaje nuevo.
-# - Si el Acto II termina antes, los que faltan llegan juntos al empezar el Acto III.
+# - Llegan solos desde que empieza el Acto II, aunque el chat esté cerrado: quedan
+#   en el hilo y un aviso dice que hay un mensaje nuevo.
+# - Solo llegan cuando la persona está libre (chat.gd: persona_libre): no mientras
+#   arma el plano, escribe un código, lee una carta o suena un pensamiento. Si
+#   tarda mucho en estar libre del todo (PACIENCIA), alcanza con que no esté
+#   ocupada.
+# - Cada vez que la persona avanza (resuelve un puzle o toma algo), el siguiente
+#   se adelanta.
+# - Si el Acto II termina antes, los que faltan llegan de a uno al empezar el
+#   Acto III, más seguidos (no todos juntos).
 # - El tiempo no corre en la pausa ni durante el recuerdo.
 
 const MENSAJES := [   # de la historia, tal cual
@@ -18,11 +25,13 @@ const MENSAJES := [   # de la historia, tal cual
 	"_quí estoy",
 ]
 const LETRAS := "CERCA"   # lo que no llegó
-const PRIMERO_A_LOS := 40.0      # segundos desde que empieza el Acto II
-const SEGUNDOS_ENTRE := 90.0
+const PRIMERO_A_LOS := 30.0      # segundos desde que empieza el Acto II
+const SEGUNDOS_ENTRE := 60.0
+const SEGUNDOS_TRAS_AVANZAR := 6.0     # si la persona avanza, el siguiente llega enseguida
+const SEGUNDOS_ENTRE_ACTO_3 := 8.0     # los que faltaban, al empezar el Acto III
+const PACIENCIA := 20.0                # cuánto espera a que esté libre del todo
 const AVISO := "Nuevo mensaje del Compañero"
 const PENSAMIENTO := "a2_se_esta_cansando"
-const SEGUNDOS_ANTES_DEL_AVISO := 4.0   # cuando llegan los que faltaban, al empezar el Acto III
 
 @export var chat: NodePath
 
@@ -35,16 +44,30 @@ func _ready() -> void:
 	var estado := _estado()
 	if estado:
 		estado.acto_cambio.connect(_al_cambiar_de_acto)
+		estado.puzle_resuelto.connect(func(_puzle, _camino): _al_avanzar())
+		estado.objetos_cambio.connect(_al_avanzar)
 
 
 func _process(delta: float) -> void:
 	var estado := _estado()
-	if estado == null or estado.acto != 2 or llegados >= MENSAJES.size() or _recuerdo_activo():
+	if estado == null or estado.acto < 2 or llegados >= MENSAJES.size() or _recuerdo_activo():
 		return
 	_espera -= delta
-	if _espera <= 0.0:
-		_espera = SEGUNDOS_ENTRE
-		enviar_siguiente()
+	if _espera > 0.0:
+		return
+	# ya toca (hace -_espera segundos): espera a que la persona esté libre; si tarda
+	# mucho, alcanza con que no esté ocupada
+	if not get_node(chat).persona_libre(-_espera < PACIENCIA):
+		return
+	_espera = SEGUNDOS_ENTRE if estado.acto == 2 else SEGUNDOS_ENTRE_ACTO_3
+	enviar_siguiente()
+
+
+# La persona avanzó en el Acto II: el próximo mensaje no tarda.
+func _al_avanzar() -> void:
+	var estado := _estado()
+	if estado and estado.acto == 2:
+		_espera = minf(_espera, SEGUNDOS_TRAS_AVANZAR)
 
 
 # Manda el próximo mensaje cortado al chat.
@@ -78,13 +101,9 @@ static func letra_que_falta(numero: int) -> String:
 func _al_cambiar_de_acto(numero: int) -> void:
 	if numero == 2:
 		_espera = PRIMERO_A_LOS
-	elif numero >= 3:
-		if llegados >= MENSAJES.size():
-			return
-		while llegados < MENSAJES.size():
-			enviar_siguiente(true)
-		# el aviso espera un poco: así no tapa lo que pasó justo antes (por ejemplo, la llave del puzle 4)
-		get_tree().create_timer(SEGUNDOS_ANTES_DEL_AVISO).timeout.connect(_avisar)
+	elif numero >= 3 and llegados < MENSAJES.size():
+		# los que faltaban llegan pronto, de a uno (cuando la persona esté libre)
+		_espera = minf(_espera, SEGUNDOS_ENTRE_ACTO_3)
 
 
 func _avisar() -> void:

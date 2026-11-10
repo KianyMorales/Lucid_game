@@ -1112,6 +1112,19 @@ La idea: que LUCID se vea más profesional, frío y misterioso, pero tranquilo, 
 
   Las 30 pruebas pasan (1123 comprobaciones).
 
+### 71. Un Compañero que escribe en el momento justo
+
+Sin inteligencia artificial (sin pagar ni conexión): con reglas. Antes, muchos mensajes llegaban tarde o en momentos innecesarios.
+
+- **Cuándo la persona está libre** (`chat.gd`, `persona_libre`): sin el chat, el plano, el teclado, las cartas ni el inventario abiertos (todos bloquean al personaje), sin pausa, fuera del recuerdo y de la niebla de las voces. Y «del todo» libre, además, sin un pensamiento sonando ni otro aviso en pantalla.
+- **Los mensajes cortados** (`mensajes_cortados.gd`): antes llegaban por reloj (a los 40 s y cada 90 s), aunque la persona estuviera armando el plano o con el chat abierto, y si el Acto II terminaba rápido llegaban todos juntos en el Acto III. Ahora llegan más seguido (a los 30 s y cada 60 s) y **solo cuando la persona está libre**; si tarda más de 20 s en estar libre del todo, alcanza con que no esté ocupada. Cada vez que avanza (resuelve un puzle o toma algo), el siguiente se adelanta (6 s). Los que faltaran al empezar el Acto III llegan de a uno, cada 8 s.
+- **Lo que ya pasó no se dice** (`companero_respuestas.gd`): el recuerdo de un puzle solo sale si es el último resuelto y fue hace menos de 3 minutos; la charla de la niebla, si fue hace menos de 2; el saludo del acto, en los primeros 5 minutos del acto. Si ya pasó, queda como dicho y el chat va al menú. El tiempo no corre en la pausa.
+- **Ayuda cuando lleva rato trabada** (nuevo): si la persona lleva 4 minutos sin avanzar (nada resuelto, tomado ni descubierto, ni pidió ayuda), y está libre, aparece el aviso «El Compañero quiere ayudarte. [E] Hablar» (aprobado el 10/11/2026). Solo avisa: no abre el chat ni da la pista. Después espera otros 4 minutos sin avanzar para repetirlo. Se anota en la telemetría (`ayuda_ofrecida`).
+- **Pruebas:** `prueba_mensajes_cortados.gd` (esperan si está ocupada, si suena un pensamiento o con el chat abierto; se adelantan al avanzar; en el Acto III, de a uno) y `prueba_chat.gd` (lo vencido no sale, solo el último recuerdo, y el aviso de ayuda a los 4 minutos, que espera si está ocupada y no se repite).
+- **Lo que no se probó:** jugarlo de punta a punta para ver si los tiempos se sienten bien; se pueden ajustar en las constantes (`SEGUNDOS_*`, `VENCE_*`, `SEGUNDOS_TRABADA`).
+
+  Las 30 pruebas pasan (1140 comprobaciones).
+
 ## Créditos
 
 - Letra de la nota: **Caveat**, de The Caveat Project Authors, con licencia SIL Open Font License 1.1 (`ui/fuentes/caveat_licencia_OFL.txt`).

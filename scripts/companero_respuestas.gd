@@ -12,6 +12,10 @@ extends Node
 # Si no hay nada de eso, el menú: "¿Me ayudas?", "¿Podemos hablar?" o "Nada,
 # gracias.". Después de cada conversación vuelve el menú ("¿Algo más?").
 #
+# - Lo que se dice tiene su momento: el recuerdo de un puzle (solo el último y de
+#   hace poco), la charla de la niebla y el saludo del acto vencen (VENCE_*).
+# - Si la persona lleva rato sin avanzar, un aviso dice que el Compañero quiere
+#   ayudar (solo cuando está libre; no abre el chat).
 # - "¿Me ayudas?": la ayuda del puzle en el que está la persona, por niveles. Con
 #   "No entiendo." pasa al siguiente; la próxima vez empieza en el último que vio.
 # - "¿Podemos hablar?": la próxima conversación del acto que todavía no salió.
@@ -29,15 +33,71 @@ var _recuerdos_dichos := {}         # puzle -> true
 var _niebla_pendiente := false
 var _saludo := 0
 
+# Lo que se dice tiene su momento: pasado ese tiempo ya no se dice (segundos de
+# juego, sin contar la pausa).
+const VENCE_RECUERDO := 180.0       # el recuerdo de un puzle («Viste los números...»)
+const VENCE_NIEBLA := 120.0         # la charla de después de la niebla de las voces
+const VENCE_INICIO_ACTO := 300.0    # el saludo con el que empieza cada acto
+# La ayuda cuando la persona lleva rato sin avanzar: un aviso (no abre el chat).
+const SEGUNDOS_TRABADA := 240.0
+const AVISO_AYUDA := "El Compañero quiere ayudarte. [E] Hablar"
+
+var reloj := 0.0                    # segundos de juego desde que empezó (o se continuó)
+var sin_avanzar := 0.0              # segundos desde lo último que hizo avanzar a la persona
+var _resuelto_en := {}              # puzle -> cuándo se resolvió (en reloj)
+var _niebla_en := -INF
+var _acto_desde := 0.0
+
 
 func _ready() -> void:
 	var estado := _estado()
 	if estado:
-		estado.niebla_cambio.connect(func(activa): if activa: _niebla_pendiente = true)
+		estado.niebla_cambio.connect(func(activa): if activa: _al_empezar_la_niebla())
+		estado.puzle_resuelto.connect(func(puzle, _camino): _al_resolver(puzle))
+		estado.acto_cambio.connect(func(_numero): _acto_desde = reloj; avanzo())
+		estado.objetos_cambio.connect(avanzo)
+		estado.bandera_marcada.connect(func(_bandera): avanzo())
+
+
+func _process(delta: float) -> void:
+	reloj += delta
+	sin_avanzar += delta
+	if sin_avanzar >= SEGUNDOS_TRABADA and puzle_actual() != "":
+		_ofrecer_ayuda()
+
+
+# Algo hizo avanzar a la persona (un puzle, un objeto, algo que descubrió): la
+# cuenta de "trabada" vuelve a empezar.
+func avanzo() -> void:
+	sin_avanzar = 0.0
+
+
+# Lleva rato sin avanzar: el aviso de que el Compañero quiere ayudar, solo si la
+# persona está libre (si no, espera). Después, otro rato sin avanzar para repetirlo.
+func _ofrecer_ayuda() -> void:
+	var chat := get_parent()
+	if chat and chat.has_method("persona_libre") and not chat.persona_libre():
+		return
+	sin_avanzar = 0.0
+	var interfaz := get_tree().get_first_node_in_group("interfaz")
+	if interfaz:
+		interfaz.avisar(AVISO_AYUDA)
+	_registrar("ayuda_ofrecida", {"puzle": puzle_actual()})
+
+
+func _al_resolver(puzle: String) -> void:
+	_resuelto_en[puzle] = reloj
+	avanzo()
+
+
+func _al_empezar_la_niebla() -> void:
+	_niebla_pendiente = true
+	_niebla_en = reloj
 
 
 # La conversación con la que empieza el chat al abrirlo.
 func siguiente() -> String:
+	_olvidar_lo_vencido()
 	var estado := _estado()
 	var acto: int = estado.acto if estado else 1
 	var puzle := _recuerdo_pendiente()
@@ -52,6 +112,32 @@ func siguiente() -> String:
 		if datos.acto == acto and datos.momento == "inicio_acto" and not _hechas.has(id):
 			return id
 	return "menu"
+
+
+# Lo que ya pasó de moda no se dice: los recuerdos de puzles resueltos hace rato
+# (o de uno anterior al último), la niebla de hace rato y el saludo del acto
+# cuando el acto ya va avanzado. Quedan como dichos.
+func _olvidar_lo_vencido() -> void:
+	var estado := _estado()
+	if estado == null:
+		return
+	var ultimo := ""
+	for puzle: String in _resuelto_en:
+		if ultimo == "" or _resuelto_en[puzle] > _resuelto_en[ultimo]:
+			ultimo = puzle
+	for paso: Dictionary in estado.historial:
+		var puzle: String = paso.puzle
+		if _recuerdos_dichos.has(puzle) or not estado.puzle_esta_resuelto(puzle):
+			continue
+		if puzle != ultimo or reloj - _resuelto_en.get(puzle, -INF) > VENCE_RECUERDO:
+			_recuerdos_dichos[puzle] = true
+	if _niebla_pendiente and reloj - _niebla_en > VENCE_NIEBLA:
+		_niebla_pendiente = false
+	if reloj - _acto_desde > VENCE_INICIO_ACTO:
+		for id: String in CompaneroDialogos.CONVERSACIONES:
+			var datos: Dictionary = CompaneroDialogos.CONVERSACIONES[id]
+			if datos.acto == estado.acto and datos.momento == "inicio_acto":
+				_hechas[id] = true
 
 
 # La próxima conversación del acto para "¿Podemos hablar?" ("" si no quedan).
@@ -194,9 +280,14 @@ func _con_nombre(datos: Dictionary, nombre: String) -> Dictionary:
 
 
 func _registrar_ayuda(puzle: String) -> void:
+	avanzo()   # acaba de ver una pista: no hace falta ofrecerle ayuda enseguida
+	_registrar("ayuda_pedida", {"puzle": puzle, "nivel": nivel_de_ayuda.get(puzle, 0) + 1})
+
+
+func _registrar(evento: String, datos := {}) -> void:
 	var telemetria := get_node_or_null("/root/Telemetria")
 	if telemetria:
-		telemetria.registrar("ayuda_pedida", {"puzle": puzle, "nivel": nivel_de_ayuda.get(puzle, 0) + 1})
+		telemetria.registrar(evento, datos)
 
 
 # El primer puzle resuelto (en el orden en que se resolvieron) que todavía no se nombró.

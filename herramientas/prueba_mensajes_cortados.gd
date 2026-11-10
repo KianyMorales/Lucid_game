@@ -52,6 +52,7 @@ func _probar() -> void:
 
 	print("En el Acto II llegan solos, aunque el chat esté cerrado")
 	estado.empezar_acto(2)
+	_dejar_libre()
 	cortados._process(cortados.PRIMERO_A_LOS - 1.0)
 	comprobar(cortados.llegados == 0, "el primero no llega enseguida")
 	cortados._process(2.0)
@@ -64,26 +65,48 @@ func _probar() -> void:
 	var burbuja: HBoxContainer = chat.lista.get_child(0)
 	var estilo: StyleBoxFlat = (burbuja.get_child(0) as PanelContainer).get_theme_stylebox("panel")
 	comprobar(estilo.border_width_top > 0, "con un borde de estática")
+
+	print("Solo cuando la persona está libre")
+	_dejar_libre()
 	cortados._process(cortados.SEGUNDOS_ENTRE - 1.0)
 	comprobar(cortados.llegados == 1, "el siguiente espera su turno")
+	var jugador: Node = escena.get_node("jugador")
+	jugador.bloqueado = true   # por ejemplo, armando el plano o escribiendo un código
 	cortados._process(2.0)
-	comprobar(cortados.llegados == 2, "y llega %d segundos después" % cortados.SEGUNDOS_ENTRE)
+	cortados._process(cortados.PACIENCIA + 5.0)
+	comprobar(cortados.llegados == 1, "si está ocupada (plano, código, carta...), espera, aunque tarde")
+	jugador.bloqueado = false
+	cortados._process(0.1)
+	comprobar(cortados.llegados == 2, "apenas queda libre, llega")
 	await _hasta(func(): return chat.mensajes.size() == 2, 5.0)
+	escena.get_node("pensamientos").decir("a2_se_esta_cansando")
+	cortados._process(cortados.SEGUNDOS_ENTRE + 0.1)
+	comprobar(cortados.llegados == 2, "mientras suena un pensamiento, espera")
+	cortados._process(cortados.PACIENCIA)
+	comprobar(cortados.llegados == 3, "pero si tarda más de %d s, llega igual" % cortados.PACIENCIA)
+	await _hasta(func(): return chat.mensajes.size() == 3, 8.0)
+	estado.dar_objeto("gancho")
+	comprobar(cortados._espera <= cortados.SEGUNDOS_TRAS_AVANZAR, "cuando la persona avanza, el siguiente se adelanta (%.0f s)" % cortados._espera)
 
 	print("Leerlos")
 	chat.abrir()
 	await _hasta(func(): return not chat.escribiendo and chat.caja_opciones.get_child_count() > 0, 5.0)
-	comprobar(chat.mensajes[0].texto == "Ya _asi llego" and chat.mensajes[1].texto == "Sigo aquí, _spérame", "al abrir el chat están los dos, en orden")
-	cortados._process(cortados.SEGUNDOS_ENTRE)
-	await _hasta(func(): return chat.mensajes.any(func(m): return m.get("cortado", 0) == 3), 8.0)
-	comprobar(chat.mensajes.any(func(m): return m.get("cortado", 0) == 3), "con el chat abierto también llegan, sin mezclarse con la conversación")
+	comprobar(chat.mensajes[0].texto == "Ya _asi llego" and chat.mensajes[1].texto == "Sigo aquí, _spérame", "al abrir el chat están, en orden")
+	_dejar_libre()
+	cortados._process(cortados.SEGUNDOS_ENTRE + cortados.PACIENCIA + 1.0)
+	comprobar(cortados.llegados == 3, "con el chat abierto no llega: no interrumpe la conversación")
 	chat.cerrar()
+	await _cuadros(2)
+	cortados._process(0.1)
+	comprobar(cortados.llegados == 4, "al cerrarlo, llega")
 
-	print("Todos llegan antes del Acto III")
+	print("Los que faltan, de a uno al empezar el Acto III")
 	estado.empezar_acto(3)
+	_dejar_libre()
+	cortados._process(cortados.SEGUNDOS_ENTRE_ACTO_3 + 0.1)
 	await _hasta(func(): return chat.mensajes.filter(func(m): return m.has("cortado")).size() == 5, 8.0)
 	var en_orden: Array = chat.mensajes.filter(func(m): return m.has("cortado")).map(func(m): return m.cortado)
-	comprobar(cortados.llegados == 5 and en_orden == [1, 2, 3, 4, 5], "al empezar el Acto III llegan los que faltaban, en orden %s" % [en_orden])
+	comprobar(cortados.llegados == 5 and en_orden == [1, 2, 3, 4, 5], "al empezar el Acto III llega el que faltaba, pronto y en orden %s" % [en_orden])
 	cortados._process(1000.0)
 	comprobar(chat.mensajes.filter(func(m): return m.has("cortado")).size() == 5, "y no se repiten")
 
@@ -92,7 +115,7 @@ func _probar() -> void:
 	var llegados: Array = eventos.filter(func(e): return e.evento == "mensaje_cortado")
 	comprobar(llegados.size() == 5 and llegados[0].datos.numero == 1 and not llegados[0].datos.chat_abierto, "se anota cuándo llega cada uno y si el chat estaba abierto")
 	var leidos: Array = eventos.filter(func(e): return e.evento == "mensajes_cortados_leidos")
-	comprobar(leidos.size() == 1 and leidos[0].datos.numeros.map(func(n): return int(n)) == [1, 2], "y cuáles leyó al abrir el chat %s" % [leidos[0].datos.numeros if leidos.size() else []])
+	comprobar(leidos.size() == 1 and leidos[0].datos.numeros.map(func(n): return int(n)) == [1, 2, 3], "y cuáles leyó al abrir el chat %s" % [leidos[0].datos.numeros if leidos.size() else []])
 
 	_terminar()
 
@@ -133,3 +156,9 @@ func comprobar(condicion: bool, descripcion: String) -> void:
 	else:
 		fallas += 1
 		print("  FALLA ", descripcion)
+
+
+# Sin avisos en pantalla ni pensamientos sonando: la persona está libre.
+func _dejar_libre() -> void:
+	escena.get_node("interfaz").aviso.modulate.a = 0.0
+	escena.get_node("pensamientos").callar()

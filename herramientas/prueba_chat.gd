@@ -157,6 +157,53 @@ func _probar() -> void:
 	estado.dar_objeto("gancho")
 	comprobar(CompaneroDialogos.pistas("habitacion_cerrada", 0, false, true)[0].begins_with("Ya tienes el gancho"), "en el puzle 2 sabe si ya tiene el gancho")
 
+	print("Lo que ya pasó no se dice")
+	comprobar(respuestas.siguiente() == "recuerdo_puzle:platos", "recién resuelto un puzle, su recuerdo sale")
+	respuestas.reloj += respuestas.VENCE_RECUERDO + 1.0
+	comprobar(respuestas.siguiente() != "recuerdo_puzle:platos", "%d s después, ya no: no se dice tarde" % (respuestas.VENCE_RECUERDO + 1.0))
+	# dos sin nombrar: solo el último
+	respuestas._recuerdos_dichos.erase("platos")
+	respuestas._recuerdos_dichos.erase("puerta_codigo")
+	respuestas._resuelto_en["platos"] = respuestas.reloj - 20.0
+	respuestas._resuelto_en["puerta_codigo"] = respuestas.reloj - 5.0
+	comprobar(respuestas.siguiente() == "recuerdo_puzle:puerta_codigo" and respuestas._recuerdos_dichos.has("platos"),
+			"si hay dos sin nombrar, solo el último (el otro queda atrás)")
+	respuestas._recuerdos_dichos["puerta_codigo"] = true
+	respuestas._al_empezar_la_niebla()
+	respuestas.reloj += respuestas.VENCE_NIEBLA + 1.0
+	comprobar(respuestas.siguiente() != "niebla", "la charla de la niebla tampoco sale si ya pasó")
+	respuestas._hechas.erase("a2_inicio")
+	respuestas._acto_desde = respuestas.reloj - respuestas.VENCE_INICIO_ACTO - 1.0
+	comprobar(respuestas.siguiente() == "menu", "ni el saludo del acto cuando el acto ya va avanzado: directo al menú")
+
+	print("Ayuda cuando lleva rato trabada")
+	var interfaz: Node = escena.get_node("interfaz")
+	var jugador: Node = escena.get_node("jugador")
+	estado._niebla_restante = 0.0
+	interfaz.aviso.modulate.a = 0.0
+	interfaz.aviso.text = ""
+	escena.get_node("pensamientos").callar()
+	respuestas.avanzo()
+	respuestas._process(respuestas.SEGUNDOS_TRABADA - 1.0)
+	comprobar(interfaz.aviso.text == "", "antes de %d minutos sin avanzar no dice nada" % (respuestas.SEGUNDOS_TRABADA / 60))
+	jugador.bloqueado = true
+	respuestas._process(2.0)
+	comprobar(interfaz.aviso.text == "", "si está ocupada, espera")
+	jugador.bloqueado = false
+	respuestas._process(0.1)
+	comprobar(interfaz.aviso.text == respuestas.AVISO_AYUDA, "lleva %d minutos sin avanzar: «%s»" % [respuestas.SEGUNDOS_TRABADA / 60, interfaz.aviso.text])
+	comprobar(not chat.esta_abierto, "solo avisa: no abre el chat")
+	interfaz.aviso.text = ""
+	interfaz.aviso.modulate.a = 0.0
+	respuestas._process(30.0)
+	comprobar(interfaz.aviso.text == "", "y no lo repite enseguida")
+	respuestas.sin_avanzar = 100.0
+	estado.marcar("algo_que_descubrio")
+	comprobar(respuestas.sin_avanzar == 0.0, "cualquier avance vuelve a empezar la cuenta")
+	respuestas.sin_avanzar = 100.0
+	respuestas.empezar("ayuda")
+	comprobar(respuestas.sin_avanzar == 0.0, "y pedir ayuda también")
+
 	print("Telemetría")
 	var eventos: Array = JSON.parse_string(FileAccess.get_file_as_string(telemetria.ruta)).eventos
 	var ayudas: Array = eventos.filter(func(e): return e.evento == "ayuda_pedida")
