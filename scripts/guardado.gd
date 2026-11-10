@@ -289,6 +289,8 @@ func _al_empezar_el_mundo(mundo: Node) -> void:
 	_por_aplicar = {}
 	if datos.get("nueva", false):
 		guardar("inicio")
+		# partida nueva: el personaje despierta en la cama (al continuar, no)
+		Introduccion.empezar_en(mundo)
 	elif not datos.is_empty():
 		aplicar_al_mundo(mundo, datos)
 

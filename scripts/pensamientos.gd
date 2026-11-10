@@ -35,6 +35,7 @@ var _espera := 0.0
 var _ultima_ambiente := ""
 var _primera_dicha := false
 var _tiempo := 0.0
+var _segundos_primera := SEGUNDOS_PRIMERA_FRASE   # la introducción la retrasa
 var _susurros := {}                  # id -> sonido ya generado
 
 
@@ -54,7 +55,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_seguir_a_la_cabeza()
 	_tiempo += delta
-	if not _primera_dicha and _tiempo >= SEGUNDOS_PRIMERA_FRASE and _acto() == 1:
+	if not _primera_dicha and _tiempo >= _segundos_primera and _acto() == 1:
 		_primera_dicha = true
 		decir(PRIMERA_FRASE, {"volumen_db": VOLUMEN_POR_ACTO[1] - 4.0})
 	if not ambiente_activo:
@@ -112,6 +113,12 @@ func decir_ambiente() -> void:
 # cuántos pensamientos están sonando ahora
 func sonando() -> int:
 	return voces.filter(func(v): return v.playing).size()
+
+
+# La primera frase suena recién después de esos segundos (desde que empezó el
+# juego): la introducción la deja para cuando el personaje ya está de pie.
+func retrasar_primera_frase(segundos: float) -> void:
+	_segundos_primera = _tiempo + segundos
 
 
 func callar() -> void:

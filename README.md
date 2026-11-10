@@ -1060,6 +1060,18 @@ La idea: que LUCID se vea más profesional, frío y misterioso, pero tranquilo, 
 
   Las 29 pruebas pasan (1085 comprobaciones).
 
+### 66. La introducción: despertar en la cama, mareado
+
+- **Qué pasa** (`introduccion.gd`, unos 14 segundos, solo al elegir «Empezar»; al continuar una partida, no): pantalla negra; el personaje abre los ojos acostado en la cama del hospital, mirando el techo, con dos parpadeos lentos y todo borroso. Se sienta y mira el cuarto con un vaivén suave de mareo y la vista un poco doble. Se levanta y queda de pie junto a la cama, donde siempre empezó el juego, mientras el mareo y lo borroso se apagan. Después el jugador toma el control.
+- **Lo que piensa al despertar** se lee en pantalla, en primera persona y sin género (no son «las voces», que solo se oyen): «¿Dónde estoy?», «Me da vueltas la cabeza.» y «¿Cuánto tiempo dormí?» (aprobado el 10/11/2026: texto en pantalla).
+- El primer susurro («Todavía no es momento de salir.») ahora suena 3 segundos después de la introducción (`pensamientos.gd`: `retrasar_primera_frase`).
+- Mientras dura, el personaje no se mueve ni abre el inventario; Esc sí abre la pausa. Con «Reducir parpadeos» no hay vaivén ni vista doble: solo se aclara la imagen.
+- `guardado.gd` la empieza al armar el mundo de una partida nueva. La escena `principal.tscn` no cambió.
+- **Pruebas:** `prueba_introduccion.gd` (nueva, 22 comprobaciones): solo en partida nueva, ojos cerrados al empezar, acostado mirando el techo, las tres frases, borroso, vista doble y mareo, de pie al final con la cámara derecha, el susurro después, y sin vaivén con «Reducir parpadeos».
+- **Lo que no se probó:** cómo se siente jugarlo (si el mareo es demasiado o muy poco); solo se revisaron capturas.
+
+  Las 30 pruebas pasan (1107 comprobaciones).
+
 ## Créditos
 
 - Letra de la nota: **Caveat**, de The Caveat Project Authors, con licencia SIL Open Font License 1.1 (`ui/fuentes/caveat_licencia_OFL.txt`).
