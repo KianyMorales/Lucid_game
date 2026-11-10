@@ -1025,6 +1025,14 @@ La idea: que LUCID se vea más profesional, frío y misterioso, pero tranquilo, 
 - **Lo que no se probó:** jugar el ejecutable entero con el ratón y el teclado, y abrirlo en otra computadora.
 - **El README** cuenta cómo armar el ejecutable de nuevo, y el «Estado» ya dice que el juego está completo.
 
+### 63. Los textos sin género, revisados y con prueba
+
+- **La revisión** (pendiente del plan de trabajo: «revisar que todo el texto dentro del juego siga siendo neutro»): se leyeron los textos de `scripts/` y `escenas/`. Ninguno le da género al personaje ni al Compañero; las palabras con -o o -a se refieren a cosas («está cerrada», «llamadas perdidas», «la llave pequeña»). No se cambió ningún texto.
+- **La prueba nueva** `prueba_textos.gd` lee los 3566 textos entre comillas y avisa si alguno tiene «él», «ella», «sola», o una frase que describe a alguien con -o o -a («estás cansado», «te sientes sola»). Sabe que «estoy cerca», «estás siguiendo» y «una sola palabra» no tienen género; si otro texto da un falso aviso, la palabra se agrega a `PALABRAS_SIN_GENERO`. Primero comprueba con ejemplos que sí reconoce el género.
+- **Lo que no revisa:** la historia en Word ni los textos que se arman pegando pedazos.
+
+  Las 29 pruebas pasan (1051 comprobaciones).
+
 ## Créditos
 
 - Letra de la nota: **Caveat**, de The Caveat Project Authors, con licencia SIL Open Font License 1.1 (`ui/fuentes/caveat_licencia_OFL.txt`).
