@@ -8,6 +8,8 @@ extends StaticBody3D
 # agregarlo a la escena. Con letras = true se escriben letras en vez de números
 # (la contraseña del celular, puzle 6). Si "bloqueado_con" no está vacío, al usarlo
 # solo muestra ese aviso y no se abre (el puzle 6, mientras los pensamientos no dejan pensar).
+# Con con_chat = true el panel tiene «Ver el chat» (la contraseña del celular): abre
+# el chat solo para leer (chat.gd) y al volver sigue lo que ya se había escrito.
 
 signal abierto
 signal codigo_probado(codigo: String)
@@ -17,6 +19,9 @@ var cartel_texto := "CÓDIGO"
 var texto_pista := "[E] Usar el teclado"
 var letras := false
 var bloqueado_con := ""
+var con_chat := false
+var leyendo_el_chat := false
+var boton_chat: Button
 var panel: CanvasLayer
 var pantalla: Label
 var mensaje: Label
@@ -99,6 +104,26 @@ func cerrar() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
+# Abre el chat para volver a leerlo, encima del panel. Al cerrarlo, el panel vuelve
+# tal como estaba.
+func ver_chat() -> void:
+	var chat := get_tree().get_first_node_in_group("chat")
+	if not esta_abierto or leyendo_el_chat or chat == null or chat.esta_abierto:
+		return
+	leyendo_el_chat = true
+	panel.visible = false
+	chat.abrir_para_leer()
+	await chat.cerrado
+	_volver_del_chat.call_deferred()   # que el mismo Esc no cierre también el panel
+
+
+func _volver_del_chat() -> void:
+	leyendo_el_chat = false
+	if esta_abierto:
+		panel.visible = true
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
 func escribir(digito: String) -> void:
 	if not esta_abierto or codigo.length() >= largo:
 		return
@@ -123,7 +148,7 @@ func rechazar(texto := "No abre.") -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not esta_abierto:
+	if not esta_abierto or leyendo_el_chat:
 		return
 	if event.is_action_pressed("quit"):
 		cerrar()
@@ -210,6 +235,11 @@ func _crear_panel() -> void:
 		else:
 			boton.pressed.connect(escribir.bind(etiqueta))
 		grilla.add_child(boton)
+	if con_chat:
+		boton_chat = Button.new()
+		boton_chat.text = "Ver el chat"
+		boton_chat.pressed.connect(ver_chat)
+		columna.add_child(boton_chat)
 	var salir := Button.new()
 	salir.text = "Cerrar"
 	salir.pressed.connect(cerrar)

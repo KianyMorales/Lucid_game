@@ -739,6 +739,7 @@ func _crear_contrasena() -> void:
 	contrasena.set_script(load("res://scripts/teclado.gd"))
 	contrasena.largo = CONTRASENA.length()
 	contrasena.letras = true
+	contrasena.con_chat = true   # para volver a leer los mensajes cortados (11/11/2026)
 	contrasena.cartel_texto = "CONTRASEÑA"
 	contrasena.texto_pista = ""
 	add_child(contrasena)

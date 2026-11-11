@@ -1135,6 +1135,15 @@ Sin inteligencia artificial (sin pagar ni conexión): con reglas. Antes, muchos 
 
   Las 31 pruebas pasan (1157 comprobaciones).
 
+### 73. «Ver el chat» desde la contraseña del celular
+
+- **El problema:** frente al celular (paso 3 del puzle 6) la persona va por un carril que solo deja avanzar y el Compañero ya no aparece en ningún vidrio, así que no había forma de volver a leer los mensajes cortados con las letras de la contraseña.
+- **El arreglo:** la pantalla de la contraseña tiene un botón «Ver el chat» (`teclado.gd`, con `con_chat`; solo la del celular, `puzle_6.gd`). Abre el chat **solo para leer** (`chat.gd`, `abrir_para_leer()`): encima de todo, sin opciones y sin que el Compañero escriba nada nuevo, como dice la historia. Con «Volver» o con Esc se vuelve a la contraseña, con las letras que ya se habían escrito.
+- Textos nuevos, aprobados el 11/11/2026: «Ver el chat», «Volver» y «Esc: volver».
+- **Pruebas:** `prueba_puzle_6.gd` (+6 comprobaciones): el botón, el chat encima y solo para leer, los mensajes cortados a la vista, y volver con Esc y con «Volver».
+
+  Las 31 pruebas pasan (1163 comprobaciones).
+
 ## Créditos
 
 - Letra de la nota: **Caveat**, de The Caveat Project Authors, con licencia SIL Open Font License 1.1 (`ui/fuentes/caveat_licencia_OFL.txt`).

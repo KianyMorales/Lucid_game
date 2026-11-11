@@ -249,6 +249,38 @@ func _probar() -> void:
 	tecla.pressed = true
 	clave._input(tecla)
 	comprobar(clave.codigo == "C", "se escribe con las letras del teclado")
+	# «Ver el chat»: frente al celular el Compañero no está en ningún vidrio, pero
+	# los mensajes cortados se pueden volver a leer (11/11/2026)
+	var chat: Node = root.get_tree().get_first_node_in_group("chat")
+	chat.poner_cortado("Estoy ce__a.", 1)
+	var en_el_hilo: int = chat.mensajes.size()
+	var conversacion: String = chat.conversacion
+	comprobar(clave.boton_chat != null and clave.boton_chat.text == "Ver el chat", "la contraseña tiene «Ver el chat»")
+	clave.boton_chat.pressed.emit()
+	await _cuadros(2)
+	comprobar(chat.esta_abierto and chat.solo_leer and not clave.panel.visible and chat.layer > clave.panel.layer,
+			"abre el chat encima, en lugar de la contraseña")
+	comprobar(not chat.caja_opciones.visible and chat.boton_volver.visible and chat.conversacion == conversacion and chat.mensajes.size() == en_el_hilo,
+			"solo para leer: sin opciones y sin mensajes nuevos")
+	comprobar(chat.lista.get_children().any(func(f): return f.find_children("*", "Label", true, false).any(func(l): return l.text == "Estoy ce__a.")),
+			"ahí están los mensajes cortados")
+	var esc := InputEventAction.new()
+	esc.action = "quit"
+	esc.pressed = true
+	Input.parse_input_event(esc)
+	await _cuadros(3)
+	var soltar := InputEventAction.new()
+	soltar.action = "quit"
+	Input.parse_input_event(soltar)
+	await _cuadros(2)
+	comprobar(not chat.esta_abierto and clave.esta_abierto and clave.panel.visible and clave.codigo == "C" and jugador.bloqueado,
+			"Esc vuelve a la contraseña, con lo que ya se había escrito")
+	clave.ver_chat()
+	await _cuadros(2)
+	chat.boton_volver.pressed.emit()
+	await _cuadros(2)
+	comprobar(not chat.esta_abierto and clave.panel.visible and chat.caja_opciones.visible and not chat.boton_volver.visible,
+			"«Volver» también, y el chat queda como siempre")
 	clave.borrar()
 	for letra in "CASAS":
 		clave.escribir(letra)

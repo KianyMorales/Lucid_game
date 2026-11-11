@@ -20,6 +20,12 @@ extends CanvasLayer
 #   cuánto tardó la persona en elegir. Son frases del equipo: nada personal.
 
 signal mensaje_agregado(de: String, texto: String)
+signal cerrado
+
+# - abrir_para_leer(): solo para leer el hilo, sin opciones ni mensajes nuevos.
+#   Lo usa la contraseña del celular (puzle_6.gd, botón «Ver el chat»): frente al
+#   celular el Compañero ya no está en ningún vidrio, pero las letras que faltaban
+#   siguen en los mensajes cortados (11/11/2026).
 
 const ESCRIBIENDO_MINIMO := 0.8         # segundos
 const ESCRIBIENDO_POR_LETRA := 0.035
@@ -28,10 +34,12 @@ const PUNTOS_CADA := 0.4                 # los puntitos cambian así de lento
 const COLOR_COMPANERO := Color(0.16, 0.3, 0.4, 0.95)
 const COLOR_PERSONA := Color(0.28, 0.28, 0.3, 0.95)
 const AVISO_NUEVO := "Nuevo mensaje del Compañero"
+const AYUDA := "Clic o 1, 2, 3: responder · Esc: cerrar"
 
 # el hilo completo: [{"de": "companero" o "persona", "texto": ...}]
 var mensajes: Array[Dictionary] = []
 var esta_abierto := false
+var solo_leer := false                   # abierto con abrir_para_leer()
 var escribiendo := false
 # cuánto tarda en "escribir" (las pruebas lo acortan)
 var velocidad := 1.0
@@ -44,6 +52,8 @@ var lista: VBoxContainer
 var desplazar: ScrollContainer
 var caja_opciones: VBoxContainer
 var aviso_escribiendo: Label
+var ayuda: Label
+var boton_volver: Button
 var respuestas: Node
 
 var _datos := {}                         # la conversación en curso (companero_dialogos.gd)
@@ -74,7 +84,7 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("quit"):
 		cerrar()
 		get_viewport().set_input_as_handled()
-	elif event is InputEventKey and event.pressed and not event.echo:
+	elif event is InputEventKey and event.pressed and not event.echo and not solo_leer:
 		var numero: int = event.keycode - KEY_1
 		if numero >= 0 and numero < caja_opciones.get_child_count():
 			elegir(numero)
@@ -143,11 +153,38 @@ func abrir() -> void:
 		empezar(toca)
 
 
+# Solo para leer lo que ya se escribió: encima de lo que esté abierto (la
+# contraseña del celular), sin opciones y sin empezar ninguna conversación. No
+# toca al personaje: quien lo abrió ya lo tiene quieto.
+func abrir_para_leer() -> void:
+	if esta_abierto:
+		return
+	esta_abierto = true
+	solo_leer = true
+	layer = 9                                # encima de la contraseña (8)
+	caja_opciones.visible = false
+	ayuda.text = "Esc: volver"
+	boton_volver.visible = true
+	panel.visible = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_bajar_al_final()
+	_registrar("chat_leido", {"mensajes_en_el_hilo": mensajes.size()})
+
+
 func cerrar() -> void:
 	if not esta_abierto:
 		return
 	esta_abierto = false
 	panel.visible = false
+	if solo_leer:
+		solo_leer = false
+		layer = 8
+		caja_opciones.visible = true
+		ayuda.text = AYUDA
+		boton_volver.visible = false
+		cerrado.emit()
+		return
+	cerrado.emit()
 	var jugador := get_tree().get_first_node_in_group("jugador")
 	if jugador:
 		jugador.bloqueado = false
@@ -368,8 +405,15 @@ func _crear_panel() -> void:
 	caja_opciones = VBoxContainer.new()
 	caja_opciones.add_theme_constant_override("separation", 6)
 	columna.add_child(caja_opciones)
-	var ayuda := Label.new()
-	ayuda.text = "Clic o 1, 2, 3: responder · Esc: cerrar"
+	boton_volver = Button.new()
+	boton_volver.text = "Volver"
+	boton_volver.custom_minimum_size.y = 40
+	boton_volver.focus_mode = Control.FOCUS_NONE
+	boton_volver.visible = false             # solo al abrirlo para leer
+	boton_volver.pressed.connect(cerrar)
+	columna.add_child(boton_volver)
+	ayuda = Label.new()
+	ayuda.text = AYUDA
 	ayuda.add_theme_font_size_override("font_size", 12)
 	ayuda.modulate = Color(1, 1, 1, 0.6)
 	columna.add_child(ayuda)
