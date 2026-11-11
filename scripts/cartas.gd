@@ -36,6 +36,8 @@ const INSTRUCCION := "De la más vieja a la más nueva: elige una por una."
 const MAL := "Así no se lee nada."
 const FRASE := "La clave es el día que nos conocimos."   # de la historia, tal cual
 const TAPADO := "▒▒ ▒▒ ▒▒▒▒▒▒"
+const SUBRAYADO := Color(0.04, 0.04, 0.05)   # la raya: negra, más oscura que la frase
+const GROSOR_RAYA := 2.5                      # píxeles (el subrayado de Godot tiene ~1)
 
 var esta_abierto := false
 var elegidas: Array[int] = []
@@ -204,6 +206,31 @@ func _crear() -> void:
 	_mostrar()
 
 
+# La raya debajo de la palabra subrayada de una frase: busca en qué renglón
+# quedó la palabra y dónde empieza, y dibuja ahí una raya gruesa.
+func _subrayar(frase: RichTextLabel) -> void:
+	var rect := raya_de(frase)
+	if rect.size.x > 0.0:
+		frase.draw_rect(rect, SUBRAYADO)
+
+
+func raya_de(frase: RichTextLabel) -> Rect2:
+	var palabra: Vector2i = frase.get_meta("subrayada", Vector2i.ZERO)
+	if palabra.y == 0 or frase.get_line_count() == 0:
+		return Rect2()
+	var texto := frase.get_parsed_text()
+	var renglon := frase.get_character_line(palabra.x)
+	if renglon < 0:
+		return Rect2()
+	var desde: int = frase.get_line_range(renglon).x
+	var letra := frase.get_theme_font("normal_font")
+	var tamano := frase.get_theme_font_size("normal_font_size")
+	var x := letra.get_string_size(texto.substr(desde, palabra.x - desde), HORIZONTAL_ALIGNMENT_LEFT, -1, tamano).x
+	var ancho := letra.get_string_size(texto.substr(palabra.x, palabra.y), HORIZONTAL_ALIGNMENT_LEFT, -1, tamano).x
+	var y := frase.get_line_offset(renglon) + letra.get_ascent(tamano) + 2.0
+	return Rect2(x, y, ancho, GROSOR_RAYA)
+
+
 # Un sobre: el sello con la fecha, la frase con la palabra subrayada y la inicial.
 func _crear_carta(carta: int) -> Control:
 	var sobre := PanelContainer.new()
@@ -232,7 +259,12 @@ func _crear_carta(carta: int) -> Control:
 	frase.fit_content = true
 	frase.scroll_active = false
 	frase.add_theme_color_override("default_color", tinta)
-	frase.text = "%s[u]%s[/u]%s" % [CARTAS[carta][2], CARTAS[carta][3], CARTAS[carta][4]]
+	# la palabra subrayada se tiene que notar (11/11/2026): la palabra queda como el
+	# resto y la raya va gruesa y negra. Godot no deja engrosar su subrayado sin
+	# poner la palabra en negrita, así que la raya se dibuja aparte (_subrayar).
+	frase.text = CARTAS[carta][2] + CARTAS[carta][3] + CARTAS[carta][4]
+	frase.set_meta("subrayada", Vector2i(CARTAS[carta][2].length(), CARTAS[carta][3].length()))
+	frase.draw.connect(_subrayar.bind(frase))
 	columna.add_child(frase)
 	var firma := Label.new()
 	firma.text = FIRMA

@@ -202,6 +202,16 @@ func _probar() -> void:
 	comprobar(cartas.esta_abierto and cartas.visible and jugador.bloqueado, "se abre el panel de las cartas; la persona no se mueve")
 	comprobar(_voz("a3_son_cuentas") != null, "\"No las abras. Son cuentas.\"")
 	comprobar(not cartas.fecha_visible(1) and not cartas.fecha_visible(4) and not cartas.fecha_visible(6) and cartas.fecha_visible(0), "tres sellos están tapados por el polvo")
+	var frases: Array = cartas.find_children("*", "RichTextLabel", true, false)
+	var se_notan := frases.size() == 8
+	for f: RichTextLabel in frases:
+		var palabra: Vector2i = f.get_meta("subrayada", Vector2i.ZERO)
+		var raya: Rect2 = cartas.raya_de(f)
+		var ancho: float = f.get_theme_font("normal_font").get_string_size(f.get_parsed_text().substr(palabra.x, palabra.y),
+				HORIZONTAL_ALIGNMENT_LEFT, -1, f.get_theme_font_size("normal_font_size")).x
+		se_notan = se_notan and not "[" in f.text and palabra.y > 0 and is_equal_approx(raya.size.x, ancho)
+		se_notan = se_notan and raya.size.y >= 2.0 and raya.position.x >= 0.0 and raya.end.x <= f.size.x + 1.0 and raya.end.y <= f.size.y + 4.0
+	comprobar(se_notan, "la palabra subrayada se nota: la palabra normal y debajo una raya gruesa, justo de su ancho y dentro de la frase")
 	cartas.limpiar(1)
 	comprobar(cartas.fecha_visible(1) and cartas._sellos[1].text == "21 de agosto", "al limpiar el polvo se ve la fecha")
 	for carta in [1, 0, 2, 3, 4, 5, 6, 7]:

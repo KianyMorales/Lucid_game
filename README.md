@@ -1144,6 +1144,15 @@ Sin inteligencia artificial (sin pagar ni conexión): con reglas. Antes, muchos 
 
   Las 31 pruebas pasan (1163 comprobaciones).
 
+### 74. Las palabras subrayadas de las cartas, más notorias
+
+- **El problema:** en las ocho cartas (`cartas.gd`) el subrayado era una línea fina, del color del texto y a medio color (Godot dibuja el subrayado con `underline_alpha` a la mitad). En palabras cortas («el», «es», «La») casi no se notaba.
+- **El arreglo:** la palabra queda igual que el resto de la frase y la raya de abajo va negra y gruesa (2,5 píxeles). Godot no deja engrosar su subrayado sin poner la palabra en negrita, así que la raya se dibuja aparte (`_subrayar` y `raya_de`): busca en qué renglón quedó la palabra y dónde empieza, también si cae en el segundo renglón. Antes se probó la palabra en negrita, en rojo y en negro; se eligió solo la raya.
+- No cambia ningún texto.
+- **Pruebas:** `prueba_puzle_6.gd` (+1 comprobación): en las ocho frases la palabra va sin formato y la raya es gruesa, justo de su ancho y dentro de la frase.
+
+  Las 31 pruebas pasan (1164 comprobaciones).
+
 ## Créditos
 
 - Letra de la nota: **Caveat**, de The Caveat Project Authors, con licencia SIL Open Font License 1.1 (`ui/fuentes/caveat_licencia_OFL.txt`).
