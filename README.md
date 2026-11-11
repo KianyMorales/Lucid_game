@@ -41,7 +41,7 @@ Para jugar sin abrir Godot: `exportaciones/LUCID.exe` (un solo archivo, con todo
 
 En el juego exportado la telemetría está apagada: solo se enciende si se abre con `--telemetria`. La partida y los ajustes se guardan en `%APPDATA%\Godot\app_userdata\LUCID\`.
 
-Controles: **mouse** para mirar, **WASD** para caminar, **E** para usar lo que tienes enfrente, **Q** para mirar la pulsera, **Tab** para el inventario y **Esc** para pausar o salir.
+Los controles también se ven dentro del juego: «Controles», en el menú de inicio o en la pausa. Controles: **mouse** para mirar, **WASD** para caminar, **E** para usar lo que tienes enfrente, **Q** para mirar la pulsera, **Tab** para el inventario y **Esc** para pausar o salir.
 
 ## Estructura del proyecto
 
@@ -1124,6 +1124,16 @@ Sin inteligencia artificial (sin pagar ni conexión): con reglas. Antes, muchos 
 - **Lo que no se probó:** jugarlo de punta a punta para ver si los tiempos se sienten bien; se pueden ajustar en las constantes (`SEGUNDOS_*`, `VENCE_*`, `SEGUNDOS_TRABADA`).
 
   Las 30 pruebas pasan (1140 comprobaciones).
+
+### 72. La pantalla de los controles
+
+- **Qué es** (`controles.gd`, nueva): una pantalla «Controles» con qué tecla hace qué, en tres grupos: *Moverse y mirar* (Mouse, W A S D, Esc), *Usar las cosas* (E, Q mantenida, Tab, 1, 2, 3 en el chat) y *En algunos momentos* (arrastrar con el mouse y Flechas y R en el plano, y la barra espaciadora mantenida «Cuando el juego lo pida», para no adelantar el final). Cada tecla en un recuadro claro, con el mismo estilo que el inventario. Se cierra con «Volver» o con Esc.
+- **Las teclas salen de la configuración del juego** (`project.godot`, `Controles.tecla_de`): si alguna cambia, la pantalla cambia sola. Las que no son una acción (el mouse, el chat, el plano) van escritas.
+- **Dónde se abre:** con «Controles» en el menú de inicio (entre «Empezar» y «Salir») y en la pausa (debajo de «Continuar»). Desde la pausa se abre encima, con el juego todavía detenido, y Esc cierra solo los controles.
+- Los textos se aprobaron el 11/11/2026, sin la fila «Números o letras» (escribir un código).
+- **Pruebas:** `prueba_controles.gd` (nueva, 17 comprobaciones): las teclas como en la configuración, los tres grupos, abrir desde los dos menús, Esc y «Volver».
+
+  Las 31 pruebas pasan (1157 comprobaciones).
 
 ## Créditos
 

@@ -1,7 +1,7 @@
 extends CanvasLayer
 
 # Pausa segura (tarea 1.8). Con Esc el juego se detiene y aparece un menú con
-# "Continuar", el volumen general, la calidad gráfica (baja, media o alta),
+# "Continuar", "Controles" (controles.gd), el volumen general, la calidad gráfica (baja, media o alta),
 # "Reducir parpadeos" (tarea 1.7) y "Salir del juego".
 #
 # - Salir no pide confirmación, para no ponerle obstáculos a quien quiere irse:
@@ -21,6 +21,7 @@ var al_cerrar: Callable = func(): get_tree().quit()
 var menu: Control
 var boton_continuar: Button
 var boton_salir: Button
+var boton_controles: Button
 var volumen: HSlider
 var parpadeos: CheckButton
 var calidad: OptionButton
@@ -100,6 +101,12 @@ func salir() -> void:
 	_guardar("salida")   # también con la X de la ventana (_notification)
 
 
+# Los controles del juego (controles.gd), encima del menú de pausa.
+func abrir_controles() -> void:
+	var controles := Controles.abrir_en(self)
+	controles.cerrado.connect(func(): boton_controles.grab_focus())
+
+
 func esta_en_pausa() -> bool:
 	return menu.visible
 
@@ -159,6 +166,7 @@ func _crear_menu() -> void:
 	columna.add_child(titulo)
 
 	boton_continuar = _boton(columna, "Continuar", continuar)
+	boton_controles = _boton(columna, "Controles", abrir_controles)
 
 	var etiqueta := Label.new()
 	etiqueta.text = "Volumen general"

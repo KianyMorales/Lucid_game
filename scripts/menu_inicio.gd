@@ -26,6 +26,7 @@ const TEXTO_CONFIRMAR := "¿Empezar de nuevo? La partida guardada se borra y no 
 var boton_continuar: Button
 var boton_empezar: Button
 var boton_salir: Button
+var boton_controles: Button
 var aviso: Label
 var confirmar: Control
 var boton_si: Button
@@ -71,6 +72,12 @@ func continuar() -> void:
 		al_entrar.call()
 	else:
 		mostrar()   # se dañó entre que se abrió el menú y ahora: el aviso lo dice
+
+
+# Los controles del juego (controles.gd), encima del menú.
+func abrir_controles() -> void:
+	var controles := Controles.abrir_en(self)
+	controles.cerrado.connect(func(): boton_controles.grab_focus())
 
 
 func al_tocar_empezar() -> void:
@@ -125,6 +132,7 @@ func _crear() -> void:
 	_principal.add_child(titulo)
 	boton_continuar = _boton(_principal, "Continuar", continuar)
 	boton_empezar = _boton(_principal, "Empezar", al_tocar_empezar)
+	boton_controles = _boton(_principal, "Controles", abrir_controles)
 	boton_salir = _boton(_principal, "Salir", func(): get_tree().quit())
 	aviso = _texto(_principal, "")
 
