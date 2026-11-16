@@ -23,13 +23,13 @@
 [ext_resource type="Script" uid="uid://bgcjbhcl0icrq" path="res://scripts/mensajes_cortados.gd" id="21_mensajes_cortados"]
 [ext_resource type="Script" uid="uid://dl710istrjm5v" path="res://scripts/puzle_3.gd" id="22_puzle_3"]
 [ext_resource type="Script" uid="uid://bf5tjcda2yc3v" path="res://scripts/puzle_4.gd" id="23_puzle_4"]
-[ext_resource type="Script" path="res://scripts/golpes.gd" id="24_golpes"]
-[ext_resource type="Script" path="res://scripts/celular.gd" id="25_celular"]
-[ext_resource type="Script" path="res://scripts/cuarto_tv.gd" id="26_cuarto_tv"]
-[ext_resource type="Script" path="res://scripts/muebles.gd" id="27_muebles"]
-[ext_resource type="Script" path="res://scripts/momentos.gd" id="28_momentos"]
-[ext_resource type="Script" path="res://scripts/puzle_5.gd" id="29_puzle_5"]
-[ext_resource type="Script" path="res://scripts/puzle_6.gd" id="30_puzle_6"]
+[ext_resource type="Script" uid="uid://c8ovj0uphaxvn" path="res://scripts/golpes.gd" id="24_golpes"]
+[ext_resource type="Script" uid="uid://dh80ucgd1nj45" path="res://scripts/celular.gd" id="25_celular"]
+[ext_resource type="Script" uid="uid://c8nyu64akc5yb" path="res://scripts/cuarto_tv.gd" id="26_cuarto_tv"]
+[ext_resource type="Script" uid="uid://dscpy17xf1g7t" path="res://scripts/muebles.gd" id="27_muebles"]
+[ext_resource type="Script" uid="uid://drmk0vrotlm0n" path="res://scripts/momentos.gd" id="28_momentos"]
+[ext_resource type="Script" uid="uid://cf8w5tr4m4u4k" path="res://scripts/puzle_5.gd" id="29_puzle_5"]
+[ext_resource type="Script" uid="uid://cxxmth3fdfeg7" path="res://scripts/puzle_6.gd" id="30_puzle_6"]
 
 [sub_resource type="Environment" id="ambiente"]
 background_mode = 1
@@ -448,28 +448,28 @@ cuadro = NodePath("../cuadro_movil")
 puerta = NodePath("../puertas/tv_libros")
 companero = NodePath("../companero")
 
-[node name="golpes" type="Node3D" parent="."]
+[node name="golpes" type="Node3D" parent="." unique_id=495983734]
 script = ExtResource("24_golpes")
 superficies = NodePath("../superficies")
 
-[node name="celular" type="Node3D" parent="."]
+[node name="celular" type="Node3D" parent="." unique_id=868330287]
 script = ExtResource("25_celular")
 superficies = NodePath("../superficies")
 
-[node name="cuarto_tv" type="Node3D" parent="."]
+[node name="cuarto_tv" type="Node3D" parent="." unique_id=122118158]
 script = ExtResource("26_cuarto_tv")
 puzle_4 = NodePath("../puzle_4")
 
-[node name="muebles" type="Node3D" parent="."]
+[node name="muebles" type="Node3D" parent="." unique_id=1810506480]
 script = ExtResource("27_muebles")
 
-[node name="momentos" type="Node3D" parent="."]
+[node name="momentos" type="Node3D" parent="." unique_id=1854365334]
 script = ExtResource("28_momentos")
 
-[node name="puzle_5" type="Node3D" parent="."]
+[node name="puzle_5" type="Node3D" parent="." unique_id=1199581211]
 script = ExtResource("29_puzle_5")
 superficies = NodePath("../superficies")
 
-[node name="puzle_6" type="Node3D" parent="."]
+[node name="puzle_6" type="Node3D" parent="." unique_id=754395528]
 script = ExtResource("30_puzle_6")
 puerta = NodePath("../puertas/dormitorio")

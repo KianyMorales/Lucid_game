@@ -1198,6 +1198,15 @@ Sin inteligencia artificial (sin pagar ni conexión): con reglas. Antes, muchos 
 - **El servidor también lo corrige** (`sinGenero()` en `src/companero.js`), por si a Claude se le escapa: «sola» se cambia siempre por «sin compañía», y «solo» solo cuando va después de verbos como «estás», «pasarlo» o «resolverlo» («yo solo estuve cerca» y «Solo sigue caminando» quedan igual).
 - **Pruebas:** una nueva en `servidor/prueba/companero.test.js`, con los dos casos (lo que cambia y lo que no). Corridas en el navegador: 20 de 21 pasan; la que revisa las carpetas no se puede correr ahí, la corre Cloudflare antes de publicar.
 - **No se probó todavía** con Claude de verdad: le llega al servidor con el push.
+- **Después del push:** los 10 ejemplos de verdad salieron bien. El 8 ya no da pistas, y el 9 y el 10 dicen «no tienes que pasarlo sin compañía».
+
+### 78. El apartamento, de vuelta en su lugar
+
+- **Qué pasaba:** había cosas flotando. En el editor de Godot, el apartamento entero (`escenas/principal.tscn`) se había movido sin querer: 13 cm hacia abajo y unos centímetros hacia los lados. Los muebles, las cartas y los puzles se quedaron donde estaban, así que parecían flotar.
+- **Arreglo:** se borró ese movimiento y el apartamento volvió a su lugar de siempre (0, 0, 0). Los otros cambios de ese archivo (los `uid` que Godot agrega solo) no mueven nada y quedaron igual.
+- **Revisado** con capturas desde donde empieza la persona, mirando a los cuatro lados: la cama, la mesita, el armario, el sillón y la lámpara están apoyados en el piso. No se recorrieron los demás cuartos.
+
+  Las 32 pruebas pasan (1208 comprobaciones).
 
 ## Créditos
 
