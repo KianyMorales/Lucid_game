@@ -57,7 +57,9 @@ func _process(delta: float) -> void:
 		return
 	# ya toca (hace -_espera segundos): espera a que la persona esté libre; si tarda
 	# mucho, alcanza con que no esté ocupada
-	if not get_node(chat).persona_libre(-_espera < PACIENCIA):
+	# con el chat abierto sí llega: espera en la fila del chat a que termine la
+	# conversación (16/11/2026)
+	if not get_node(chat).persona_libre(-_espera < PACIENCIA, false):
 		return
 	_espera = SEGUNDOS_ENTRE if estado.acto == 2 else SEGUNDOS_ENTRE_ACTO_3
 	enviar_siguiente()

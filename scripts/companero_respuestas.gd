@@ -24,9 +24,26 @@ extends Node
 # - El saludo del menú cambia según cómo le viene respondiendo: si se acerca, si
 #   se aleja o ni una cosa ni la otra.
 
+#
+# Con la IA (16/11/2026; servidor/ en Cloudflare y companero_ia.gd):
+# - estado_para_ia(): lo que pasa ahora (acto, cuarto, lucidez, puzle, lo
+#   resuelto, cuánto lleva sin avanzar, la niebla, lo último que pasó, las
+#   pistas y lo que recuerda). Va aparte de lo que escribe la persona.
+# - pendientes_para_ia(): lo que tiene que decir "sí o sí". Las frases de la
+#   historia y los recuerdos de los puzles van tal cual ("exacta"); el resto
+#   ("idea") lo dice la IA con sus palabras.
+# - pista_dada(): la IA dio la pista de ese nivel (la próxima vez, la siguiente).
+
 var marcas := {}                    # lo que el Compañero recuerda (pidio_paz, dijo_miedo...)
 var actitudes := {"acerca": 0, "duda": 0, "aleja": 0}
 var nivel_de_ayuda := {}            # puzle -> el último nivel que vio
+var pistas_vistas := {}             # puzle -> true (ya vio la del nivel guardado; con la IA)
+var sucesos: Array[Dictionary] = []  # lo último que pasó: {"id", "en"} (en segundos de reloj)
+var primer_encuentro := false       # dijo "¿Puedes verme?" y la persona todavía no respondió
+
+const SUCESOS_MAXIMOS := 6
+const SUCESOS_VENCEN := 300.0       # lo que pasó hace más de 5 minutos ya no se cuenta
+const MARCAS_DE_LA_IA := ["pidio_paz", "dijo_miedo"]
 
 var _hechas := {}                   # id de conversación -> true
 var _recuerdos_dichos := {}         # puzle -> true
@@ -53,10 +70,10 @@ func _ready() -> void:
 	var estado := _estado()
 	if estado:
 		estado.niebla_cambio.connect(func(activa): if activa: _al_empezar_la_niebla())
-		estado.puzle_resuelto.connect(func(puzle, _camino): _al_resolver(puzle))
-		estado.acto_cambio.connect(func(_numero): _acto_desde = reloj; avanzo())
+		estado.puzle_resuelto.connect(_al_resolver)
+		estado.acto_cambio.connect(func(numero): _acto_desde = reloj; avanzo(); _suceso("acto_%d" % numero))
 		estado.objetos_cambio.connect(avanzo)
-		estado.bandera_marcada.connect(func(_bandera): avanzo())
+		estado.bandera_marcada.connect(func(bandera): avanzo(); _suceso(bandera))
 
 
 func _process(delta: float) -> void:
@@ -85,14 +102,120 @@ func _ofrecer_ayuda() -> void:
 	_registrar("ayuda_ofrecida", {"puzle": puzle_actual()})
 
 
-func _al_resolver(puzle: String) -> void:
+func _al_resolver(puzle: String, camino := "") -> void:
 	_resuelto_en[puzle] = reloj
 	avanzo()
+	if camino == "companero":
+		_suceso("resolvio_companero")
+	elif camino == "voces_ayudan":
+		_suceso("resolvio_voces")
 
 
 func _al_empezar_la_niebla() -> void:
 	_niebla_pendiente = true
 	_niebla_en = reloj
+	_suceso("niebla")
+
+
+func _suceso(id: String) -> void:
+	sucesos.append({"id": id, "en": reloj})
+	if sucesos.size() > SUCESOS_MAXIMOS:
+		sucesos.pop_front()
+
+
+# ------------------------------------------------------------------
+# con la IA
+# ------------------------------------------------------------------
+
+# Lo que tiene que decir al abrir el chat, en orden. Cada uno: {"id", "exacta"}
+# (el juego lo escribe tal cual) o {"id", "idea"} (lo dice la IA con sus palabras).
+# Quedan dichos con marcar_dicho(id).
+func pendientes_para_ia() -> Array[Dictionary]:
+	_olvidar_lo_vencido()
+	var lista: Array[Dictionary] = []
+	var estado := _estado()
+	var puzle := _recuerdo_pendiente()
+	if puzle != "":
+		lista.append({"id": "recuerdo_puzle:" + puzle, "exacta": CompaneroFrases.recuerdo(puzle, _camino_de(puzle))})
+	if estado and estado.tiene("recuerdo_ultima_salida") and not _hechas.has("recuerdo"):
+		lista.append({"id": "recuerdo", "idea": "La persona acaba de vivir el recuerdo de la tarde cálida. " + _idea_de("recuerdo")
+				+ " Si pregunta qué fue: un día que pasó de verdad, la última vez que salió. No expliques más."})
+	if _niebla_pendiente:
+		lista.append({"id": "niebla", "idea": "La persona siguió a las voces y la niebla tapó todo un rato. " + _idea_de("niebla")
+				+ " Sin juzgar."})
+	var acto: int = estado.acto if estado else 1
+	for id: String in CompaneroDialogos.CONVERSACIONES:
+		var datos: Dictionary = CompaneroDialogos.CONVERSACIONES[id]
+		if datos.acto == acto and datos.momento == "inicio_acto" and not _hechas.has(id):
+			if id == "a1_inicio":
+				lista.append({"id": id, "exacta": datos.pasos.inicio.dice[0]})   # «¿Puedes verme?», de la historia
+			else:
+				lista.append({"id": id, "idea": "Lo primero que dices en el Acto %d. %s" % [acto, _idea_de(id)]})
+	return lista
+
+
+func marcar_dicho(id: String) -> void:
+	empezar(id)
+	if id == "a1_inicio":
+		primer_encuentro = true
+
+
+# La persona escribió algo (con la IA).
+func persona_escribio() -> void:
+	primer_encuentro = false
+
+
+# La IA dio la pista de ese nivel del puzle de ahora.
+func pista_dada(nivel: int) -> void:
+	var puzle := puzle_actual()
+	nivel_de_ayuda[puzle] = maxi(nivel, 0)
+	pistas_vistas[puzle] = true
+	_registrar_ayuda(puzle)
+
+
+func recordar(marca: String) -> void:
+	if marca in MARCAS_DE_LA_IA:
+		marcas[marca] = true
+
+
+# Lo que pasa ahora, para el servidor. Va aparte de lo que escribe la persona.
+func estado_para_ia() -> Dictionary:
+	var estado := _estado()
+	var puzle := puzle_actual()
+	var resueltos: Array = []
+	var golpes := get_tree().get_first_node_in_group("golpes")
+	var cortados := get_tree().get_first_node_in_group("mensajes_cortados")
+	if estado:
+		for paso: Dictionary in estado.historial:
+			if estado.puzle_esta_resuelto(paso.puzle) and not resueltos.any(func(r): return r.puzle == paso.puzle):
+				resueltos.append({"puzle": paso.puzle, "camino": _camino_de(paso.puzle)})
+	var recientes: Array = []
+	for suceso: Dictionary in sucesos:
+		if reloj - suceso.en <= SUCESOS_VENCEN:
+			recientes.append(suceso.id)
+	var lista: Array = []
+	for pista: String in (_pistas(puzle) if puzle != "" else []):
+		lista.append({"texto": pista, "exacta": pista in CompaneroDialogos.DE_LA_HISTORIA})
+	return {
+		"acto": estado.acto if estado else 1,
+		"cuarto": golpes.cuarto_de_la_persona() if golpes else "",
+		"lucidez": int(estado.lucidez) if estado else 0,
+		"puzle": puzle,
+		"resueltos": resueltos,
+		"segundos_sin_avanzar": int(sin_avanzar),
+		"niebla": estado.niebla_activa() if estado else false,
+		"sucesos": recientes,
+		"marcas": marcas.keys(),
+		"mensajes_cortados": cortados.llegados if cortados else 0,
+		"primer_encuentro": primer_encuentro,
+		"pistas": {"lista": lista, "nivel": nivel_de_ayuda.get(puzle, 0), "ya_vista": pistas_vistas.has(puzle)},
+	}
+
+
+# Lo que dice la conversación escrita de ese momento, como idea para la IA.
+func _idea_de(id: String) -> String:
+	var dice: Array = CompaneroDialogos.CONVERSACIONES[id].pasos.inicio.dice
+	return "Dilo con tus palabras; la idea: «%s»" % " ".join(dice)
 
 
 # La conversación con la que empieza el chat al abrirlo.
@@ -233,7 +356,7 @@ func puzle_actual() -> String:
 func datos_guardado() -> Dictionary:
 	return {"marcas": marcas.duplicate(), "actitudes": actitudes.duplicate(),
 			"nivel_de_ayuda": nivel_de_ayuda.duplicate(), "hechas": _hechas.keys(),
-			"recuerdos_dichos": _recuerdos_dichos.keys()}
+			"recuerdos_dichos": _recuerdos_dichos.keys(), "pistas_vistas": pistas_vistas.keys()}
 
 
 func restaurar(datos: Dictionary) -> void:
@@ -254,6 +377,10 @@ func restaurar(datos: Dictionary) -> void:
 	_recuerdos_dichos.clear()
 	for puzle in datos.get("recuerdos_dichos", []):
 		_recuerdos_dichos[str(puzle)] = true
+	pistas_vistas.clear()
+	if datos.get("pistas_vistas") is Array:
+		for puzle in datos.pistas_vistas:
+			pistas_vistas[str(puzle)] = true
 
 
 func _saludo_del_menu() -> String:

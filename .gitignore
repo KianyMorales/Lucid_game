@@ -19,3 +19,8 @@ desktop.ini
 # Claves y configuracion local: nunca se suben
 .env
 *.key
+
+# Servidor del Compañero (Cloudflare Workers): claves locales y lo que se instala
+.dev.vars
+node_modules/
+.wrangler/

@@ -1,0 +1,17 @@
+// La configuración del Worker del Compañero (Cloudflare).
+// La clave NO va aquí: es el secreto ANTHROPIC_API_KEY, que se pone en el panel
+// de Cloudflare (ver LEEME.md).
+{
+  "name": "lucid-companero",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  // companero.md se lee como texto
+  "rules": [{ "type": "Text", "globs": ["**/*.md"], "fallthrough": true }],
+  // el Contador de los límites (un Durable Object con SQLite: entra en el plan gratis)
+  "durable_objects": {
+    "bindings": [{ "name": "CONTADOR", "class_name": "Contador" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Contador"] }],
+  "observability": { "enabled": true }
+}

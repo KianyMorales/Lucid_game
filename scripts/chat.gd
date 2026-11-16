@@ -18,9 +18,36 @@ extends CanvasLayer
 # - Esc cierra.
 # - Telemetría: qué conversación salió, qué opción se eligió (con su actitud) y
 #   cuánto tardó la persona en elegir. Son frases del equipo: nada personal.
+#
+# Con la IA (16/11/2026): si hay internet y el servidor del Compañero responde
+# (servidor/, en Cloudflare; companero_ia.gd habla con él), la persona escribe libre
+# en un cuadro (hasta 300 letras, Enter para enviar) y el Compañero responde con
+# Claude. El «escribiendo…» dura lo que tarda de verdad.
+# - Al abrir, lo pendiente (companero_respuestas.gd: pendientes_para_ia): las
+#   frases de la historia van tal cual; lo demás lo dice la IA.
+# - Si la persona real podría estar mal, aparece una tarjeta con las líneas de
+#   ayuda (recursos_ayuda.gd).
+# - Si tarda más de 10 segundos: «Dame un momento...» y se intenta otra vez. Si
+#   vuelve a fallar (o no hay servidor), el Compañero sigue con los diálogos
+#   escritos de siempre, con opciones.
+# - Lo que escribe la persona NO va a la telemetría (solo cuántas letras).
+# - La fila: los mensajes que llegan solos (los cortados del Acto II y los de la
+#   historia: los golpes, el celular, el momento 2) no interrumpen una
+#   conversación. Esperan a que se cierre el chat o a que pasen 20 segundos sin
+#   escribir, y llegan en orden, con unos segundos entre uno y otro.
 
 signal mensaje_agregado(de: String, texto: String)
 signal cerrado
+
+const SIN_ESCRIBIR_PARA_LA_FILA := 20.0   # segundos sin escribir: llega lo de la fila
+const ENTRE_MENSAJES_DE_LA_FILA := 3.0
+const LARGO_MAXIMO := 300                 # letras por mensaje de la persona
+const UN_MOMENTO := "Dame un momento..."
+const AYUDA_IA := "Enter: enviar · Esc: cerrar"
+const ESCRIBE_AQUI := "Escríbele al Compañero…"
+# la tarjeta de las líneas de ayuda (BORRADOR, 16/11/2026)
+const TITULO_AYUDA := "Si estás pasando por un momento difícil, no tienes que pasarlo sin compañía:"
+const TARJETA_CADA := 6                   # no se repite antes de 6 mensajes
 
 # - abrir_para_leer(): solo para leer el hilo, sin opciones ni mensajes nuevos.
 #   Lo usa la contraseña del celular (puzle_6.gd, botón «Ver el chat»): frente al
@@ -56,6 +83,19 @@ var ayuda: Label
 var boton_volver: Button
 var respuestas: Node
 
+var ia: Node                             # companero_ia.gd
+var modo_ia := false                     # la persona escribe libre y responde la IA
+var esperando := false                   # esperando la respuesta del servidor
+var fila: Array[Dictionary] = []         # los mensajes que esperan a que termine la conversación
+var caja_escribir: HBoxContainer
+var entrada: LineEdit
+var boton_enviar: Button
+var partida_id := ""                     # al azar: no dice quién es la persona
+
+var _reloj := 0.0
+var _ultima_actividad := 0.0             # cuándo se escribió algo por última vez (en _reloj)
+var _proxima_de_la_fila := 0.0
+var _ultima_tarjeta := -100              # en qué mensaje salió la última tarjeta de ayuda
 var _datos := {}                         # la conversación en curso (companero_dialogos.gd)
 var _desde := 0.0                        # desde cuándo están las opciones a la vista (segundos)
 var _tiempo_puntos := 0.0
@@ -70,6 +110,12 @@ func _ready() -> void:
 	respuestas.name = "respuestas"
 	respuestas.set_script(load("res://scripts/companero_respuestas.gd"))
 	add_child(respuestas)
+	ia = Node.new()
+	ia.name = "ia"
+	ia.set_script(load("res://scripts/companero_ia.gd"))
+	add_child(ia)
+	ia.evento.connect(_al_evento_de_la_ia)
+	partida_id = "%08x%08x" % [randi(), randi()]
 	_crear_panel()
 	# el Compañero avisa cuando la persona presiona E en su vidrio
 	await get_tree().process_frame
@@ -84,7 +130,7 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("quit"):
 		cerrar()
 		get_viewport().set_input_as_handled()
-	elif event is InputEventKey and event.pressed and not event.echo and not solo_leer:
+	elif event is InputEventKey and event.pressed and not event.echo and not solo_leer and not modo_ia:
 		var numero: int = event.keycode - KEY_1
 		if numero >= 0 and numero < caja_opciones.get_child_count():
 			elegir(numero)
@@ -92,10 +138,12 @@ func _input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	_reloj += delta
 	# al volver de la pausa, el mouse sigue libre para elegir
 	if esta_abierto and Input.mouse_mode != Input.MOUSE_MODE_VISIBLE:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	if not escribiendo:
+	_atender_la_fila()
+	if not escribiendo and not esperando:
 		return
 	_tiempo_puntos += delta
 	if _tiempo_puntos >= PUNTOS_CADA:
@@ -109,19 +157,25 @@ func _process(delta: float) -> void:
 # o el inventario bloquean al personaje. Sin pausa, fuera del recuerdo y de la
 # niebla de las voces. Con «del_todo», además sin un pensamiento sonando ni otro
 # aviso en pantalla (si se espera demasiado, quien llama lo pide sin eso).
-func persona_libre(del_todo := true) -> bool:
-	if esta_abierto or get_tree().paused:
+# Con «chat_cuenta» en false (los mensajes cortados), el chat abierto no
+# impide: el mensaje espera en la fila hasta que termine la conversación.
+func persona_libre(del_todo := true, chat_cuenta := true) -> bool:
+	if get_tree().paused:
 		return false
-	var jugador := get_tree().get_first_node_in_group("jugador")
-	if jugador == null or jugador.bloqueado:
-		return false
+	if esta_abierto:
+		if chat_cuenta or solo_leer:
+			return false
+	else:
+		var jugador := get_tree().get_first_node_in_group("jugador")
+		if jugador == null or jugador.bloqueado:
+			return false
 	var recuerdo := get_tree().get_first_node_in_group("recuerdo")
 	if recuerdo and recuerdo.get("activo"):
 		return false
 	var estado := get_node_or_null("/root/GameState")
 	if estado and estado.niebla_activa():
 		return false
-	if not del_todo:
+	if not del_todo or esta_abierto:
 		return true
 	var pensamientos := get_tree().get_first_node_in_group("pensamientos")
 	if pensamientos and pensamientos.sonando() > 0:
@@ -140,11 +194,20 @@ func abrir() -> void:
 		jugador.bloqueado = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_desde = _ahora()
+	_ultima_actividad = _reloj
 	_bajar_al_final()
 	_registrar("chat", {"abierto": true, "mensajes_en_el_hilo": mensajes.size()})
 	if not _cortados_sin_leer.is_empty():
 		_registrar("mensajes_cortados_leidos", {"numeros": _cortados_sin_leer.duplicate()})
 		_cortados_sin_leer.clear()
+	# con el servidor encendido, la persona escribe libre (y se vuelve a
+	# preguntar si sigue encendido, para la próxima vez)
+	modo_ia = ia.disponible
+	ia.comprobar()
+	_poner_modo()
+	if modo_ia:
+		_abrir_con_ia()
+		return
 	# si no hay una conversación a medias, empieza la que toca. Si quedó el menú
 	# esperando y ahora hay algo que decir (un recuerdo, la niebla...), eso va primero.
 	var toca: String = respuestas.siguiente()
@@ -163,6 +226,7 @@ func abrir_para_leer() -> void:
 	solo_leer = true
 	layer = 9                                # encima de la contraseña (8)
 	caja_opciones.visible = false
+	caja_escribir.visible = false
 	ayuda.text = "Esc: volver"
 	boton_volver.visible = true
 	panel.visible = true
@@ -176,11 +240,11 @@ func cerrar() -> void:
 		return
 	esta_abierto = false
 	panel.visible = false
+	entrada.release_focus()
 	if solo_leer:
 		solo_leer = false
 		layer = 8
-		caja_opciones.visible = true
-		ayuda.text = AYUDA
+		_poner_modo()
 		boton_volver.visible = false
 		cerrado.emit()
 		return
@@ -213,6 +277,7 @@ func elegir(numero: int) -> void:
 	_registrar("opcion_elegida", {"conversacion": conversacion, "paso": paso, "opcion": numero,
 			"actitud": opcion.actitud, "segundos_para_elegir": snappedf(_ahora() - _desde, 0.1)})
 	respuestas.anotar(opcion)
+	_ultima_actividad = _reloj
 	_mostrar_opciones([])
 	_agregar("persona", opcion.texto)
 	if opcion.has("empieza"):
@@ -256,8 +321,15 @@ func _escribir(texto: String) -> void:
 
 # Un mensaje suelto del Compañero, fuera de una conversación (por ejemplo, después
 # de los golpes en la puerta, golpes.gd). Llega aunque el chat esté cerrado: un
-# aviso dice que hay un mensaje nuevo.
+# aviso dice que hay un mensaje nuevo. Con una conversación abierta, espera en la fila.
 func recibir(texto: String) -> void:
+	if _en_conversacion():
+		fila.append({"texto": texto})
+		return
+	await _recibir_ya(texto)
+
+
+func _recibir_ya(texto: String) -> void:
 	await _escribir(texto)
 	_registrar("mensaje_companero", {"texto": texto, "chat_abierto": esta_abierto, "acto": _acto()})
 	var interfaz := get_tree().get_first_node_in_group("interfaz")
@@ -269,6 +341,13 @@ func recibir(texto: String) -> void:
 # chat esté cerrado. El «escribiendo…» se corta y vuelve, como una señal que falla,
 # y la burbuja tiene un borde de estática. de_golpe: sin espera (al empezar el Acto III).
 func recibir_cortado(texto: String, numero: int, de_golpe := false) -> void:
+	if _en_conversacion():
+		fila.append({"texto": texto, "numero": numero, "de_golpe": de_golpe})
+		return
+	await _recibir_cortado_ya(texto, numero, de_golpe)
+
+
+func _recibir_cortado_ya(texto: String, numero: int, de_golpe: bool) -> void:
 	while escribiendo:
 		await get_tree().process_frame
 	if not de_golpe:
@@ -292,6 +371,156 @@ func poner_cortado(texto: String, numero: int) -> void:
 	mensajes.append({"de": "companero", "texto": texto, "cortado": numero})
 	lista.add_child(_burbuja("companero", texto, true))
 	_bajar_al_final()
+
+
+# ------------------------------------------------------------------
+# la fila
+# ------------------------------------------------------------------
+
+# ¿Hay una conversación con el Compañero en este momento?
+func _en_conversacion() -> bool:
+	return esta_abierto and not solo_leer
+
+
+func _atender_la_fila() -> void:
+	if fila.is_empty() or _reloj < _proxima_de_la_fila or escribiendo or esperando:
+		return
+	if esta_abierto and (solo_leer or _reloj - _ultima_actividad < SIN_ESCRIBIR_PARA_LA_FILA):
+		return
+	var item: Dictionary = fila.pop_front()
+	_proxima_de_la_fila = _reloj + ENTRE_MENSAJES_DE_LA_FILA
+	if item.has("numero"):
+		_recibir_cortado_ya(item.texto, item.numero, item.de_golpe)
+	else:
+		_recibir_ya(item.texto)
+
+
+# ------------------------------------------------------------------
+# con la IA
+# ------------------------------------------------------------------
+
+func _poner_modo() -> void:
+	caja_escribir.visible = modo_ia and not solo_leer
+	caja_opciones.visible = not modo_ia and not solo_leer
+	if not solo_leer:
+		ayuda.text = AYUDA_IA if modo_ia else AYUDA
+
+
+# Al abrir con la IA: una conversación escrita a medias se deja; lo pendiente
+# va primero (las frases de la historia tal cual; lo demás, la IA).
+func _abrir_con_ia() -> void:
+	if conversacion != "":
+		conversacion = ""
+		_datos = {}
+		_mostrar_opciones([])
+	entrada.grab_focus()
+	if escribiendo or esperando:
+		return
+	var ideas: Array[Dictionary] = []
+	for pendiente: Dictionary in respuestas.pendientes_para_ia():
+		if pendiente.has("exacta"):
+			respuestas.marcar_dicho(pendiente.id)
+			await _escribir(pendiente.exacta)
+		else:
+			ideas.append(pendiente)
+	if ideas.is_empty() or not modo_ia:
+		return
+	if await _pedir("", ideas, _conversacion_para_ia()) == "ok":
+		for pendiente: Dictionary in ideas:
+			respuestas.marcar_dicho(pendiente.id)
+
+
+# La persona envía lo que escribió.
+func enviar() -> void:
+	if not modo_ia or esperando or escribiendo or solo_leer:
+		return
+	var texto := entrada.text.strip_edges().left(LARGO_MAXIMO)
+	if texto == "":
+		return
+	entrada.text = ""
+	var conversacion_antes := _conversacion_para_ia()
+	_agregar("persona", texto)
+	_ultima_actividad = _reloj
+	_registrar("mensaje_persona", {"letras": texto.length(), "acto": _acto()})   # nunca el texto
+	var inicio := _ahora()
+	var resultado := await _pedir(texto, [], conversacion_antes)
+	respuestas.persona_escribio()   # después: el servidor tenía que saber que era la primera respuesta
+	_registrar("respuesta_companero", {"ok": resultado == "ok", "segundos": snappedf(_ahora() - inicio, 0.1)})
+
+
+# Le pide al servidor que responda. Si tarda demasiado, «Dame un momento...» y
+# otra vez; si vuelve a fallar, los diálogos de siempre.
+func _pedir(mensaje: String, ideas: Array[Dictionary], conversacion_antes: Array) -> String:
+	esperando = true
+	_puntos = 0
+	_tiempo_puntos = 0.0
+	aviso_escribiendo.text = "escribiendo."
+	aviso_escribiendo.visible = true
+	_bajar_al_final()
+	var estado: Dictionary = respuestas.estado_para_ia()
+	estado["pendientes"] = ideas.map(func(pendiente): return {"idea": pendiente.idea})
+	var datos := {"partida": partida_id, "mensaje": mensaje, "conversacion": conversacion_antes, "estado": estado}
+	var resultado: String = await ia.hablar(datos)
+	if resultado == "tarde":
+		_agregar("companero", UN_MOMENTO)
+		resultado = await ia.hablar(datos)
+	esperando = false
+	if not escribiendo:
+		aviso_escribiendo.visible = false
+	if resultado != "ok":
+		_pasar_a_los_dialogos()
+	return resultado
+
+
+func _al_evento_de_la_ia(dato: Dictionary) -> void:
+	_ultima_actividad = _reloj
+	match str(dato.get("tipo", "")):
+		"mensaje":
+			var texto := str(dato.get("texto", "")).strip_edges()
+			if texto != "":
+				_agregar("companero", texto)
+		"riesgo":
+			mostrar_lineas_de_ayuda()
+		"pista":
+			respuestas.pista_dada(int(dato.get("nivel", 0)))
+		"marca":
+			respuestas.recordar(str(dato.get("marca", "")))
+
+
+# Sin servidor (o si falló): el Compañero sigue con los diálogos escritos.
+func _pasar_a_los_dialogos() -> void:
+	if not modo_ia:
+		return
+	modo_ia = false
+	_poner_modo()
+	_registrar("companero_sin_ia", {"acto": _acto()})
+	if esta_abierto and not solo_leer and conversacion == "":
+		empezar(respuestas.siguiente())
+
+
+# El hilo para el servidor: sin los mensajes cortados (no se completan) ni las
+# tarjetas de ayuda.
+func _conversacion_para_ia() -> Array:
+	var lista: Array = []
+	for mensaje: Dictionary in mensajes:
+		if mensaje.de in ["companero", "persona"] and not mensaje.has("cortado"):
+			lista.append({"de": mensaje.de, "texto": mensaje.texto})
+	return lista
+
+
+# La tarjeta con las líneas de ayuda (recursos_ayuda.gd), en el hilo.
+func mostrar_lineas_de_ayuda() -> void:
+	if mensajes.size() - _ultima_tarjeta < TARJETA_CADA:
+		return
+	_ultima_tarjeta = mensajes.size()
+	var lineas: Array = []
+	for linea: Dictionary in RecursosAyuda.LINEAS:
+		lineas.append("%s: %s\n%s" % [linea.nombre, linea.numero, linea.detalle])
+	var texto := TITULO_AYUDA + "\n\n" + "\n\n".join(lineas)
+	mensajes.append({"de": "ayuda", "texto": texto})
+	lista.add_child(_tarjeta(texto))
+	_bajar_al_final()
+	_registrar("lineas_de_ayuda_mostradas", {"acto": _acto()})
 
 
 func tiempo_escribiendo(texto: String) -> float:
@@ -405,6 +634,25 @@ func _crear_panel() -> void:
 	caja_opciones = VBoxContainer.new()
 	caja_opciones.add_theme_constant_override("separation", 6)
 	columna.add_child(caja_opciones)
+	# para escribir libre (con la IA)
+	caja_escribir = HBoxContainer.new()
+	caja_escribir.add_theme_constant_override("separation", 6)
+	caja_escribir.visible = false
+	columna.add_child(caja_escribir)
+	entrada = LineEdit.new()
+	entrada.max_length = LARGO_MAXIMO
+	entrada.placeholder_text = ESCRIBE_AQUI
+	entrada.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	entrada.custom_minimum_size.y = 40
+	entrada.text_submitted.connect(func(_texto): enviar())
+	entrada.text_changed.connect(func(_texto): _ultima_actividad = _reloj)
+	caja_escribir.add_child(entrada)
+	boton_enviar = Button.new()
+	boton_enviar.text = "Enviar"
+	boton_enviar.custom_minimum_size = Vector2(80, 40)
+	boton_enviar.focus_mode = Control.FOCUS_NONE
+	boton_enviar.pressed.connect(enviar)
+	caja_escribir.add_child(boton_enviar)
 	boton_volver = Button.new()
 	boton_volver.text = "Volver"
 	boton_volver.custom_minimum_size.y = 40
@@ -417,6 +665,22 @@ func _crear_panel() -> void:
 	ayuda.add_theme_font_size_override("font_size", 12)
 	ayuda.modulate = Color(1, 1, 1, 0.6)
 	columna.add_child(ayuda)
+
+
+func _tarjeta(texto: String) -> Control:
+	var globo := PanelContainer.new()
+	globo.name = "ayuda_%d" % mensajes.size()
+	var estilo := StyleBoxFlat.new()
+	estilo.bg_color = Color(0.93, 0.93, 0.9, 0.97)
+	estilo.set_corner_radius_all(10)
+	estilo.set_content_margin_all(12)
+	globo.add_theme_stylebox_override("panel", estilo)
+	var etiqueta := Label.new()
+	etiqueta.text = texto
+	etiqueta.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	etiqueta.add_theme_color_override("font_color", Color(0.1, 0.1, 0.12))
+	globo.add_child(etiqueta)
+	return globo
 
 
 func _burbuja(de: String, texto: String, cortado := false) -> Control:

@@ -37,11 +37,15 @@ Para jugar sin abrir Godot: `exportaciones/LUCID.exe` (un solo archivo, con todo
    ```bash
    godot --headless --export-release "Windows Desktop" exportaciones/LUCID.exe
    ```
-   La configuración está en `export_presets.cfg` (deja fuera `herramientas/`, `docs/` y `blender/`).
+   La configuración está en `export_presets.cfg` (deja fuera `herramientas/`, `docs/`, `blender/` y `servidor/`).
 
 En el juego exportado la telemetría está apagada: solo se enciende si se abre con `--telemetria`. La partida y los ajustes se guardan en `%APPDATA%\Godot\app_userdata\LUCID\`.
 
 Los controles también se ven dentro del juego: «Controles», en el menú de inicio o en la pausa. Controles: **mouse** para mirar, **WASD** para caminar, **E** para usar lo que tienes enfrente, **Q** para mirar la pulsera, **Tab** para el inventario y **Esc** para pausar o salir.
+
+### El Compañero con IA
+
+El Compañero responde con Claude a través de un servidor nuestro en Cloudflare Workers (`servidor/`; cómo publicarlo: `servidor/LEEME.md`). El juego solo necesita internet: no hay que encender nada. Sin internet o sin servidor, el Compañero habla con los diálogos escritos, con opciones.
 
 ## Estructura del proyecto
 
@@ -56,6 +60,7 @@ musica/              música
 ui/                  menús, fuentes e interfaz
 herramientas/        scripts de apoyo (Blender, generar sonidos, capturas)
 blender/             archivos de trabajo de Blender (.blend); Godot no los importa
+servidor/            el servidor del Compañero con IA (Cloudflare Workers, JavaScript); la clave es un secreto de Cloudflare
 docs/                diseño del juego y capturas para este README
 ```
 
@@ -64,7 +69,7 @@ docs/                diseño del juego y capturas para este README
 - **Nombres en español**, en minúsculas y con guion bajo: `puerta_sotano.tscn`, `linterna.gd`.
 - **Un commit por cambio:** cada commit dice qué cambió y por qué. Si algo viene del campo de pruebas, el mensaje lo dice.
 - **Rama `main`:** es la versión que funciona. Para cambios grandes se usa una rama aparte y se une cuando está probada.
-- **Claves y contraseñas, nunca en el repositorio:** la clave de la API de Claude se usa desde la variable de entorno `ANTHROPIC_API_KEY`.
+- **Claves y contraseñas, nunca en el repositorio:** la clave de la API de Claude la usa solo el servidor del Compañero (`servidor/`), como secreto `ANTHROPIC_API_KEY` guardado en Cloudflare (o en `servidor/.dev.vars` para probar en la compu, que nunca se sube). El juego no la conoce.
 - **Archivos de Blender:** los `.blend` van en `blender/` y lo que usa Godot se exporta a `modelos/` como `.glb`.
 
 ## Bitácora
@@ -1152,6 +1157,26 @@ Sin inteligencia artificial (sin pagar ni conexión): con reglas. Antes, muchos 
 - **Pruebas:** `prueba_puzle_6.gd` (+1 comprobación): en las ocho frases la palabra va sin formato y la raya es gruesa, justo de su ancho y dentro de la frase.
 
   Las 31 pruebas pasan (1164 comprobaciones).
+
+### 75. El Compañero habla con IA (Claude), a través de un servidor nuestro en Cloudflare
+
+- **Qué cambia:** con internet, la persona le escribe libremente al Compañero (hasta 300 letras, Enter para enviar) y el Compañero responde con **Claude Haiku 5.5**, el modelo más económico. Las respuestas llegan en streaming: el «escribiendo…» dura lo que tarda de verdad y cada mensaje aparece apenas está completo.
+- **El servidor** (`servidor/`, un Worker de Cloudflare en JavaScript, con la librería oficial de Claude): el juego **nunca** habla directo con Claude ni conoce la clave; le escribe al Worker por HTTPS (`companero_ia.gd`). La clave es un secreto guardado en Cloudflare: no está en el código ni en GitHub, y la carpeta no va dentro del `.exe`. Cloudflare se conecta al repositorio: en cada push corre las pruebas y, si pasan, publica. El Worker arma el pedido con las instrucciones del Compañero (`servidor/companero.md`, BORRADOR, en caché), la conversación y, **aparte**, el estado del juego como mensaje de sistema, para que lo que escribe la persona no lo pueda cambiar. Cómo publicarlo: `servidor/LEEME.md`.
+- **Límites**, porque está en internet: 300 letras por mensaje, 10 mensajes por minuto por conexión, 150 por partida y 2000 al día para todo el juego (como mucho unos 0,80 dólares al día). Los lleva un contador de Cloudflare (un Durable Object, en el plan gratis). Más el límite de gasto de la cuenta de Claude.
+- **Lo que sabe el Compañero en cada mensaje** (`companero_respuestas.gd`, `estado_para_ia()`): el acto, el cuarto, la lucidez, el puzle, lo resuelto y por qué camino, cuánto lleva sin avanzar, si hay niebla, lo último que pasó (golpes, celular, recuerdo…), las pistas del puzle y en qué nivel va, y lo que recuerda (las marcas).
+- **Las pistas:** solo si la persona pide ayuda (lo decide una revisión corta y aparte). Va la del nivel que sigue, sin adelantar. Las frases de la historia («Mira lo que ya está frente a ti.», «Lee lo que no llegó.»…) van **tal cual**, sin pasar por Claude. Un filtro no deja salir soluciones (CERCA, 1203, 23…) ni las letras de los mensajes cortados.
+- **Lo que tiene que decir «sí o sí»:** «¿Puedes verme?» y los recuerdos de los puzles van tal cual; lo de la niebla, el recuerdo del comedor y el saludo de los Actos II y III los dice la IA con sus palabras, con la idea de los diálogos escritos.
+- **Si la persona real no está bien:** el Compañero responde con calma y aparece en el chat una tarjeta con el 9-1-1 y la Línea Aquí Estoy (`recursos_ayuda.gd`). Texto nuevo, BORRADOR: «Si estás pasando por un momento difícil, no tienes que pasarlo sin compañía:».
+- **La fila de mensajes** (`chat.gd`): los mensajes que llegan solos (los cortados del Acto II, y los de los golpes, el celular y el momento 2) ya no interrumpen una conversación. Esperan a que se cierre el chat o a que pasen 20 segundos sin escribir, y llegan en orden, con 3 segundos entre uno y otro. Mismos textos y mismo momento de la historia.
+- **Si algo falla:** sin internet, sin servidor o con un límite alcanzado, el Compañero sigue con los diálogos escritos de siempre, con opciones, sin mensajes de error. Si tarda más de 10 segundos: «Dame un momento...» y lo intenta una vez más.
+- **Privacidad:** lo que escribe la persona no va a la telemetría (solo cuántas letras) y el servidor no lo guarda: la conversación la manda el juego en cada mensaje. El contador solo guarda números (con un número de partida al azar) y la conexión se cuenta con un resumen que no se puede volver atrás, un minuto y en memoria. Los registros no tienen texto.
+- **Costo:** unos 0,04 centavos de dólar por mensaje; una partida completa, entre 3 y 7 centavos.
+- **La historia** (`LUCID_Historia_Soledad_v2.docx`): «el jugador responde eligiendo entre dos o tres respuestas» ahora dice «el jugador le responde escribiendo libremente, como en cualquier chat». Respaldo en `respaldos/` (`..._antes_companero_ia_20261116_0851.docx`).
+- **Diez ejemplos** de cómo tiene que hablar, para revisar: `docs/companero_ia_ejemplos.md` (BORRADOR). Con el servidor publicado, `herramientas/ejemplos_companero_ia.gd` saca los de verdad.
+- **Pruebas:** `prueba_companero_ia.gd` (nueva, 44 comprobaciones, con un servidor de mentira): el estado llega completo y aparte, las pistas, la tarjeta de ayuda, nada escrito en la telemetría, la fila, «Dame un momento...», volver a los diálogos sin servidor o con un límite, la dirección por HTTPS y que la clave no está en ningún archivo del juego. `prueba_mensajes_cortados.gd`: con el chat abierto, el mensaje espera en la fila. `servidor/prueba/companero.test.js` (20 pruebas, con un Claude de mentira: no gastan); las corre Cloudflare antes de publicar. En esta compu no hay Node.js: se corrieron en el navegador (19 de 20 pasan; la que revisa las carpetas no se puede correr ahí), y el Worker se probó igual ahí con piezas de mentira (`/salud`, `/hablar` y los tres límites).
+- **No se probó con Claude de verdad ni en Cloudflare:** falta publicar el servidor (ver `servidor/LEEME.md`) y poner su dirección en `companero_ia.gd` (`SERVIDOR`). Hasta entonces, el juego usa los diálogos escritos.
+
+  Las 32 pruebas pasan (1208 comprobaciones).
 
 ## Créditos
 

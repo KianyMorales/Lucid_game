@@ -94,11 +94,12 @@ func _probar() -> void:
 	comprobar(chat.mensajes[0].texto == "Ya _asi llego" and chat.mensajes[1].texto == "Sigo aquí, _spérame", "al abrir el chat están, en orden")
 	_dejar_libre()
 	cortados._process(cortados.SEGUNDOS_ENTRE + cortados.PACIENCIA + 1.0)
-	comprobar(cortados.llegados == 3, "con el chat abierto no llega: no interrumpe la conversación")
+	var en_el_hilo := func(): return chat.mensajes.filter(func(m): return m.has("cortado")).size()
+	comprobar(cortados.llegados == 4 and chat.fila.size() == 1 and en_el_hilo.call() == 3,
+			"con el chat abierto espera en la fila: no interrumpe la conversación")
 	chat.cerrar()
-	await _cuadros(2)
-	cortados._process(0.1)
-	comprobar(cortados.llegados == 4, "al cerrarlo, llega")
+	await _hasta(func(): return en_el_hilo.call() == 4, 8.0)
+	comprobar(en_el_hilo.call() == 4 and chat.fila.is_empty(), "al cerrarlo, llega")
 
 	print("Los que faltan, de a uno al empezar el Acto III")
 	estado.empezar_acto(3)
