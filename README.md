@@ -1191,6 +1191,14 @@ Sin inteligencia artificial (sin pagar ni conexión): con reglas. Antes, muchos 
 
   Las 32 pruebas pasan (1208 comprobaciones).
 
+### 77. El Compañero, más cuidadoso con el género y con las pistas
+
+- **Con las reglas de la entrada 76**, los ejemplos 2, 3, 5 y 7 salieron bien. Pero en el 8 dio una pista que nadie pidió (y se inventó una ventana), y en el 9 y el 10 dijo «pasarlo solo» y «resolverlo solo».
+- **Las instrucciones** (`servidor/companero.md`, BORRADOR) ahora traen ejemplos de bien y mal: si la persona no pidió ayuda, la respuesta termina en ella o en el Compañero, nunca en una sugerencia; no se inventa lugares ni cosas; en los momentos delicados se dice «no tienes que pasarlo sin compañía»; y aunque diga que no es una persona, no nombra «el juego».
+- **El servidor también lo corrige** (`sinGenero()` en `src/companero.js`), por si a Claude se le escapa: «sola» se cambia siempre por «sin compañía», y «solo» solo cuando va después de verbos como «estás», «pasarlo» o «resolverlo» («yo solo estuve cerca» y «Solo sigue caminando» quedan igual).
+- **Pruebas:** una nueva en `servidor/prueba/companero.test.js`, con los dos casos (lo que cambia y lo que no). Corridas en el navegador: 20 de 21 pasan; la que revisa las carpetas no se puede correr ahí, la corre Cloudflare antes de publicar.
+- **No se probó todavía** con Claude de verdad: le llega al servidor con el push.
+
 ## Créditos
 
 - Letra de la nota: **Caveat**, de The Caveat Project Authors, con licencia SIL Open Font License 1.1 (`ui/fuentes/caveat_licencia_OFL.txt`).

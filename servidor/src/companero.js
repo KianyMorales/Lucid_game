@@ -253,7 +253,22 @@ export function filtrar(linea) {
   if (PROHIBIDO.some((patron) => patron.test(linea))) return FILTRADO;
   const digitos = linea.replace(/\D/g, "");
   if (CODIGOS.some((codigo) => digitos.includes(codigo))) return FILTRADO;
-  return linea;
+  return sinGenero(linea);
+}
+
+// Los textos del juego no tienen género, y a veces a Claude se le escapa
+// "solo/sola" (sobre todo en los momentos delicados). "sola" siempre tiene
+// género; "solo" solo cuando va después de estos verbos ("yo solo estuve
+// cerca" sí se puede).
+const VERBOS_SOLO = "(?:estás|estas|estar|estés|quedarte|quedas|sentirte|te sientes|pasar|pasarlo|pasarla|"
+  + "resolver|resolverlo|resolverla|enfrentar|enfrentarlo|vivir|vivirlo|cargar|cargarlo|llevar|llevarlo|hacerlo)";
+const SOLO_CON_VERBO = new RegExp(`\\b${VERBOS_SOLO}\\s+(?:solit[oa]s?|sol[oa]s?)(?![\\p{L}])`, "giu");
+const SOLA = /(?<![\p{L}])(?:solitas?|solas?)(?![\p{L}])/giu;
+
+export function sinGenero(linea) {
+  return linea
+    .replace(SOLO_CON_VERBO, (frase) => frase.replace(/\s+\S+$/u, " sin compañía"))
+    .replace(SOLA, "sin compañía");
 }
 
 // Todo el trabajo de un mensaje. enviar(evento) manda una línea al juego.

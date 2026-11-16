@@ -170,6 +170,20 @@ test("recuerda la marca", async () => {
   assert.ok(eventos.some((e) => e.tipo === "marca" && e.marca === "pidio_paz"));
 });
 
+test("sin «solo/sola» con género", () => {
+  const cambios = [
+    ["No tienes que pasarlo solo.", "No tienes que pasarlo sin compañía."],
+    ["no tienes que resolverlo solo", "no tienes que resolverlo sin compañía"],
+    ["No estás sola.", "No estás sin compañía."],
+    ["Te sientes solo a veces.", "Te sientes sin compañía a veces."],
+    ["Una casa sola.", "Una casa sin compañía."],
+  ];
+  for (const [antes, despues] of cambios) assert.equal(filtrar(antes), despues);
+  for (const igual of ["Yo solo estuve cerca.", "Solo sigue caminando.", "Es solo un momento.", "Me alegra que sigas aquí.", "La consola está apagada."]) {
+    assert.equal(filtrar(igual), igual);
+  }
+});
+
 test("el filtro no deja salir soluciones", async () => {
   for (const malo of ["La clave es CERCA.", "Es c, e, r, c, a", "Prueba 1203", "Son 23 platos", "Veintitrés días",
     "El 12 de marzo", "1 2 0 3", "Pon 3158", "las letras que faltan dicen algo"]) {
