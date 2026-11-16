@@ -31,19 +31,19 @@ No hay que instalar nada en la compu: todo se hace en el navegador.
 3. **Conectar GitHub.** En Cloudflare: «Workers & Pages» → «Create» →
    «Import a repository» (o «Connect to Git») → GitHub. Dale permiso solo al
    repositorio `Lucid_game`. Después, en la configuración:
-   - **Project name:** `lucid-companero` (tiene que ser este nombre).
+   - **Project name:** `lucid-game` (tiene que ser el mismo de `wrangler.jsonc`).
    - **Root directory** (o «Path»): `servidor`
    - **Build command:** `npm install && npm test`
    - **Deploy command:** `npx wrangler deploy`
 
    Toca «Deploy». Cloudflare instala lo necesario, corre las pruebas y, si
    pasan, publica. Si una prueba falla, no publica.
-4. **La clave como secreto.** En el Worker `lucid-companero`: «Settings» →
-   «Variables and Secrets» → «Add». Tipo **Secret**, nombre
-   `ANTHROPIC_API_KEY`, y como valor pega la clave del paso 1. Guarda (si lo
-   pide, «Deploy»).
+4. **La clave como secreto.** En el Worker `lucid-game`: «Settings» →
+   «Runtime variables and secrets» (no la de «Build») → «Add variable». Key
+   `ANTHROPIC_API_KEY`, marca **Secret** y en «Value» pega la clave del paso 1.
+   Toca «Add variable and deploy».
 5. **La dirección.** Arriba en el Worker aparece su dirección, algo como
-   `https://lucid-companero.tu-nombre.workers.dev`. Ábrela en el navegador
+   `https://lucid-game.tu-nombre.workers.dev`. Ábrela en el navegador
    agregando `/salud` al final: tiene que decir `{"ok":true}`.
 6. **Pásale esa dirección a Claude Code** para ponerla en el juego
    (`scripts/companero_ia.gd`, `SERVIDOR`) y exportar un `.exe` nuevo.
@@ -75,7 +75,7 @@ registros de Cloudflare solo se ve cuánto tardó cada respuesta, nunca el texto
 Con el servidor publicado, en la carpeta del juego:
 
 ```
-godot --headless --path . --script res://herramientas/ejemplos_companero_ia.gd -- https://lucid-companero.tu-nombre.workers.dev
+godot --headless --path . --script res://herramientas/ejemplos_companero_ia.gd -- https://lucid-game.tu-nombre.workers.dev
 ```
 
 Saca las respuestas de Claude para los ejemplos de `docs/companero_ia_ejemplos.md`

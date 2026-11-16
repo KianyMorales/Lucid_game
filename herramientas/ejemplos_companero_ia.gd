@@ -3,7 +3,7 @@ extends SceneTree
 # Saca de Claude (de verdad, por el servidor publicado) las respuestas para los
 # 10 ejemplos de docs/companero_ia_ejemplos.md, para compararlas con lo esperado.
 # Gasta menos de un centavo de dólar.
-#   godot --headless --path . --script res://herramientas/ejemplos_companero_ia.gd -- https://lucid-companero.tu-nombre.workers.dev
+#   godot --headless --path . --script res://herramientas/ejemplos_companero_ia.gd -- https://lucid-game.tu-nombre.workers.dev
 
 const PISTAS_PUERTA := [
 	{"texto": "Mira lo que ya está frente a ti.", "exacta": true},

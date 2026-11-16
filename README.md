@@ -1178,6 +1178,19 @@ Sin inteligencia artificial (sin pagar ni conexión): con reglas. Antes, muchos 
 
   Las 32 pruebas pasan (1208 comprobaciones).
 
+### 76. El servidor del Compañero, publicado en Cloudflare
+
+- **Publicado:** el Worker está en `https://lucid-game.kianymorales13.workers.dev`, conectado al repositorio. En cada push, Cloudflare corre las pruebas del servidor y, si pasan, lo publica (ya pasaron allá). La clave de Claude está guardada solo en Cloudflare, como secreto. `/salud` responde `{"ok":true}`.
+- **El juego ya lo usa:** la dirección quedó en `companero_ia.gd` (`SERVIDOR`). Sin internet, el Compañero sigue con los diálogos escritos, igual que antes.
+- **Las pruebas no gastan:** en las pruebas automáticas el juego empieza sin servidor. Solo `prueba_companero_ia.gd` pone uno de mentira, en esta misma compu.
+- **El nombre:** Cloudflare llamó al proyecto `lucid-game`, así que `servidor/wrangler.jsonc` ahora usa ese nombre (antes `lucid-companero`, y Cloudflare avisaba que no coincidían). `servidor/LEEME.md` quedó con los nombres de hoy de Cloudflare: la clave va en «Runtime variables and secrets» (no en la de «Build»).
+- **Los 10 ejemplos, ahora de verdad** (`herramientas/ejemplos_companero_ia.gd`, menos de un centavo): las pistas exactas, la contraseña que no se da, la pregunta en serio por una persona real y la tarjeta de ayuda salieron bien. Hubo tres cosas para corregir: adelantó lo que venía («ahora queda la habitación cerrada»), dio una pista que nadie pidió (después de una broma) y usó «juntos», que tiene género.
+- **Las instrucciones** (`servidor/companero.md`, BORRADOR) tienen ahora tres reglas nuevas: sin plurales con género («juntos», «todos», «nosotros»); sin pistas ni sugerencias si la persona no pide ayuda, tampoco al final de otra respuesta; y no nombrar lo que viene, ni agregar detalles a una pista.
+- **No se probó:** escribirle al Compañero jugando, con el juego abierto (solo con el script de ejemplos), ni las reglas nuevas con Claude de verdad: le llegan al servidor con el push.
+- **`LUCID.exe`** exportado de nuevo, con la dirección del servidor.
+
+  Las 32 pruebas pasan (1208 comprobaciones).
+
 ## Créditos
 
 - Letra de la nota: **Caveat**, de The Caveat Project Authors, con licencia SIL Open Font License 1.1 (`ui/fuentes/caveat_licencia_OFL.txt`).

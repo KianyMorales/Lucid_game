@@ -20,9 +20,9 @@ extends Node
 
 signal evento(datos: Dictionary)
 
-# La dirección del Worker, cuando esté publicado (ver servidor/LEEME.md). Vacía:
+# La dirección del Worker publicado en Cloudflare (ver servidor/LEEME.md). Vacía:
 # no hay servidor y el Compañero usa los diálogos escritos.
-const SERVIDOR := ""
+const SERVIDOR := "https://lucid-game.kianymorales13.workers.dev"
 const ESPERA_MAXIMA := 10.0      # segundos sin que llegue nada
 const ESPERA_SALUD := 4.0
 
@@ -34,8 +34,10 @@ var comprobando := false
 
 func _ready() -> void:
 	# en las pruebas automáticas (herramientas/prueba_*.gd) no se busca el
-	# servidor solo: así no cambian si está encendido; la prueba de la IA lo pide
+	# servidor solo ni se usa el de verdad: así no cambian ni gastan; la prueba
+	# de la IA pone el suyo (uno falso, en esta misma compu)
 	if get_tree().get_script() != null:
+		servidor = ""
 		return
 	comprobar()
 

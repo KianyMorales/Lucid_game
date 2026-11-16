@@ -2,7 +2,7 @@
 // La clave NO va aquí: es el secreto ANTHROPIC_API_KEY, que se pone en el panel
 // de Cloudflare (ver LEEME.md).
 {
-  "name": "lucid-companero",
+  "name": "lucid-game",
   "main": "src/index.js",
   "compatibility_date": "2026-11-01",
   "workers_dev": true,
