@@ -1,0 +1,812 @@
+<title>LUCID, paso a paso</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Sora:wght@300;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Un relato que se recorre hacia abajo: el blanco frío del hospital arriba, el tibio del apartamento al final; el celeste es el Compañero. */
+:root {
+  --hospital: #f3f6f8;      /* el fondo: blanco frío */
+  --hoja: #ffffff;
+  --tinta: #1e2a31;
+  --tenue: #5b6a72;
+  --linea: #d3dde2;
+  --companero: #2b88b8;     /* el holograma */
+  --casa: #a8643a;          /* la madera, el papel tapiz */
+  --casa-suave: #f5ebe2;
+  --voces: #8a5a9e;         /* las voces */
+  --voces-confunden: #c0504a;
+  --nuevo: #2b88b8;
+  --f-titulo: "Sora", "Segoe UI", system-ui, sans-serif;
+  --f-texto: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --f-dato: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --hospital: #11181c; --hoja: #172127; --tinta: #e4ecef; --tenue: #95a5ad; --linea: #2c3a41;
+    --companero: #6cc2ea; --casa: #e0a172; --casa-suave: #2a211b; --voces: #c39ad6; --voces-confunden: #ef7f78; --nuevo: #6cc2ea;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --hospital: #11181c; --hoja: #172127; --tinta: #e4ecef; --tenue: #95a5ad; --linea: #2c3a41;
+  --companero: #6cc2ea; --casa: #e0a172; --casa-suave: #2a211b; --voces: #c39ad6; --voces-confunden: #ef7f78; --nuevo: #6cc2ea;
+  color-scheme: dark;
+}
+
+body { background: var(--hospital); color: var(--tinta); font-family: var(--f-texto); font-size: 17px; line-height: 1.6; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--hoja); }
+.ancho { max-width: 1080px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3, h4 { font-family: var(--f-titulo); text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(40px, 7vw, 76px); font-weight: 300; letter-spacing: 0.06em; line-height: 1; }
+h2 { font-size: clamp(28px, 4vw, 40px); font-weight: 500; line-height: 1.15; }
+h3 { font-size: 21px; font-weight: 500; line-height: 1.3; }
+h4 { font-size: 17px; font-weight: 700; }
+p { margin: 0; max-width: 68ch; }
+a { color: var(--companero); }
+.dato { font-family: var(--f-dato); font-size: 13px; letter-spacing: 0.04em; color: var(--tenue); font-variant-numeric: tabular-nums; }
+.resumen { font-size: 20px; color: var(--tenue); max-width: 60ch; }
+.confirmar { display: inline-block; font-family: var(--f-dato); font-size: 12px; padding: 1px 7px; border-radius: 4px; border: 1px dashed var(--voces-confunden); color: var(--voces-confunden); white-space: nowrap; }
+
+/* la barra de arriba */
+nav.indice { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: color-mix(in srgb, var(--hoja) 92%, transparent); backdrop-filter: blur(6px); border-bottom: 1px solid var(--linea); }
+nav.indice .ancho { display: flex; gap: 6px 18px; align-items: center; overflow-x: auto; padding-block: 10px; scrollbar-width: none; }
+nav.indice a { font-family: var(--f-titulo); font-size: 14px; color: var(--tenue); text-decoration: none; white-space: nowrap; padding: 4px 0; border-bottom: 2px solid transparent; }
+nav.indice a.aqui { color: var(--tinta); border-bottom-color: var(--companero); }
+nav.indice .marca { font-family: var(--f-titulo); letter-spacing: 0.2em; font-weight: 700; color: var(--tinta); margin-right: 6px; }
+nav.indice .teclas { margin-left: auto; white-space: nowrap; }
+
+section.parte { padding-block: 72px; border-bottom: 1px solid var(--linea); scroll-margin-top: 48px; }
+section.parte > .ancho { display: grid; gap: 28px; }
+.encabezado { display: grid; gap: 12px; }
+.numero { font-family: var(--f-dato); font-size: 13px; color: var(--companero); letter-spacing: 0.12em; text-transform: uppercase; }
+
+/* portada */
+.portada { padding-block: 80px 64px; background: linear-gradient(180deg, var(--hoja), var(--hospital)); border-bottom: 1px solid var(--linea); }
+.portada .ancho { display: grid; gap: 22px; }
+.portada .bajada { font-size: 22px; max-width: 46ch; }
+.cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 8px; }
+.cifra { border-top: 2px solid var(--companero); padding-top: 8px; }
+.cifra b { display: block; font-family: var(--f-titulo); font-size: 30px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.cifra span { color: var(--tenue); font-size: 15px; }
+
+.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
+.dos > * { min-width: 0; }
+@media (max-width: 820px) { .dos { grid-template-columns: 1fr; } }
+.lista { margin: 0; padding-left: 20px; display: grid; gap: 8px; max-width: 68ch; }
+
+figure { margin: 0; display: grid; gap: 8px; min-width: 0; }
+figure img { width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--linea); display: block; aspect-ratio: 16 / 9; object-fit: cover; background: var(--linea); }
+figcaption { font-size: 14px; color: var(--tenue); }
+.galeria { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+.evolucion { display: grid; gap: 16px; padding-top: 8px; }
+.serie { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; counter-reset: paso; }
+.serie figure { position: relative; }
+.serie figure::before { counter-increment: paso; content: counter(paso); position: absolute; top: 8px; left: 8px; z-index: 1; font-family: var(--f-dato); font-size: 12px; min-width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: var(--companero); color: var(--hoja); }
+.serie img[src$=".png"] { object-fit: contain; background: var(--hoja); }
+svg.mini { width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 8px; border: 1px solid var(--linea); background: var(--hoja); display: block; }
+svg.mini text { font-family: var(--f-texto); fill: var(--tenue); }
+
+.caja { background: var(--hoja); border: 1px solid var(--linea); border-radius: 10px; padding: 18px 20px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.caja.casa { background: var(--casa-suave); border-color: color-mix(in srgb, var(--casa) 35%, var(--linea)); }
+
+/* la línea de tiempo de la historia */
+.dibujo { background: var(--hoja); border: 1px solid var(--linea); border-radius: 10px; padding: 16px; overflow-x: auto; }
+.dibujo svg { display: block; width: 100%; height: auto; min-width: 720px; }
+.dibujo.angosto svg { min-width: 0; }
+.dibujo text { font-family: var(--f-texto); fill: var(--tinta); }
+.dibujo .t-tenue { fill: var(--tenue); }
+.dibujo .t-dato { font-family: var(--f-dato); fill: var(--tenue); }
+
+/* los puzles */
+.puzles { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.puzle h4 { display: flex; gap: 10px; align-items: baseline; }
+.puzle h4 .n { font-family: var(--f-dato); font-weight: 500; color: var(--companero); }
+.camino { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; font-size: 15px; }
+.camino .quien { font-family: var(--f-dato); font-size: 12px; padding-top: 3px; white-space: nowrap; }
+.quien.c { color: var(--companero); }
+.quien.v { color: var(--voces); }
+.quien.x { color: var(--voces-confunden); }
+
+/* las teclas */
+.teclas-lista { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+.tecla { display: flex; gap: 10px; align-items: center; }
+kbd { font-family: var(--f-dato); font-size: 13px; min-width: 30px; text-align: center; padding: 3px 8px; border: 1px solid var(--linea); border-bottom-width: 3px; border-radius: 6px; background: var(--hoja); color: var(--tinta); }
+
+/* la construcción */
+.etapas { display: grid; gap: 22px; }
+.etapa { display: grid; grid-template-columns: 170px 1fr; gap: 20px; padding-top: 22px; border-top: 1px solid var(--linea); }
+.etapa:first-child { border-top: 0; padding-top: 0; }
+@media (max-width: 720px) { .etapa { grid-template-columns: 1fr; gap: 10px; } }
+.etapa .cuando { display: grid; gap: 4px; align-content: start; }
+.etapa .cuando b { font-family: var(--f-titulo); font-size: 18px; font-weight: 500; }
+.etapa .cuerpo { display: grid; gap: 12px; min-width: 0; }
+.cuatro { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.cuatro .caja h4 { font-family: var(--f-dato); font-weight: 500; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--tenue); }
+.cuatro .caja p, .cuatro .caja li { font-size: 15px; }
+.cuatro ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+
+.ciclo { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ciclo span { background: var(--hoja); border: 1px solid var(--linea); border-radius: 999px; padding: 6px 14px; font-size: 15px; }
+.ciclo i { color: var(--tenue); font-style: normal; }
+
+/* decisiones */
+.decisiones { display: grid; gap: 0; }
+.decision { display: grid; grid-template-columns: 120px 1fr; gap: 18px; padding-block: 14px; border-top: 1px solid var(--linea); }
+@media (max-width: 620px) { .decision { grid-template-columns: 1fr; gap: 4px; } }
+.decision p + p { color: var(--tenue); font-size: 15px; }
+
+/* glosario */
+dl.glosario { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px 28px; margin: 0; }
+dl.glosario div { min-width: 0; }
+dl.glosario dt { font-family: var(--f-titulo); font-weight: 500; }
+dl.glosario dd { margin: 2px 0 0; color: var(--tenue); font-size: 15px; }
+
+.pie { padding-block: 40px 60px; color: var(--tenue); font-size: 14px; }
+:focus-visible { outline: 2px solid var(--companero); outline-offset: 3px; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+
+<nav class="indice" aria-label="Partes de la presentación">
+  <div class="ancho">
+    <span class="marca">LUCID</span>
+    <a href="#que-es">Qué es</a>
+    <a href="#historia">La historia</a>
+    <a href="#como-se-juega">Cómo se juega</a>
+    <a href="#construccion">Cómo se construyó</a>
+    <a href="#decisiones">Decisiones</a>
+    <a href="#hoy">Dónde está hoy</a>
+    <a href="#glosario">Glosario</a>
+    <span class="teclas dato">← → para presentar</span>
+  </div>
+</nav>
+
+<header class="portada" id="inicio">
+  <div class="ancho">
+    <span class="dato">Juego en primera persona · Godot 4.7 y Blender · del 21 de octubre al 11 de noviembre de 2026</span>
+    <h1>LUCID</h1>
+    <p class="bajada">Un juego sobre la soledad extrema y la salud mental. Esta presentación cuenta de qué trata, cómo se juega y cómo se construyó, paso a paso, hasta lo que es hoy.</p>
+    <div class="cifras">
+      <div class="cifra"><b>3</b><span>actos</span></div>
+      <div class="cifra"><b>6</b><span>puzles, cada uno con varios caminos</span></div>
+      <div class="cifra"><b>76</b><span>cambios guardados (commits) en 22 días</span></div>
+      <div class="cifra"><b>15 335</b><span>líneas de código del juego</span></div>
+      <div class="cifra"><b>1164</b><span>comprobaciones automáticas en 31 pruebas</span></div>
+    </div>
+  </div>
+</header>
+
+<!-- 1 · QUÉ ES -->
+<section class="parte" id="que-es">
+  <div class="ancho">
+    <div class="encabezado">
+      <span class="numero">Parte 1 · Qué es LUCID</span>
+      <h2>Una experiencia para ponerse en el lugar de alguien que dejó de salir de su casa</h2>
+      <p class="resumen">Quien juega despierta en lo que parece un hospital. Poco a poco descubre que es su propio apartamento, cerrado desde hace semanas.</p>
+    </div>
+    <div class="dos">
+      <div class="caja">
+        <h3>La idea</h3>
+        <p>LUCID es un juego en primera persona: se ve el mundo a través de los ojos del personaje. El personaje no tiene nombre, edad ni género, para que cualquier persona pueda ponerse en su lugar.</p>
+        <p>El tema es la soledad extrema y la salud mental. El juego muestra cómo la soledad cambia la forma de ver las cosas: el apartamento se ve como un hospital limpio y frío, y unas voces interiores le dicen al personaje que no salga, que no conteste, que está mejor así.</p>
+      </div>
+      <div class="caja">
+        <h3>Qué siente quien juega</h3>
+        <p>Primero, calma y extrañeza. Después, a medida que se recupera la lucidez, aparece lo que estaba escondido: la humedad, los platos sin lavar, las cartas sin abrir, las llamadas perdidas.</p>
+        <p>Al final, el alivio de pedir ayuda. El juego termina con una sola palabra: «...ayuda.».</p>
+      </div>
+      <div class="caja casa">
+        <h3>Lo que no es</h3>
+        <p><b>No es un juego de terror.</b> No hay sustos, violencia ni monstruos. Antes de empezar, un aviso explica de qué trata y muestra líneas de ayuda reales (9-1-1 y la Línea Aquí Estoy). Con Esc se puede pausar y salir en cualquier momento.</p>
+        <p>Tampoco es un estudio: al principio se pensó para medir respuestas de las personas, pero el 28 de octubre se decidió que fuera solo una experiencia para empatizar.</p>
+      </div>
+      <figure>
+        <img src="img/hoy_menu.jpg" alt="El menú de inicio de LUCID, con las opciones Empezar, Controles y Salir">
+        <figcaption>El menú de inicio, hoy.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- 2 · LA HISTORIA -->
+<section class="parte" id="historia">
+  <div class="ancho">
+    <div class="encabezado">
+      <span class="numero">Parte 2 · La historia completa</span>
+      <h2>Tres actos: del hospital blanco al apartamento real</h2>
+      <p class="resumen">La historia avanza en tres actos. En cada uno, el hospital se gasta un poco más y deja ver el apartamento que hay debajo.</p>
+    </div>
+
+    <div class="dos">
+      <div class="caja">
+        <h3>Los personajes</h3>
+        <p><b>El personaje</b> despierta en una cama de hospital, con una pulsera que dice «PACIENTE / Nac.: 20/06». No sabe dónde está ni cuánto tiempo durmió.</p>
+        <p><b>El Compañero</b> es una figura de luz, como un holograma, que aparece en espejos, ventanas y pantallas. Su primera frase es «¿Puedes verme?». Da pistas, conversa por un chat y nunca se rinde.</p>
+        <p><b>Las voces</b> son los pensamientos del personaje. Solo se oyen, como susurros. Algunas parecen ayudar («No necesitas a nadie. Hazlo tú.»), otras confunden a propósito, y todas empujan a quedarse adentro.</p>
+        <p><b>A.</b> es alguien de afuera. Firma ocho cartas que nadie abrió, golpea la puerta y llama al celular. Al final, abre la puerta.</p>
+        <p><span class="confirmar">por confirmar</span> si el Compañero y A. son la misma persona. El epílogo dice «El Compañero llevaba días intentando llegar», pero la historia completa (un documento de Word fuera del repositorio) no se revisó para esta presentación.</p>
+      </div>
+      <div class="caja casa">
+        <h3>Lo que se revela al final</h3>
+        <p>El epílogo lo dice en cuatro frases, tal como aparecen en el juego:</p>
+        <p><i>«El hospital nunca existió.<br>Era su apartamento, y llevaba semanas sin abrir la puerta.<br>El Compañero llevaba días intentando llegar.<br>Una sola palabra fue suficiente.»</i></p>
+        <p>Después muestra dos cifras de la Organización Mundial de la Salud (2025): 1 de cada 6 personas en el mundo vive con soledad, y la soledad se asocia con más de 871 000 muertes al año.</p>
+      </div>
+    </div>
+
+    <div class="dibujo" role="img" aria-label="Línea de tiempo de la historia: los tres actos, lo que pasa en cada uno y qué puzle lo cierra">
+      <svg id="linea-historia" viewBox="0 0 1040 380"></svg>
+    </div>
+
+    <div class="galeria">
+      <figure><img src="img/hoy_vista_dormitorio.jpg" alt="La habitación de paciente donde empieza el juego"><figcaption>Acto I: la habitación donde despierta el personaje.</figcaption></figure>
+      <figure><img src="img/hoy_acto2_cocina.jpg" alt="La cocina con humedad en las paredes y platos acumulados en la mesa"><figcaption>Acto II: la humedad sube por las paredes y se acumulan 23 platos, uno por cada día sin salir.</figcaption></figure>
+      <figure><img src="img/hoy_acto3_casa.jpg" alt="La sala del apartamento real, con papel tapiz, piso de madera y sofá"><figcaption>Acto III: el apartamento real, debajo del hospital.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- 3 · CÓMO SE JUEGA -->
+<section class="parte" id="como-se-juega">
+  <div class="ancho">
+    <div class="encabezado">
+      <span class="numero">Parte 3 · Cómo se juega</span>
+      <h2>Caminar, mirar, usar cosas y elegir a quién escuchar</h2>
+      <p class="resumen">Se camina por el apartamento, se usan objetos y se resuelven seis puzles. En casi todos hay más de un camino, y el camino elegido cambia cuánta lucidez se recupera.</p>
+    </div>
+
+    <div class="caja">
+      <h3>Los controles</h3>
+      <div class="teclas-lista">
+        <div class="tecla"><kbd>Mouse</kbd> mirar</div>
+        <div class="tecla"><kbd>W A S D</kbd> caminar</div>
+        <div class="tecla"><kbd>E</kbd> usar lo que se tiene enfrente</div>
+        <div class="tecla"><kbd>Q</kbd> mirar la pulsera</div>
+        <div class="tecla"><kbd>Tab</kbd> inventario</div>
+        <div class="tecla"><kbd>1 2 3</kbd> responder en el chat</div>
+        <div class="tecla"><kbd>Esc</kbd> pausa y salir</div>
+        <div class="tecla"><kbd>Espacio</kbd> mantener, cuando el juego lo pida</div>
+      </div>
+    </div>
+
+    <div class="dos">
+      <div class="caja">
+        <h3>La lucidez, la medida escondida</h3>
+        <p>La <b>lucidez</b> va de 0 a 100 y nunca se ve en pantalla. Solo sube. Resolver un puzle con el Compañero da +10, con las voces que ayudan +5 y con las que confunden 0 (el puzle vuelve a empezar).</p>
+        <p>Se nota en el mundo: con poca lucidez todo es blanco y lavado, con mucha aparecen los colores, el Compañero se ve más cerca y las voces suenan más bajo. Seguir a las voces trae la <b>niebla</b>: unos 20 segundos en que todo se ve más blanco y cerrado.</p>
+      </div>
+      <div class="caja">
+        <h3>Los tres caminos de cada puzle</h3>
+        <div class="camino">
+          <span class="quien c">Compañero</span><span>Pistas que hay que mirar y pensar. Da más lucidez.</span>
+          <span class="quien v">Voces que ayudan</span><span>Un atajo que funciona, pero sin entender nada. Da menos lucidez.</span>
+          <span class="quien x">Voces que confunden</span><span>Una respuesta falsa. No sirve y hay que volver a intentar.</span>
+        </div>
+        <p>Si alguien se traba, el Compañero ofrece ayuda en el chat, en cuatro niveles: de la pista más suave hasta casi la respuesta.</p>
+      </div>
+    </div>
+
+    <div class="dos">
+      <figure><img src="img/hoy_acto1_companero.jpg" alt="El Compañero, una figura de luz celeste, dentro del espejo del pasillo"><figcaption>El Compañero en el espejo del pasillo.</figcaption></figure>
+      <figure><img src="img/hoy_acto1_chat.jpg" alt="El chat con el Compañero abierto: pregunta ¿Puedes verme? con tres respuestas para elegir"><figcaption>El chat: el Compañero escribe y la persona elige entre 2 o 3 respuestas.</figcaption></figure>
+    </div>
+
+    <h3>Los seis puzles, uno por uno</h3>
+    <div class="puzles">
+      <div class="caja puzle">
+        <h4><span class="n">1</span>La puerta con código <span class="dato">Acto I</span></h4>
+        <p>Una puerta entre el pasillo y la entrada pide un código de cuatro números.</p>
+        <div class="camino">
+          <span class="quien c">Compañero</span><span>Cuatro números pintados en las paredes, cada uno con un dibujo (sol, hoja, gota, luna). Una nota y un calendario detenido dicen el orden: <b>3158</b>.</span>
+          <span class="quien v">Voces</span><span>«Siempre usas la misma clave. Tu cumpleaños.» La pulsera dice 20/06: <b>2006</b>.</span>
+        </div>
+      </div>
+      <div class="caja puzle">
+        <h4><span class="n">2</span>La habitación cerrada <span class="dato">Acto I</span></h4>
+        <p>La sala está cerrada y la llave se ve en el piso, del otro lado de un vidrio. Se saca con un gancho de ropa por debajo de la puerta.</p>
+        <div class="camino">
+          <span class="quien c">Compañero</span><span>Mira hacia abajo desde el vidrio: debajo de un mueble hay una copia de llave, que abre la cocina. Si se sigue su pista antes de abrir la sala, cuenta como su camino.</span>
+          <span class="quien v">Voces</span><span>«No necesitas a nadie. Hazlo tú.» Ir directo al gancho.</span>
+        </div>
+      </div>
+      <div class="caja puzle">
+        <h4><span class="n">3</span>Los platos <span class="dato">Acto II</span></h4>
+        <p>La puerta de la escalera tiene un candado de dos números.</p>
+        <div class="camino">
+          <span class="quien c">Compañero</span><span>«Cuéntalos conmigo.» Hay 23 platos en la mesa: <b>23</b>, los días desde la última vez que salió.</span>
+          <span class="quien v">Voces</span><span>«Hay otra salida.» Una rejilla suelta lleva por un ducto largo y oscuro.</span>
+          <span class="quien x">Confunden</span><span>«Fue solo ayer. Pon cero uno.» No abre.</span>
+        </div>
+      </div>
+      <div class="caja puzle">
+        <h4><span class="n">4</span>El cuadro que cambia de lugar <span class="dato">Acto II</span></h4>
+        <p>Arriba hay cinco puertas iguales. Solo una lleva adelante.</p>
+        <div class="camino">
+          <span class="quien c">Compañero</span><span>Un cuadro se esconde de cuarto en cuarto. Donde estuvo queda un pedazo de un plano. Con los cuatro pedazos armados aparece una cruz: hay una llave en la tierra de la planta marchita.</span>
+          <span class="quien v">Voces</span><span>«Sigue la línea del piso.» Una línea azul da una vuelta larga hasta la puerta.</span>
+          <span class="quien x">Confunden</span><span>«Sigue la línea roja.» Vuelve al comienzo.</span>
+        </div>
+      </div>
+      <div class="caja puzle">
+        <h4><span class="n">5</span>Las dos capas <span class="dato">Acto III</span></h4>
+        <p>El hospital y el apartamento se turnan. Cuando se ve el apartamento, un cable de cargador marca el camino; cuando vuelve el hospital, hay que recordarlo. Las paredes del hospital se atraviesan y las cosas del apartamento chocan. Termina en las cartas sin abrir de la entrada.</p>
+        <div class="camino">
+          <span class="quien x">Voces</span><span>«Por aquí.» y «No, por allá.», desde lados opuestos.</span>
+        </div>
+      </div>
+      <div class="caja puzle">
+        <h4><span class="n">6</span>El celular <span class="dato">Acto III</span></h4>
+        <p>El celular vibra en el dormitorio, pero al intentar tomarlo empujan al personaje afuera y la puerta se cierra con candado. Hay tres pasos:</p>
+        <ol class="lista">
+          <li>Calmar los pensamientos con tres de estos cuatro sentidos: mirar por la ventana, tocar la tierra de la planta, escuchar la lluvia, oler el café.</li>
+          <li>Ordenar las ocho cartas de A.: las palabras subrayadas dicen «La clave es el día que nos conocimos.». Atrás de la foto: «12 de marzo». El candado abre con <b>1203</b>.</li>
+          <li>Frente al celular, la contraseña: las letras que faltaban en los mensajes cortados del Compañero forman <b>CERCA</b>.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="dibujo angosto" role="img" aria-label="Plano de los dos pisos del apartamento con dónde ocurre cada puzle">
+      <svg id="plano" viewBox="0 0 1000 470"></svg>
+    </div>
+  </div>
+</section>
+
+<!-- 4 · CÓMO SE CONSTRUYÓ -->
+<section class="parte" id="construccion">
+  <div class="ancho">
+    <div class="encabezado">
+      <span class="numero">Parte 4 · Cómo se construyó</span>
+      <h2>De cajas grises a un juego completo, en siete etapas</h2>
+      <p class="resumen">El juego se hizo en Godot (el programa donde se arma y se programa el juego) y Blender (el programa donde se modela en 3D), con ayuda de Claude Code. Cada paso quedó anotado en una bitácora.</p>
+    </div>
+
+    <div class="caja">
+      <h3>Cómo se trabajó cada tarea</h3>
+      <p>Las tareas salieron de un plan de trabajo por semanas. Cada una siguió el mismo ciclo:</p>
+      <div class="ciclo">
+        <span>1. Pedir la tarea</span><i>→</i>
+        <span>2. Ver un plan corto y aprobarlo</span><i>→</i>
+        <span>3. Construirla</span><i>→</i>
+        <span>4. Probarla con pruebas automáticas y capturas</span><i>→</i>
+        <span>5. Anotarla en la bitácora</span><i>→</i>
+        <span>6. Guardar el cambio (commit)</span>
+      </div>
+      <p>Los textos que aparecen en el juego los aprobó el equipo antes de usarlos. Lo que no se pudo probar se dijo en cada paso.</p>
+    </div>
+
+    <div class="dibujo" role="img" aria-label="Gráfico: cómo crecieron el código y las pruebas, día por día">
+      <svg id="crecimiento" viewBox="0 0 1000 380"></svg>
+    </div>
+
+    <div class="evolucion" id="evolucion-plano">
+      <div class="encabezado">
+        <h3>Cómo cambió el plano</h3>
+        <p>El espacio se diseñó primero en un plano y después se armó con cajas grises para caminarlo. El mismo modelo es a la vez el hospital y el apartamento: solo cambian los materiales. Las vistas desde arriba son capturas del juego en cada versión.</p>
+      </div>
+      <div class="serie">
+        <figure><svg id="plano-un-piso" class="mini" viewBox="0 0 480 270" role="img" aria-label="Dibujo del primer plano: un piso de 12 por 11 metros con un pasillo en el medio"></svg><figcaption><span class="dato">22 oct</span> · El primer plano: un piso de 12 × 11 m con un pasillo en el medio. Dibujado con las medidas del script de Blender de ese día.</figcaption></figure>
+        <figure><img src="img/plano_dos_pisos.png" alt="Plano dibujado de los dos pisos, con el nombre de cada cuarto en el apartamento y en el hospital"><figcaption><span class="dato">23 oct</span> · El plano aprobado: un dúplex de 14 × 12 m con 17 espacios. Cada cuarto tiene dos nombres, el del apartamento y el del hospital.</figcaption></figure>
+        <figure><img src="img/evo_hoy_plano_casa_piso1.jpg" alt="Vista desde arriba del piso 1 hoy, en el Acto III: piso de madera, muebles, el cable del cargador y bolsas de basura"><figcaption><span class="dato">hoy</span> · El piso 1 en el Acto III: los muebles de la casa, el cable del cargador y las bolsas de la cocina.</figcaption></figure>
+        <figure><img src="img/evo_hoy_plano_casa_piso2.jpg" alt="Vista desde arriba del piso 2 hoy, con los muebles de la casa"><figcaption><span class="dato">hoy</span> · El piso 2 en el Acto III, con los muebles de la casa.</figcaption></figure>
+      </div>
+    </div>
+
+    <div class="evolucion" id="evolucion-companero">
+      <div class="encabezado">
+        <h3>Cómo cambió el Compañero</h3>
+        <p>Empezó como una forma provisional para probar dónde aparece. Después se le dio el aspecto de holograma y un modelo con cara, hecho con código en Blender. Al final sale del vidrio y aparece en tamaño real.</p>
+      </div>
+      <div class="serie">
+        <figure><img src="img/evo_provisional_companero.jpg" alt="Una figura provisional de luz dentro del espejo del pasillo"><figcaption><span class="dato">23 oct</span> · La figura provisional: una cabeza y un torso de luz con una estela, solo para probar en qué vidrio aparece.</figcaption></figure>
+        <figure><img src="img/evo_holograma_companero.jpg" alt="La figura provisional con efecto de holograma y franjas corridas"><figcaption><span class="dato">26 oct</span> · El holograma: el contorno brilla, suben líneas finas y a veces falla, como una señal.</figcaption></figure>
+        <figure><img src="img/evo_modelo_companero.jpg" alt="El modelo del Compañero con cara, pelo negro y camiseta blanca en el espejo"><figcaption><span class="dato">26 oct</span> · El modelo con cara: una figura de juguete de pelo negro y camiseta blanca, con una estela en lugar de piernas.</figcaption></figure>
+        <figure><img src="img/evo_hoy_companero.jpg" alt="El Compañero hoy en el espejo del pasillo, con luz y materiales nuevos"><figcaption><span class="dato">hoy</span> · En el espejo del pasillo, con la luz y el pasillo de hoy.</figcaption></figure>
+        <figure><img src="img/evo_hoy_cara_preocupado.jpg" alt="El Compañero con cara de preocupación"><figcaption><span class="dato">hoy</span> · Una de sus cuatro caras: preocupado. Se usa en el Acto II y con la niebla.</figcaption></figure>
+        <figure><img src="img/evo_hoy_tamano_real.jpg" alt="El Compañero en tamaño real en el pasillo, llorando"><figcaption><span class="dato">desde el 28 oct</span> · En tamaño real, fuera del vidrio, llorando: aparece en el Acto III.</figcaption></figure>
+      </div>
+    </div>
+
+    <div class="evolucion" id="evolucion-ambiente">
+      <div class="encabezado">
+        <h3>Cómo cambió el ambiente</h3>
+        <p>La misma sala, desde el mismo lugar, en cada etapa. Primero se trabajó el espacio, después la luz y el blanco del hospital, después los muebles y al final la atmósfera.</p>
+      </div>
+      <div class="serie">
+        <figure><img src="img/greybox_vista_sala.jpg" alt="La sala en cajas grises"><figcaption><span class="dato">23 oct</span> · Cajas grises: solo el espacio.</figcaption></figure>
+        <figure><img src="img/evo_focos_vista_sala.jpg" alt="La sala en cajas grises con un foco de luz en el techo"><figcaption><span class="dato">23 oct</span> · Un foco por cuarto, con su interruptor.</figcaption></figure>
+        <figure><img src="img/evo_holograma_vista_sala.jpg" alt="La sala blanca y lavada, con bruma"><figcaption><span class="dato">26 oct</span> · La lucidez se ve: con poca, todo blanco, lavado y con bruma.</figcaption></figure>
+        <figure><img src="img/hospital_vista_sala.jpg" alt="La sala con paredes de hospital, piso de vinilo y techo de placas"><figcaption><span class="dato">27 oct</span> · Los materiales del hospital: vinilo, franja en la pared, techo de placas.</figcaption></figure>
+        <figure><img src="img/muebles_cajas_vista_sala.jpg" alt="La sala blanca con muebles hechos de cajas"><figcaption><span class="dato">28 oct</span> · Los primeros muebles, hechos con cajas.</figcaption></figure>
+        <figure><img src="img/evo_muebles3d_vista_sala.jpg" alt="La sala con muebles modelados en 3D"><figcaption><span class="dato">4 nov</span> · Los muebles en 3D, hechos con código en Blender.</figcaption></figure>
+        <figure><img src="img/evo_mejora_vista_sala.jpg" alt="La sala con luz de madrugada, sombras suaves y neblina"><figcaption><span class="dato">5 nov</span> · La mejora visual: luz de madrugada, color frío, neblina y relieve.</figcaption></figure>
+        <figure><img src="img/hoy_vista_sala.jpg" alt="La sala hoy en el Acto I"><figcaption><span class="dato">11 nov</span> · Hoy, en el Acto I: el hospital.</figcaption></figure>
+        <figure><img src="img/hoy_acto3_casa.jpg" alt="La sala hoy en el Acto III, con papel tapiz, madera y sofá"><figcaption><span class="dato">11 nov</span> · Hoy, en el Acto III: el apartamento real.</figcaption></figure>
+      </div>
+    </div>
+
+    <h3>Cómo creció el código: las piezas y cómo se conectan</h3>
+    <p>Cada caja es una parte del código. En el centro está el <b>GameState</b>, la memoria del juego: recuerda el acto, la lucidez y lo que ya se resolvió. Las demás partes le preguntan a él. En celeste, lo nuevo de cada momento.</p>
+    <div class="dibujo" role="img" aria-label="Tres diagramas de las piezas del código: el 22 de octubre, el 27 de octubre y hoy">
+      <svg id="codigo" viewBox="0 0 1020 400"></svg>
+    </div>
+
+    <div class="etapas">
+      <div class="etapa">
+        <div class="cuando"><b>Los cimientos</b><span class="dato">21 y 22 oct · 5 commits</span></div>
+        <div class="cuerpo">
+          <div class="cuatro">
+            <div class="caja"><h4>Qué se quería</h4><p>Poder caminar por un espacio y que el juego recordara en qué punto va.</p></div>
+            <div class="caja"><h4>Qué se hizo</h4><ul><li>El proyecto de Godot y sus carpetas.</li><li>El GameState: actos, lucidez y lo resuelto.</li><li>El jugador: mirar con el mouse, caminar con WASD, usar con E.</li><li>Un apartamento de un piso, de cajas grises.</li></ul></div>
+            <div class="caja"><h4>Problemas</h4><p>El prototipo anterior tenía otra historia y otros personajes. Se renombró «campo-de-pruebas» y solo se trajeron piezas que funcionaban, con un commit propio.</p></div>
+            <div class="caja"><h4>Cómo se probó</h4><p>Una prueba que juega las 81 combinaciones de caminos y revisa que la lucidez nunca baje, y otra que hace caminar al jugador.</p></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="etapa">
+        <div class="cuando"><b>El Acto I</b><span class="dato">23 oct · 12 commits</span></div>
+        <div class="cuerpo">
+          <div class="cuatro">
+            <div class="caja"><h4>Qué se quería</h4><p>El primer acto jugable de principio a fin, con el Compañero y las voces.</p></div>
+            <div class="caja"><h4>Qué se hizo</h4><ul><li>El apartamento pasó a dos pisos (14 × 12 m) con escalera de caracol.</li><li>Luces con interruptores, la pausa segura y las líneas de ayuda.</li><li>El Compañero en 25 vidrios y las voces que solo se oyen.</li><li>Los puzles 1 y 2, el inventario y el recuerdo del comedor.</li></ul></div>
+            <div class="caja"><h4>Problemas</h4><ul><li>El jugador se trababa en los escalones: camina sobre una rampa invisible.</li><li>Para sacar la llave con el gancho había que apuntar a una franja de 20 cm: ahora sirve mirar la puerta.</li><li>El trabajo extra obligó a recortar cosas (un charco como superficie, dos sentidos).</li></ul></div>
+            <div class="caja"><h4>Cómo se probó</h4><p>Una prueba juega el Acto I entero por los dos caminos y otra hace subir y bajar al jugador por toda la escalera.</p></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="etapa">
+        <div class="cuando"><b>El mundo que cambia</b><span class="dato">26 oct · 9 commits</span></div>
+        <div class="cuerpo">
+          <div class="cuatro">
+            <div class="caja"><h4>Qué se quería</h4><p>Que la lucidez se viera y se sintiera, y poder hablar con el Compañero.</p></div>
+            <div class="caja"><h4>Qué se hizo</h4><ul><li>El mundo responde a la lucidez: bruma, color, volumen de las voces.</li><li>El holograma del Compañero y sus fallas, con la opción «Reducir parpadeos».</li><li>La «capa real»: el apartamento abandonado debajo del hospital.</li><li>El chat y el modelo 3D del Compañero, con cuatro caras.</li></ul></div>
+            <div class="caja"><h4>Problemas</h4><p>El Compañero iba a usar inteligencia artificial para conversar. Se decidió que no: conversaciones escritas por el equipo, con opciones para elegir.</p></div>
+            <div class="caja"><h4>Cómo se probó</h4><p>Pruebas automáticas y capturas, porque las pruebas corren sin pantalla y no pueden «ver» los colores.</p></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="etapa">
+        <div class="cuando"><b>El Acto II</b><span class="dato">27 y 28 oct · 14 commits</span></div>
+        <div class="cuerpo">
+          <div class="cuatro">
+            <div class="caja"><h4>Qué se quería</h4><p>Que el hospital se gastara y aparecieran las señales de afuera.</p></div>
+            <div class="caja"><h4>Qué se hizo</h4><ul><li>Los materiales del hospital blanco y la erosión: humedad, polvo, platos, cartas.</li><li>Los mensajes cortados del Compañero (CERCA).</li><li>Los puzles 3 y 4, los golpes en la puerta y el celular con 23 llamadas perdidas.</li><li>Guardar y continuar la partida.</li></ul></div>
+            <div class="caja"><h4>Problemas</h4><ul><li>El puzle 4 no se entendía y el chat confundía: el Compañero pasó a ayudar por niveles y el puzle se rehízo dos veces.</li><li>Un recibo en la cocina no servía para nada: se quitó.</li></ul></div>
+            <div class="caja"><h4>Cómo se probó</h4><p>Cada puzle tiene su prueba, que lo juega por todos sus caminos. Al terminar la etapa había 22 pruebas.</p></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="etapa">
+        <div class="cuando"><b>El Acto III y el final</b><span class="dato">28 oct al 3 nov · 8 commits</span></div>
+        <div class="cuerpo">
+          <div class="cuatro">
+            <div class="caja"><h4>Qué se quería</h4><p>Que el hospital y el apartamento se mezclaran, y llegar al final.</p></div>
+            <div class="caja"><h4>Qué se hizo</h4><ul><li>La superposición: las dos capas van y vienen.</li><li>Muebles con dos versiones, de hospital y de casa.</li><li>El Compañero en tamaño real, los puzles 5 y 6.</li><li>El final con la llamada y «...ayuda.», y el epílogo.</li></ul></div>
+            <div class="caja"><h4>Problemas</h4><ul><li>El celular no se podía tomar: cambiaba de altura con la mesita. La mesita ahora es siempre la misma.</li><li>Al salir en el Acto III se perdía lo hecho: ahora se guarda con cada avance.</li><li>No se veía cuánto faltaba para calmar los pensamientos: se agregó una barra.</li></ul></div>
+            <div class="caja"><h4>Cómo se probó</h4><p>Pruebas que caminan el camino del puzle 5 punto por punto y que miran el celular desde varios lugares, con el hospital y con la casa.</p></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="etapa">
+        <div class="cuando"><b>Todo en 3D</b><span class="dato">3 al 6 nov · 12 commits</span></div>
+        <div class="cuerpo">
+          <div class="cuatro">
+            <div class="caja"><h4>Qué se quería</h4><p>Que se viera profesional, frío y misterioso, pero tranquilo, como un sueño.</p></div>
+            <div class="caja"><h4>Qué se hizo</h4><ul><li>Los 101 modelos de muebles y los objetos, hechos con código en Blender.</li><li>Luz de madrugada, color frío, neblina, polvo en el aire y relieve.</li><li>Tres calidades gráficas para elegir en la pausa.</li><li>Puertas, ventanas, escalera, enchufes y la foto de la sala.</li></ul></div>
+            <div class="caja"><h4>Problemas</h4><ul><li>En calidad alta el hospital se veía todo blanco: la luz rebotaba demasiado.</li><li>La foto de la sala se intentó dos veces en Blender; al final el equipo eligió una imagen.</li></ul></div>
+            <div class="caja"><h4>Cómo se probó</h4><p>Se midieron los cuadros por segundo en cada calidad y se revisaron capturas de antes y después.</p></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="etapa">
+        <div class="cuando"><b>Revisión y detalles</b><span class="dato">10 y 11 nov · 16 commits</span></div>
+        <div class="cuerpo">
+          <div class="cuatro">
+            <div class="caja"><h4>Qué se quería</h4><p>Revisar el juego completo y pulir lo que se sentía mal.</p></div>
+            <div class="caja"><h4>Qué se hizo</h4><ul><li>Una revisión con 82 capturas automáticas.</li><li>El ejecutable para Windows (126 MB).</li><li>La introducción: despertar mareado en la cama, con sonidos.</li><li>Susurros grabados, la mano de la pulsera, la pantalla de controles.</li></ul></div>
+            <div class="caja"><h4>Problemas</h4><ul><li>Las manchas de las paredes salían cortadas en rectángulos: se cambió la fórmula de azar.</li><li>Las puertas abiertas se metían en la pared.</li><li>Los mensajes del Compañero llegaban en mal momento: ahora esperan a que la persona esté libre.</li></ul></div>
+            <div class="caja"><h4>Cómo se probó</h4><p>Una prueba nueva lee los 3566 textos del juego y avisa si alguno le da género al personaje.</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="galeria">
+      <figure><img src="img/hoy_acto1_numero.jpg" alt="Una gota y el número 5 pintados en la pared del pasillo"><figcaption><span class="dato">hoy</span> · Puzle 1: la gota y el 5, uno de los cuatro números pintados.</figcaption></figure>
+      <figure><img src="img/hospital_vista_dormitorio.jpg" alt="El dormitorio con materiales de hospital y sin muebles"><figcaption><span class="dato">27 oct</span> · El dormitorio de hospital, todavía vacío.</figcaption></figure>
+      <figure><img src="img/hoy_acto3_mezcla.jpg" alt="La sala del Acto III, mezcla de hospital y apartamento"><figcaption><span class="dato">hoy</span> · Acto III: el hospital se disuelve en el apartamento.</figcaption></figure>
+      <figure><img src="img/hoy_acto3_foto.jpg" alt="La foto de cuatro amigos en un banco del parque, colgada en la sala"><figcaption><span class="dato">hoy</span> · La foto de la sala: atrás dice «12 de marzo».</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- 5 · DECISIONES -->
+<section class="parte" id="decisiones">
+  <div class="ancho">
+    <div class="encabezado">
+      <span class="numero">Parte 5 · Decisiones que cambiaron el rumbo</span>
+      <h2>Lo que se decidió en el camino, y por qué</h2>
+      <p class="resumen">Algunas decisiones cambiaron el plan original. Todas están anotadas en la bitácora con su fecha.</p>
+    </div>
+    <div class="decisiones">
+      <div class="decision"><span class="dato">23 oct</span><div><p><b>El apartamento pasa a tener dos pisos.</b></p><p>Hacía falta lugar para los puzles del Acto II. Para compensar el trabajo extra se recortaron un charco como superficie del Compañero, una expresión de alivio y dos de los cinco sentidos.</p></div></div>
+      <div class="decision"><span class="dato">23 oct</span><div><p><b>Una línea de ayuda de la historia no se usa.</b></p><p>El 800-800-1010 no se pudo confirmar como línea real. El juego usa solo líneas verificadas: 9-1-1 y la Línea Aquí Estoy.</p></div></div>
+      <div class="decision"><span class="dato">26 oct</span><div><p><b>El Compañero no usa inteligencia artificial.</b></p><p>Así es gratis, funciona sin internet y lo que pasa en el chat nunca sale de la computadora. Las conversaciones las escribió y aprobó el equipo.</p></div></div>
+      <div class="decision"><span class="dato">27 oct</span><div><p><b>Se quita el recibo de la cocina.</b></p><p>Al jugar no tenía una utilidad clara: se tomaba, pero ningún puzle lo pedía.</p></div></div>
+      <div class="decision"><span class="dato">27 oct</span><div><p><b>El Compañero ayuda de verdad.</b></p><p>El puzle 4 no se entendía. El chat pasó a tener un menú que siempre está («¿Me ayudas?») y ayuda en cuatro niveles.</p></div></div>
+      <div class="decision"><span class="dato">28 oct</span><div><p><b>LUCID ya no es un estudio.</b></p><p>Queda solo como experiencia para empatizar: sin consentimiento, cuestionarios ni registro de datos. Se queda el aviso de contenido.</p></div></div>
+      <div class="decision"><span class="dato">29 oct</span><div><p><b>Los sentidos sirven para calmar los pensamientos.</b></p><p>En la historia servían para encontrar el celular, pero la persona ya sabe dónde está. Ahora sirven para volver al presente.</p></div></div>
+      <div class="decision"><span class="dato">2 nov</span><div><p><b>Se guarda con cada avance.</b></p><p>Antes, al salir en el Acto III se perdía todo lo hecho en ese acto. La taza de café se suma como cuarto sentido: oler.</p></div></div>
+      <div class="decision"><span class="dato">6 nov</span><div><p><b>La foto de la sala la elige el equipo.</b></p><p>Las versiones hechas en Blender no convencían. Se usa una imagen elegida por el equipo, con las caras borrosas en el hospital.</p></div></div>
+      <div class="decision"><span class="dato">10 nov</span><div><p><b>No hay prueba piloto con personas.</b></p><p>No había quién la jugara. Se reemplazó por una revisión completa con capturas automáticas.</p></div></div>
+      <div class="decision"><span class="dato">10 nov</span><div><p><b>Los bostezos se suavizan.</b></p><p>Venían con voz de hombre y el personaje no tiene género: suenan más bajos, más agudos y apagados.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 · DÓNDE ESTÁ HOY -->
+<section class="parte" id="hoy">
+  <div class="ancho">
+    <div class="encabezado">
+      <span class="numero">Parte 6 · Dónde está hoy</span>
+      <h2>El juego está completo y se puede jugar en Windows</h2>
+      <p class="resumen">Están el menú, los tres actos con sus seis puzles, el final, el epílogo y guardar y continuar la partida.</p>
+    </div>
+    <div class="dos">
+      <div class="caja">
+        <h3>Terminado</h3>
+        <ul class="lista">
+          <li>Los tres actos, los seis puzles y todos sus caminos.</li>
+          <li>El final, el epílogo y la pantalla de ayuda.</li>
+          <li>Guardar y continuar, con cada avance.</li>
+          <li>Todo en 3D, con tres calidades gráficas.</li>
+          <li>El ejecutable para Windows (<code>LUCID.exe</code>).</li>
+          <li>31 pruebas automáticas con 1164 comprobaciones, que pasan todas.</li>
+        </ul>
+      </div>
+      <div class="caja">
+        <h3>Lo que falta o no se pudo probar</h3>
+        <ul class="lista">
+          <li>Que alguien juegue el juego entero: si los puzles se entienden, si alguien se pierde y cómo se siente.</li>
+          <li>Escuchar con calma los susurros y los bostezos, para confirmar que no suenan a terror ni tienen género.</li>
+          <li>Abrir el ejecutable en otra computadora.</li>
+          <li>Terminar el documento de diseño, que sigue como borrador fuera del repositorio.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="caja casa">
+      <h3>Cómo seguir</h3>
+      <p>El paso más útil es que dos o tres personas que no conocen el juego lo jueguen completo, y anotar dónde se traban. El juego ya tiene lo necesario: con la opción <code>--telemetria</code> anota, solo en esa computadora, dónde se tarda cada persona.</p>
+    </div>
+  </div>
+</section>
+
+<!-- GLOSARIO -->
+<section class="parte" id="glosario">
+  <div class="ancho">
+    <div class="encabezado">
+      <span class="numero">Glosario</span>
+      <h2>Las palabras del juego y del proyecto</h2>
+    </div>
+    <dl class="glosario">
+      <div><dt>Lucidez</dt><dd>Una medida escondida, de 0 a 100, de cuánto ve el personaje lo que de verdad pasa. Solo sube.</dd></div>
+      <div><dt>Capa real</dt><dd>El apartamento abandonado que está debajo del hospital. Se ve un poco en el Acto II y se mezcla con el hospital en el Acto III.</dd></div>
+      <div><dt>Compañero</dt><dd>La figura de luz que aparece en espejos, ventanas y pantallas, da pistas y conversa por el chat.</dd></div>
+      <div><dt>Voces</dt><dd>Los pensamientos del personaje, que solo se oyen. Unas ofrecen atajos y otras confunden.</dd></div>
+      <div><dt>Niebla</dt><dd>Unos 20 segundos en que el mundo se ve más blanco y cerrado, después de seguir a las voces.</dd></div>
+      <div><dt>Superficie</dt><dd>Un vidrio donde puede aparecer el Compañero: ventanas, espejos, la tele.</dd></div>
+      <div><dt>Mensajes cortados</dt><dd>Cinco mensajes del Compañero a los que les falta una letra. Juntas forman CERCA.</dd></div>
+      <div><dt>Godot</dt><dd>El programa gratuito donde se arma y se programa el juego.</dd></div>
+      <div><dt>Blender</dt><dd>El programa gratuito de modelado 3D. Aquí se usó con código: los muebles se describen con instrucciones en vez de dibujarse a mano.</dd></div>
+      <div><dt>Greybox</dt><dd>Una primera versión del espacio, solo con cajas grises, para caminarlo antes de hacer el arte.</dd></div>
+      <div><dt>Escena</dt><dd>En Godot, un conjunto de piezas que forman algo: la casa, el jugador, el menú.</dd></div>
+      <div><dt>Shader</dt><dd>Un pequeño programa que decide de qué color se pinta cada punto de la pantalla. Así se dibujaron las paredes, la humedad y el holograma.</dd></div>
+      <div><dt>Prueba automática</dt><dd>Un programa que juega una parte del juego solo y revisa que todo funcione. Cada revisión es una comprobación.</dd></div>
+      <div><dt>Commit</dt><dd>Un cambio guardado en el historial del proyecto, con un mensaje que dice qué cambió y por qué.</dd></div>
+      <div><dt>Bitácora</dt><dd>El diario del proyecto, en el README: 74 entradas, una por cada paso.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<footer class="pie">
+  <div class="ancho">
+    <p>Fuentes: la bitácora del README del repositorio, el historial de git (76 commits, del 21/10 al 11/11/2026), los prompts de la carpeta <code>docs/</code>, los scripts del juego y capturas sacadas del juego y de tres versiones anteriores (commits 615294d, 54ad33c y c04e5e2). LUCID fue desarrollado como proyecto universitario para crear conciencia sobre la soledad y la salud mental.</p>
+  </div>
+</footer>
+
+<script>
+const NS = "http://www.w3.org/2000/svg";
+function el(nombre, atributos, padre, texto) {
+  const n = document.createElementNS(NS, nombre);
+  for (const k in atributos) n.setAttribute(k, atributos[k]);
+  if (texto !== undefined) n.textContent = texto;
+  if (padre) padre.appendChild(n);
+  return n;
+}
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+// ---------- la línea de tiempo de la historia ----------
+function lineaHistoria() {
+  const svg = document.getElementById("linea-historia");
+  svg.innerHTML = "";
+  const actos = [
+    { nombre: "Acto I", sub: "El hospital", x: 20, color: "--companero",
+      cosas: ["Despierta en la cama, mareado", "«¿Puedes verme?»: aparece el Compañero", "Puzle 1: la puerta con código", "El recuerdo: la última vez que salió", "Puzle 2: la habitación cerrada"],
+      cierre: "«Ya casi estás mejor. Mañana sales.»" },
+    { nombre: "Acto II", sub: "El hospital se gasta", x: 360, color: "--voces",
+      cosas: ["Humedad, polvo, 23 platos, cartas", "Mensajes cortados del Compañero", "Puzle 3: los platos", "Golpes en la puerta; 24 llamadas", "Puzle 4: el cuadro que cambia"],
+      cierre: "El cuarto de TV: el primer destello" },
+    { nombre: "Acto III", sub: "Las dos capas", x: 700, color: "--casa",
+      cosas: ["El Compañero en tamaño real", "Puzle 5: el cable hasta las cartas", "Puzle 6: los sentidos, las cartas, 1203", "La contraseña: CERCA", "La llamada: «...ayuda.»"],
+      cierre: "«Luz que entra. Manos que sostienen.»" },
+  ];
+  el("line", { x1: 20, y1: 64, x2: 1020, y2: 64, stroke: css("--linea"), "stroke-width": 2 }, svg);
+  for (const a of actos) {
+    const c = css(a.color);
+    el("rect", { x: a.x, y: 58, width: 320, height: 12, rx: 6, fill: c }, svg);
+    el("text", { x: a.x, y: 30, "font-size": 22, "font-weight": 700 }, svg, a.nombre);
+    el("text", { x: a.x, y: 48, "font-size": 14, class: "t-tenue" }, svg, a.sub);
+    a.cosas.forEach((t, i) => {
+      const y = 104 + i * 42;
+      el("circle", { cx: a.x + 8, cy: y - 5, r: 5, fill: c }, svg);
+      el("text", { x: a.x + 22, y, "font-size": 15 }, svg, t);
+    });
+    el("rect", { x: a.x, y: 318, width: 320, height: 44, rx: 8, fill: "none", stroke: c, "stroke-width": 1.5 }, svg);
+    el("text", { x: a.x + 12, y: 345, "font-size": 14 }, svg, a.cierre);
+  }
+  el("text", { x: 1020, y: 30, "font-size": 13, "text-anchor": "end", class: "t-dato" }, svg, "lucidez: 0 → 30 → 60 → 100");
+}
+
+// ---------- el plano con los puzles ----------
+function plano() {
+  const svg = document.getElementById("plano");
+  svg.innerHTML = "";
+  const E = 30, ALTO = 12;   // 30 px por metro
+  const pisos = [
+    { titulo: "Piso 1", dx: 20, cuartos: [["Sala", 0, 0, 6, 5], ["Comedor", 0, 5, 3, 9], ["Pasillo", 6, 5, 7.5, 12], ["Entrada", 6, 0, 7.5, 5], ["Cocina", 7.5, 0, 14, 5], ["Lavado", 7.5, 5, 10.5, 8], ["Escalera", 10.5, 5, 14, 8], ["Baño", 3, 5, 6, 7.5], ["Armario", 3, 7.5, 6, 9], ["Estudio", 0, 9, 6, 12], ["Dormitorio", 7.5, 8, 14, 12]],
+      marcas: [["1", 6.75, 5.0, "--companero"], ["2", 3.0, 2.6, "--companero"], ["3", 11.25, 5.0, "--voces"], ["6", 10.4, 11.3, "--casa"], ["5", 6.75, 0.6, "--casa"]] },
+    { titulo: "Piso 2", dx: 510, cuartos: [["Ático", 0, 0, 6, 5], ["Ático", 0, 5, 3, 9], ["Pasillo alto", 6, 0, 7.5, 12], ["Baño", 3, 5, 6, 9], ["TV y libros", 0, 9, 6, 12], ["Cuarto vacío", 7.5, 0, 14, 5], ["Rellano", 7.5, 5, 10.5, 8], ["Escalera", 10.5, 5, 14, 8], ["Huéspedes", 7.5, 8, 14, 12]],
+      marcas: [["4", 6.75, 4.0, "--voces"], ["5", 3.0, 10.4, "--casa"]] },
+  ];
+  for (const p of pisos) {
+    el("text", { x: p.dx, y: 18, "font-size": 16, "font-weight": 700 }, svg, p.titulo);
+    for (const [n, x0, y0, x1, y1] of p.cuartos) {
+      const X = p.dx + x0 * E, Y = 30 + (ALTO - y1) * E, W = (x1 - x0) * E, H = (y1 - y0) * E;
+      el("rect", { x: X, y: Y, width: W, height: H, fill: css("--hospital"), stroke: css("--tinta"), "stroke-width": 1.5 }, svg);
+      el("text", { x: X + W / 2, y: Y + H / 2 + (n.length > 9 && W < 60 ? 0 : 0), "font-size": W < 60 ? 10 : 12, "text-anchor": "middle", class: "t-tenue", transform: W < 60 ? `rotate(-90 ${X + W / 2} ${Y + H / 2})` : "" }, svg, n);
+    }
+    el("circle", { cx: p.dx + 12.25 * E, cy: 30 + (ALTO - 6.5) * E, r: 1.35 * E, fill: "none", stroke: css("--tenue"), "stroke-dasharray": "3 3" }, svg);
+    for (const [t, x, y, c] of p.marcas) {
+      const cx = p.dx + x * E, cy = 30 + (ALTO - y) * E;
+      el("circle", { cx, cy, r: 13, fill: css(c) }, svg);
+      el("text", { x: cx, y: cy + 5, "font-size": 14, "font-weight": 700, "text-anchor": "middle", fill: css("--hoja") }, svg, t);
+    }
+  }
+  const ley = [["1", "Puerta con código", "--companero"], ["2", "Habitación cerrada", "--companero"], ["3", "Los platos", "--voces"], ["4", "El cuadro", "--voces"], ["5", "Las dos capas: del cuarto de TV a las cartas", "--casa"], ["6", "El celular", "--casa"]];
+  ley.forEach(([t, txt, c], i) => {
+    const x = 20 + (i % 3) * 330, y = 420 + Math.floor(i / 3) * 28;
+    el("circle", { cx: x + 9, cy: y - 5, r: 9, fill: css(c) }, svg);
+    el("text", { x: x + 9, y: y - 1, "font-size": 11, "font-weight": 700, "text-anchor": "middle", fill: css("--hoja") }, svg, t);
+    el("text", { x: x + 24, y, "font-size": 13 }, svg, txt);
+  });
+}
+
+// ---------- cómo creció el proyecto (datos de git) ----------
+const CRECIMIENTO = [
+  // fecha, commits del día, líneas de código, líneas de pruebas, pruebas
+  ["2026-10-21", 1, 0, 0, 0], ["2026-10-22", 4, 316, 316, 2], ["2026-10-23", 12, 3536, 1773, 9],
+  ["2026-10-26", 9, 5160, 2558, 14], ["2026-10-27", 11, 7832, 3794, 20], ["2026-10-28", 6, 10060, 4648, 24],
+  ["2026-10-29", 1, 11072, 5166, 26], ["2026-11-02", 3, 12393, 5555, 27], ["2026-11-03", 3, 13196, 5661, 27],
+  ["2026-11-04", 4, 13355, 5726, 27], ["2026-11-05", 2, 14018, 5907, 28], ["2026-11-06", 4, 14109, 5936, 28],
+  ["2026-11-10", 13, 15011, 6440, 30], ["2026-11-11", 3, 15335, 6590, 31],
+];
+function crecimiento() {
+  const svg = document.getElementById("crecimiento");
+  svg.innerHTML = "";
+  const izq = 70, der = 960, arr = 50, aba = 300;
+  const dia = (f) => (new Date(f + "T12:00:00") - new Date("2026-10-21T12:00:00")) / 86400000;
+  const X = (f) => izq + (dia(f) / 21) * (der - izq);
+  const Y = (v) => aba - (v / 16000) * (aba - arr);
+  el("text", { x: izq, y: 24, "font-size": 16, "font-weight": 700 }, svg, "Líneas de código y de pruebas, al final de cada día con cambios");
+  for (const v of [0, 4000, 8000, 12000, 16000]) {
+    el("line", { x1: izq, x2: der, y1: Y(v), y2: Y(v), stroke: css("--linea") }, svg);
+    el("text", { x: izq - 8, y: Y(v) + 4, "font-size": 12, "text-anchor": "end", class: "t-dato" }, svg, v.toLocaleString("es"));
+  }
+  // los commits de cada día, como barras abajo
+  const barra = (n) => n * 4;
+  for (const [f, c] of CRECIMIENTO) {
+    el("rect", { x: X(f) - 6, y: 340 - barra(c), width: 12, height: barra(c), fill: css("--tenue"), opacity: 0.45 }, svg);
+  }
+  el("text", { x: izq, y: 360, "font-size": 12, class: "t-dato" }, svg, "barras: commits del día (el 23/10 y el 10/11, 12 y 13)");
+  const serie = (i, color, nombre, dy) => {
+    const pts = CRECIMIENTO.map((d) => `${X(d[0])},${Y(d[i])}`).join(" ");
+    el("polyline", { points: pts, fill: "none", stroke: color, "stroke-width": 3, "stroke-linejoin": "round" }, svg);
+    const u = CRECIMIENTO[CRECIMIENTO.length - 1];
+    el("circle", { cx: X(u[0]), cy: Y(u[i]), r: 5, fill: color }, svg);
+    el("text", { x: X(u[0]) - 8, y: Y(u[i]) + dy, "font-size": 13, "text-anchor": "end", fill: color }, svg, `${nombre}: ${u[i].toLocaleString("es")}`);
+  };
+  serie(2, css("--companero"), "código del juego", -12);
+  serie(3, css("--casa"), "pruebas automáticas", -12);
+  for (const [f, etiqueta] of [["2026-10-21", "21 oct"], ["2026-10-28", "28 oct"], ["2026-11-04", "4 nov"], ["2026-11-11", "11 nov"]]) {
+    el("text", { x: X(f), y: aba + 18, "font-size": 12, "text-anchor": "middle", class: "t-dato" }, svg, etiqueta);
+  }
+}
+
+// ---------- las piezas del código en tres momentos ----------
+function codigo() {
+  const svg = document.getElementById("codigo");
+  svg.innerHTML = "";
+  const momentos = [
+    { titulo: "22 de octubre", nota: "3 archivos de código", piezas: [["Jugador", 1], ["Apartamento (cajas)", 1]] },
+    { titulo: "27 de octubre", nota: "47 archivos", piezas: [["Jugador", 0], ["Apartamento", 0], ["Compañero", 1], ["Chat", 1], ["Voces", 1], ["Lucidez del mundo", 1], ["Capa real", 1], ["Puzles 1 a 4", 1], ["Inventario", 1], ["Pausa", 1], ["Guardado", 1]] },
+    { titulo: "Hoy", nota: "64 archivos", piezas: [["Jugador", 0], ["Apartamento", 0], ["Compañero", 0], ["Chat", 0], ["Voces", 0], ["Lucidez del mundo", 0], ["Capa real", 0], ["Puzles 1 a 6", 1], ["Inventario", 0], ["Pausa", 0], ["Guardado", 0], ["Muebles 3D", 1], ["Final y epílogo", 1], ["Gráficos", 1], ["Introducción", 1], ["Controles", 1]] },
+  ];
+  momentos.forEach((m, k) => {
+    const cx = 170 + k * 340, cy = 215, R = m.piezas.length < 4 ? 90 : 128;
+    el("text", { x: cx, y: 24, "font-size": 17, "font-weight": 700, "text-anchor": "middle" }, svg, m.titulo);
+    el("text", { x: cx, y: 44, "font-size": 12, "text-anchor": "middle", class: "t-dato" }, svg, m.nota);
+    m.piezas.forEach(([nombre, nuevo], i) => {
+      const a = -Math.PI / 2 + (i / m.piezas.length) * Math.PI * 2;
+      const x = cx + Math.cos(a) * R, y = cy + Math.sin(a) * R * 0.95;
+      el("line", { x1: cx, y1: cy, x2: x, y2: y, stroke: css("--linea"), "stroke-width": 1.5 }, svg);
+      const w = Math.max(62, nombre.length * 6.4 + 14);
+      el("rect", { x: x - w / 2, y: y - 12, width: w, height: 24, rx: 12, fill: nuevo ? css("--companero") : css("--hoja"), stroke: nuevo ? css("--companero") : css("--linea") }, svg);
+      el("text", { x, y: y + 4, "font-size": 11, "text-anchor": "middle", fill: nuevo ? css("--hoja") : css("--tinta") }, svg, nombre);
+    });
+    el("circle", { cx, cy, r: 36, fill: css("--tinta") }, svg);
+    el("text", { x: cx, y: cy + 5, "font-size": 13, "font-weight": 700, "text-anchor": "middle", fill: css("--hoja") }, svg, "GameState");
+  });
+}
+
+// ---------- el primer plano, de un piso (herramientas/blender_apartamento.py del 22/10, commit 182094f) ----------
+function planoUnPiso() {
+  const svg = document.getElementById("plano-un-piso");
+  svg.innerHTML = "";
+  const E = 20, X0 = 120, Y0 = 20, ALTO = 11;
+  const X = (x) => X0 + x * E, Y = (y) => Y0 + (ALTO - y) * E;
+  const cuartos = [["Sala-comedor", 0, 0, 6, 4], ["Cocina", 7.5, 0, 12, 4], ["Baño", 2.5, 4, 6, 6.5], ["Armario", 4, 6.5, 6, 8], ["Estudio", 2.5, 8, 6, 11], ["Dormitorio", 7.5, 6.5, 12, 11]];
+  for (const [n, x0, y0, x1, y1] of cuartos) {
+    el("rect", { x: X(x0), y: Y(y1), width: (x1 - x0) * E, height: (y1 - y0) * E, fill: css("--hospital") }, svg);
+    el("text", { x: X((x0 + x1) / 2), y: Y((y0 + y1) / 2) + 4, "font-size": 11, "text-anchor": "middle" }, svg, n);
+  }
+  el("text", { x: X(6.75), y: Y(5.5), "font-size": 11, "text-anchor": "middle", transform: `rotate(-90 ${X(6.75)} ${Y(5.5)})` }, svg, "Pasillo");
+  const muros = [[[0, 0], [12, 0]], [[12, 0], [12, 11]], [[2.5, 11], [12, 11]], [[0, 0], [0, 4]], [[2.5, 4], [2.5, 11]], [[0, 4], [12, 4]],
+    [[6, 0], [6, 11]], [[7.5, 0], [7.5, 11]], [[2.5, 6.5], [6, 6.5]], [[4, 6.5], [4, 8]], [[2.5, 8], [6, 8]], [[7.5, 6.5], [12, 6.5]]];
+  for (const [[xa, ya], [xb, yb]] of muros) el("line", { x1: X(xa), y1: Y(ya), x2: X(xb), y2: Y(yb), stroke: css("--tinta"), "stroke-width": 2.5, "stroke-linecap": "square" }, svg);
+  // las puertas: huecos en los muros
+  const puertas = [["h", 0, 6.75, 1.0], ["h", 4, 6.75, 1.0], ["v", 6, 2.0, 0.9], ["v", 6, 5.25, 0.9], ["v", 6, 7.25, 0.7], ["v", 6, 9.25, 0.9], ["v", 7.5, 2.5, 0.9], ["v", 7.5, 8.0, 0.9]];
+  for (const [o, f, c, a] of puertas) {
+    const l = o === "h" ? { x1: X(c - a / 2), y1: Y(f), x2: X(c + a / 2), y2: Y(f) } : { x1: X(f), y1: Y(c - a / 2), x2: X(f), y2: Y(c + a / 2) };
+    el("line", Object.assign({ stroke: css("--hoja"), "stroke-width": 4 }, l), svg);
+  }
+  el("text", { x: X(12) + 8, y: Y(0) - 2, "font-size": 11 }, svg, "12 × 11 m");
+}
+
+function dibujar() { lineaHistoria(); plano(); crecimiento(); codigo(); planoUnPiso(); }
+dibujar();
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", dibujar);
+new MutationObserver(dibujar).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+// ---------- para presentar: flechas entre partes, y la parte actual en el índice ----------
+const partes = ["inicio", "que-es", "historia", "como-se-juega", "construccion", "decisiones", "hoy", "glosario"].map((id) => document.getElementById(id));
+const enlaces = [...document.querySelectorAll("nav.indice a")];
+function actual() {
+  let i = 0;
+  partes.forEach((p, k) => { if (p.getBoundingClientRect().top < 120) i = k; });
+  return i;
+}
+addEventListener("keydown", (e) => {
+  if (e.target.closest("input, textarea")) return;
+  const i = actual();
+  if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); partes[Math.min(i + 1, partes.length - 1)].scrollIntoView(); }
+  if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); partes[Math.max(i - 1, 0)].scrollIntoView(); }
+});
+addEventListener("scroll", () => {
+  const id = partes[actual()].id;
+  enlaces.forEach((a) => a.classList.toggle("aqui", a.getAttribute("href") === "#" + id));
+}, { passive: true });
+</script>
