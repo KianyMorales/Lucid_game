@@ -1208,6 +1208,12 @@ Sin inteligencia artificial (sin pagar ni conexión): con reglas. Antes, muchos 
 
   Las 32 pruebas pasan (1208 comprobaciones).
 
+### 79. Una clave nueva para el Compañero
+
+- **Qué pasaba:** la clave de la API de Claude se bloqueó, y el Compañero dejó de responder con IA. El juego siguió funcionando con los diálogos escritos, con opciones, como estaba previsto.
+- **Arreglo:** se puso una clave nueva en el secreto `ANTHROPIC_API_KEY` del Worker `lucid-game`, en Cloudflare («Variables and Secrets» → «Rotar» → «Desplegar»). La clave sigue guardada solo en Cloudflare: no se cambió el código del juego ni el del servidor, y no hizo falta exportar un `.exe` nuevo.
+- **Revisado:** con `LUCID.exe` (v1.1), el Compañero vuelve a responder con IA.
+
 ## Créditos
 
 - Letra de la nota: **Caveat**, de The Caveat Project Authors, con licencia SIL Open Font License 1.1 (`ui/fuentes/caveat_licencia_OFL.txt`).
