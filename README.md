@@ -156,7 +156,7 @@ docs/                diseño del juego y capturas para este README
 - Prueba automática: `herramientas/prueba_companero.gd` (42 comprobaciones), entre ellas que en cada habitación aparezca en la ventana o el espejo más cercano.
 
 ### 11. Pensamientos (tarea 1.3)
-- `scripts/pensamientos.gd`: los pensamientos del personaje **solo se oyen** (no aparecen como texto en pantalla). Cada uno suena a un lado de la cabeza, a la izquierda o a la derecha, y pueden sonar varios a la vez; en el Acto III se encima un coro.
+- `scripts/pensamientos.gd`: los pensamientos del personaje se oyen **y se leen**: cada frase aparece escrita en la pantalla del lado por donde suena (desde el 19/11/2026, entrada 79). Cada uno suena a un lado de la cabeza, a la izquierda o a la derecha, y pueden sonar varios a la vez; en el Acto III se encima un coro.
 - Suenan por el canal "Pensamientos", que la persona no puede bajar. Cada acto suena más fuerte y más seguido que el anterior. En la pausa se detienen.
 - Al empezar, en voz muy baja: "Todavía no es momento de salir."
 - La historia (los puzles) puede pedir una frase con `decir()` o varias con `coro()`. Cada pensamiento que suena se anota en la telemetría.
@@ -1208,7 +1208,23 @@ Sin inteligencia artificial (sin pagar ni conexión): con reglas. Antes, muchos 
 
   Las 32 pruebas pasan (1208 comprobaciones).
 
-### 79. Una clave nueva para el Compañero
+### 79. Sin líneas en el piso: guían las voces, y los susurros se leen
+
+- **Por qué:** las líneas azul y roja del piso del puzle 4 ya no tenían mucho sentido. Y los susurros grabados (de Pixabay) no dicen las palabras de verdad, así que no se entendía qué decían los pensamientos.
+- **Puzle 4 sin líneas** (`puzle_4.gd`): se quitaron las dos líneas pintadas. Los caminos siguen siendo los mismos puntos, pero ahora son invisibles y **los guía una voz**. Cada voz susurra cada 4 segundos desde el próximo punto de su camino, y se adelanta cuando la persona llega. Callan si la persona está lejos (más de 14 m) o cuando la puerta ya se abrió.
+  - Las voces que ayudan: «No hace falta salir de aquí. Sigue mi voz.» y después, guiando, «Por aquí...». El camino largo termina en la tercera puerta a la izquierda, que queda sin llave, como antes.
+  - Las voces que confunden: «No, por aquí. Ven conmigo.» y después «Es por acá...». Dan la vuelta y regresan al comienzo, y el cuadro cambia de lugar, como antes.
+  - Las cuatro frases son nuevas y están en BORRADOR (`pensamientos_frases.gd`). Reemplazan a «Sigue la línea del piso.» y «Sigue la línea roja.».
+  - Los susurros que guían no hacen fallar al Compañero ni se anotan en la telemetría cada vez (se anota igual cada camino seguido hasta el final). El avance guardado no cambia.
+- **Los susurros se leen** (`pensamientos.gd`): cada frase que suena aparece escrita en la pantalla, con sus palabras, **del lado por donde suena** (izquierda o derecha, a una altura al azar). La voz que guía se escribe donde está en el pasillo, o al costado si queda detrás. El texto aparece suave y se desvanece al terminar el sonido. Con más lucidez el canal suena más bajo y el texto se ve **más transparente**. En el coro del Acto III se encima. Va debajo de la interfaz, el chat y la pausa.
+- **La historia** (`LUCID_Historia_Soledad_v2.docx`): «Una línea azul pintada en el piso…» ahora dice «Un susurro va unos pasos por delante ("Por aquí...")…», y lo mismo con la línea roja. Respaldo en `respaldos/` (`..._antes_voces_guian_20261119_0804.docx`).
+- **Pruebas:** `prueba_puzle_4.gd` (92 comprobaciones): ya no hay líneas; cada voz susurra desde el próximo punto de su camino y se adelanta al seguirla; se ve escrito; con la puerta abierta dejan de guiar. `prueba_pensamientos.gd` (37): cada frase se escribe con sus palabras y de su lado, la lucidez la vuelve más transparente, al callar se desvanece y el coro muestra las cuatro.
+- **Revisado** con capturas del pasillo del piso 2: sin líneas, con «Sigue mi voz.» a la derecha, «Por aquí...» al fondo del pasillo y «Ven conmigo.» a la izquierda. Sobre paredes blancas, el texto claro con borde oscuro se lee, aunque algo suave.
+- **No se probó:** jugarlo entero siguiendo las voces de oído, ni con audífonos.
+
+  Las 32 pruebas pasan (1221 comprobaciones).
+
+### 80. Una clave nueva para el Compañero
 
 - **Qué pasaba:** la clave de la API de Claude se bloqueó, y el Compañero dejó de responder con IA. El juego siguió funcionando con los diálogos escritos, con opciones, como estaba previsto.
 - **Arreglo:** se puso una clave nueva en el secreto `ANTHROPIC_API_KEY` del Worker `lucid-game`, en Cloudflare («Variables and Secrets» → «Rotar» → «Desplegar»). La clave sigue guardada solo en Cloudflare: no se cambió el código del juego ni el del servidor, y no hizo falta exportar un `.exe` nuevo.

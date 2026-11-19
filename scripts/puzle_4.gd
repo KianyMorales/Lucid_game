@@ -19,15 +19,19 @@ extends Node3D
 #   Mirar cuál puerta no abre no alcanza: hace falta la llave.
 #   El Compañero aparece en el vidrio del cuadro y mira hacia donde quedó el
 #   último pedazo; en el chat, la ayuda por niveles (companero_dialogos.gd).
-# - Camino de las voces que ayudan: "No hace falta salir de aquí. Sigue la línea
-#   del piso." Una línea azul da una vuelta larga por el pasillo y el rellano y
-#   termina en la puerta correcta: al llegar al final, queda sin llave. Desde que
-#   se la sigue de verdad (hasta el fondo del pasillo y de vuelta), la pared queda
-#   blanca: no aparecen más pedazos. Lo que se siguió de la azul no cuenta si
-#   después se sigue la roja (las dos empiezan casi en el mismo lugar).
-# - Camino de las voces que confunden: "Sigue la línea roja." La línea roja da la
-#   vuelta y regresa al comienzo; al llegar, el cuadro ya cambió de lugar otra vez.
-#   Se puede volver a intentar.
+# - Camino de las voces que ayudan: "No hace falta salir de aquí. Sigue mi voz."
+#   Un susurro ("Por aquí...") va unos pasos por delante, por un camino largo
+#   por el pasillo y el rellano (el "azul"), y termina en la puerta correcta: al
+#   llegar al final, queda sin llave. Desde que se lo sigue de verdad (hasta el
+#   fondo del pasillo y de vuelta), la pared queda blanca: no aparecen más
+#   pedazos. Lo que se siguió del azul no cuenta si después se sigue el "rojo"
+#   (los dos empiezan casi en el mismo lugar).
+# - Camino de las voces que confunden: "No, por aquí. Ven conmigo." Otro susurro
+#   ("Es por acá...") da la vuelta y regresa al comienzo (el "rojo"); al llegar,
+#   el cuadro ya cambió de lugar otra vez. Se puede volver a intentar.
+# Antes eran dos líneas pintadas en el piso (azul y roja); desde el 19/11/2026
+# los caminos son invisibles y guían las voces: cada susurro suena desde el
+# próximo punto del camino, y su texto aparece donde suena (pensamientos.gd).
 #
 # El puzle se resuelve recién al entrar al cuarto de TV y libros, con el camino
 # con el que se abrió la puerta: ahí termina el Acto II (cuarto_tv.gd).
@@ -40,15 +44,15 @@ const PUZLE := "cuadro"
 const CENTRO := Vector2(7.0, 6.0)
 const ALTO_PISO := 3.0
 const PEDAZOS := 4
-const CERCA := 0.6                 # metros: qué tan cerca hay que pasar de cada punto de la línea
+const CERCA := 0.6                 # metros: qué tan cerca hay que pasar de cada punto del camino
 const SEGUNDOS_ENTRE_VOCES := 4.0
-# desde qué punto de la línea azul cuenta que la está siguiendo: bajó por el pasillo
+# desde qué punto del camino azul cuenta que la está siguiendo: bajó por el pasillo
 # hasta el fondo y volvió por el otro lado (nadie hace eso sin querer)
 const SIGUIENDO_LA_AZUL := 5
-# desde qué punto de la línea roja cuenta que la está siguiendo: lo que llevaba de
-# la azul no vale (al empezar, las dos pasan cerca)
+# desde qué punto del camino rojo cuenta que lo está siguiendo: lo que llevaba
+# del azul no vale (al empezar, las dos pasan cerca)
 const SIGUIENDO_LA_ROJA := 2
-# las líneas del piso: los puntos por los que pasan, en orden
+# los caminos de las voces (invisibles): los puntos por los que pasan, en orden
 const LINEA_AZUL := [
 	Vector2(7.3, 6.3), Vector2(6.55, 6.3), Vector2(6.55, 0.8), Vector2(7.2, 0.8), Vector2(7.2, 5.6),
 	Vector2(10.2, 5.6), Vector2(10.2, 7.6), Vector2(6.55, 7.6), Vector2(6.55, 10.5), Vector2(6.25, 10.5),
@@ -57,8 +61,14 @@ const LINEA_ROJA := [
 	Vector2(7.3, 6.7), Vector2(6.95, 6.7), Vector2(6.95, 11.5), Vector2(7.25, 11.5), Vector2(7.25, 7.0),
 	Vector2(7.3, 6.7),
 ]
-const AZUL := Color(0.25, 0.45, 0.8)
-const ROJO := Color(0.78, 0.22, 0.2)
+# las voces que guían: cada cuánto susurran desde el próximo punto del camino,
+# a qué altura y desde qué distancia se las tiene en cuenta (si está lejos, callan)
+const SEGUNDOS_ENTRE_SUSURROS := 4.0
+const DESFASE_ROJO := 2.0          # así no suenan las dos encima
+const SEGUNDOS_ANTES_DE_GUIAR := 3.0   # después de la primera frase de cada voz
+const ALTO_SUSURRO := 1.4
+const LEJOS_SUSURRO := 14.0
+const SUSURRO_GUIA := {"azul": "a2_por_aqui", "roja": "a2_es_por_aca"}
 # los cuartos que empiezan a oscuras en el Acto II (los focos de luces/piso_2)
 const A_OSCURAS := ["atico", "atico_fondo", "cuarto_vacio"]
 # el plano que se arma con los pedazos: el piso 1 (como en blender_apartamento.py),
@@ -91,9 +101,8 @@ const HUECOS := [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]
 
 var pedazos := 0                   # cuántos aparecieron en la pared (los tomados: tomados())
 var lugares_de_pedazos: Array[int] = []   # en qué lugar del cuadro (cuadro_movil.gd) quedó cada uno
-var pared_blanca := false          # siguió la línea azul: no aparecen más pedazos
+var pared_blanca := false          # siguió la voz del camino azul: no aparecen más pedazos
 var plano: Image                   # sin la marca: la marca aparece solo con el plano bien armado
-var lineas := {}                   # "azul"/"roja" -> Node3D
 # el rompecabezas: en qué hueco está cada pedazo (-1 = suelto) y cuánto está girado
 var en_hueco: Array[int] = [-1, -1, -1, -1]
 var giro: Array[int] = []
@@ -105,6 +114,8 @@ var camino_elegido := ""          # con qué camino se abrió la puerta (el puzl
 
 var _avance := {"azul": 0, "roja": 0}
 var _voces_dichas := false
+var _roja_dicha := false
+var _espera_guia := {"azul": 0.0, "roja": DESFASE_ROJO}
 var _ultimo_pedazo := -1           # el lugar donde quedó el último pedazo
 var _visor: CanvasLayer
 var _huecos: Array[TextureRect] = []
@@ -117,8 +128,6 @@ func _ready() -> void:
 	giro.assign(GIRO_INICIAL)
 	plano = dibujar_plano(false)
 	_crear_visor()
-	lineas.azul = _pintar_linea("linea_azul", LINEA_AZUL, AZUL, 0.0)
-	lineas.roja = _pintar_linea("linea_roja", LINEA_ROJA, ROJO, 0.001)
 	_cuadro().cambio_de_lugar.connect(_al_cambiar_el_cuadro)
 	get_node(puerta).abierta_con_llave.connect(_al_abrir_con_llave)
 	_estado().acto_cambio.connect(_al_cambiar_de_acto)
@@ -128,13 +137,13 @@ func _ready() -> void:
 
 # Al continuar una partida guardada (guardado.gd): los cuartos vuelven a estar a
 # oscuras si está en el Acto II sin resolverlo. La puerta la pone el guardado, y
-# el avance (los pedazos, el plano, las líneas) lo pone poner_avance().
+# el avance (los pedazos, el plano, los caminos de las voces) lo pone poner_avance().
 func restaurar() -> void:
 	_al_cambiar_de_acto(_estado().acto)
 
 
 # Lo que se guarda del avance a medias (guardado.gd), para que al continuar no se
-# pierda nada: el cuadro, los pedazos y dónde quedaron, el plano y las líneas.
+# pierda nada: el cuadro, los pedazos y dónde quedaron, el plano y los caminos de las voces.
 func datos_guardado() -> Dictionary:
 	return {
 		"cuadro": _cuadro().datos_guardado(),
@@ -179,6 +188,7 @@ func poner_avance(datos: Dictionary) -> void:
 		for color in _avance:
 			_avance[color] = int(datos.avance.get(color, 0))
 	_voces_dichas = datos.get("voces_dichas", false) == true
+	_roja_dicha = _voces_dichas
 	camino_elegido = str(datos.get("camino_elegido", ""))
 	if datos.get("llave_escondida", false) == true:
 		if datos.get("llave_encontrada", false) == true:
@@ -214,24 +224,52 @@ func _process(_delta: float) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if not _activo():
 		return
 	if not _voces_dichas and _cuadro().persona_en_el_pasillo():
 		_voces_dichas = true
-		_decir("a2_linea_piso")
-		get_tree().create_timer(SEGUNDOS_ENTRE_VOCES).timeout.connect(_voz_de_la_linea_roja)
+		_decir("a2_sigue_mi_voz")
+		_espera_guia.azul = SEGUNDOS_ANTES_DE_GUIAR
+		get_tree().create_timer(SEGUNDOS_ENTRE_VOCES).timeout.connect(_voz_del_camino_rojo)
 	var donde := _persona_en_plano()
 	_seguir("azul", LINEA_AZUL, donde)
 	_seguir("roja", LINEA_ROJA, donde)
+	_guiar("azul", LINEA_AZUL, donde, delta)
+	if _roja_dicha:
+		_guiar("roja", LINEA_ROJA, donde, delta)
 
 
-func _voz_de_la_linea_roja() -> void:
+func _voz_del_camino_rojo() -> void:
 	if _activo():
-		_decir("a2_linea_roja")
+		_roja_dicha = true
+		_decir("a2_ven_conmigo")
+		_espera_guia.roja = SEGUNDOS_ANTES_DE_GUIAR
 
 
-# Avanza en una línea si la persona pasa cerca del próximo punto.
+# La voz de un camino susurra cada tanto desde el próximo punto, mientras la
+# persona está en el piso 2 y la puerta sigue cerrada (con el texto donde suena).
+func _guiar(color: String, puntos: Array, donde: Vector2, delta: float) -> void:
+	_espera_guia[color] = maxf(_espera_guia[color] - delta, 0.0)
+	if _espera_guia[color] > 0.0 or not _voces_dichas or camino_elegido != "":
+		return
+	var punto: Vector2 = puntos[mini(_avance[color], puntos.size() - 1)]
+	if donde.distance_to(punto) > LEJOS_SUSURRO:
+		return   # lejos: calla, y susurra apenas vuelve a estar cerca
+	_espera_guia[color] = SEGUNDOS_ENTRE_SUSURROS
+	var pensamientos := get_tree().get_first_node_in_group("pensamientos")
+	if pensamientos:
+		pensamientos.decir(SUSURRO_GUIA[color], {"en": lugar_del_susurro(color), "guia": true})
+
+
+# Desde dónde susurra ahora la voz de ese camino: su próximo punto, a la altura de la cabeza.
+func lugar_del_susurro(color: String) -> Vector3:
+	var puntos: Array = LINEA_AZUL if color == "azul" else LINEA_ROJA
+	var punto: Vector2 = puntos[mini(_avance[color], puntos.size() - 1)]
+	return Vector3(punto.x - CENTRO.x, ALTO_PISO + ALTO_SUSURRO, CENTRO.y - punto.y)
+
+
+# Avanza en un camino si la persona pasa cerca del próximo punto.
 func _seguir(color: String, puntos: Array, donde: Vector2) -> void:
 	var siguiente: int = _avance[color]
 	if siguiente >= puntos.size() or donde.distance_to(puntos[siguiente]) > CERCA:
@@ -260,7 +298,7 @@ func avance(color: String) -> int:
 	return _avance[color]
 
 
-# La línea azul lleva a la puerta y la deja sin llave: el camino largo, sin aprender nada.
+# El camino azul lleva a la puerta y la deja sin llave: el camino largo, sin aprender nada.
 func _llegar_por_la_linea_azul() -> void:
 	if not get_node(puerta).con_llave:
 		return   # ya estaba abierta (con la llave o por una vuelta anterior)
@@ -780,31 +818,6 @@ func _jugador_bloqueado(si: bool) -> void:
 	var jugador := get_tree().get_first_node_in_group("jugador")
 	if jugador:
 		jugador.bloqueado = si
-
-
-# ------------------------------------------------------------------
-# lo que se ve: las líneas del piso
-# ------------------------------------------------------------------
-
-func _pintar_linea(nombre: String, puntos: Array, color: Color, alto_extra: float) -> Node3D:
-	var nodo := Node3D.new()
-	nodo.name = nombre
-	add_child(nodo)
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	material.roughness = 0.5
-	for i in puntos.size() - 1:
-		var desde: Vector2 = puntos[i]
-		var hasta: Vector2 = puntos[i + 1]
-		var tramo := MeshInstance3D.new()
-		tramo.mesh = BoxMesh.new()
-		tramo.mesh.size = Vector3(desde.distance_to(hasta) + 0.08, 0.004, 0.08)
-		tramo.mesh.material = material
-		var medio := (desde + hasta) / 2.0
-		tramo.position = Vector3(medio.x - CENTRO.x, ALTO_PISO + 0.004 + alto_extra, CENTRO.y - medio.y)
-		tramo.rotation.y = atan2(hasta.y - desde.y, hasta.x - desde.x)
-		nodo.add_child(tramo)
-	return nodo
 
 
 # ------------------------------------------------------------------

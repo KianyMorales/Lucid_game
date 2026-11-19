@@ -15,6 +15,7 @@ extends RefCounted
 #   reaccion   las dice la historia en un momento puntual
 #   coro       Acto III: suenan varias a la vez
 #
+
 # acto = 0 quiere decir "en cualquier acto".
 #
 # Si existe res://sonidos/pensamientos/<id>.ogg (o .wav), se usa esa grabación;
@@ -33,8 +34,13 @@ const FRASES := {
 	"a2_otra_salida": {"acto": 2, "tipo": "ayudan", "texto": "No mires eso. Hay otra salida."},
 	"a2_fue_ayer": {"acto": 2, "tipo": "confunden", "texto": "Fue solo ayer. Pon cero uno."},
 	"a2_ni_eso": {"acto": 2, "tipo": "reaccion", "texto": "Ni eso te sale."},
-	"a2_linea_piso": {"acto": 2, "tipo": "ayudan", "texto": "No hace falta salir de aquí. Sigue la línea del piso."},
-	"a2_linea_roja": {"acto": 2, "tipo": "confunden", "texto": "Sigue la línea roja."},
+	# puzle 4: las voces guían por el pasillo (BORRADOR, 19/11/2026: antes eran
+	# líneas pintadas en el piso). "Por aquí..." y "Es por acá..." se repiten
+	# mientras guían, desde el punto al que llevan.
+	"a2_sigue_mi_voz": {"acto": 2, "tipo": "ayudan", "texto": "No hace falta salir de aquí. Sigue mi voz."},
+	"a2_por_aqui": {"acto": 2, "tipo": "ayudan", "texto": "Por aquí..."},
+	"a2_ven_conmigo": {"acto": 2, "tipo": "confunden", "texto": "No, por aquí. Ven conmigo."},
+	"a2_es_por_aca": {"acto": 2, "tipo": "confunden", "texto": "Es por acá..."},
 	"a2_puerta_de_al_lado": {"acto": 2, "tipo": "reaccion", "texto": "Es para la puerta de al lado. No es para ti."},
 	"a2_no_abras": {"acto": 2, "tipo": "reaccion", "texto": "No abras. Te va a ver así. Se irá. Todo el mundo se va."},
 	"a2_que_le_vas_a_decir": {"acto": 2, "tipo": "reaccion", "texto": "¿Y qué le vas a decir después de tanto tiempo?"},
