@@ -62,14 +62,20 @@ func _probar() -> void:
 	comprobar(not escena.get_node("luces/piso_2/atico").encendido and not escena.get_node("luces/piso_2/cuarto_vacio").encendido, "el ático y el cuarto vacío empiezan a oscuras")
 	comprobar(escena.get_node("luces/piso_2/huespedes").encendido, "los otros cuartos tienen luz")
 	await _ir_a(PASILLO)
-	comprobar(_sonando("a2_linea_piso"), "al entrar al pasillo: \"No hace falta salir de aquí. Sigue la línea del piso.\"")
-	await _segundos(puzle.SEGUNDOS_ENTRE_VOCES + 0.3)
-	comprobar(_sonando("a2_linea_roja"), "y después: \"Sigue la línea roja.\"")
+	comprobar(_sonando("a2_sigue_mi_voz"), "al entrar al pasillo: \"No hace falta salir de aquí. Sigue mi voz.\"")
+	var guia: AudioStreamPlayer3D = await _esperar_voz("a2_por_aqui", puzle.SEGUNDOS_ANTES_DE_GUIAR + 1.0)
+	comprobar(guia != null and guia.get_meta("en", Vector3.ZERO).distance_to(puzle.lugar_del_susurro("azul")) < 0.01,
+		"la voz que ayuda susurra \"Por aquí...\" desde el próximo punto de su camino")
+	comprobar("Por aquí..." in escena.get_node("pensamientos").textos_en_pantalla(), "y se ve escrito en la pantalla")
+	comprobar(await _esperar_voz("a2_ven_conmigo", puzle.SEGUNDOS_ENTRE_VOCES) != null, "y después: \"No, por aquí. Ven conmigo.\"")
+	var guia_roja: AudioStreamPlayer3D = await _esperar_voz("a2_es_por_aca", puzle.SEGUNDOS_ANTES_DE_GUIAR + 1.0)
+	comprobar(guia_roja != null and guia_roja.get_meta("en", Vector3.ZERO).distance_to(puzle.lugar_del_susurro("roja")) < 0.01,
+		"la que confunde susurra \"Es por acá...\" desde el suyo")
 	var companero: Node3D = escena.get_node("companero")
 	companero.ir_a(cuadro.vidrio)
 	await _cuadros(2)
 	comprobar(cuadro.cuarto() == "pasillo_alto" and companero.gesto_actual() == "mirar_abajo", "el cuadro empieza en el pasillo; el Compañero, en su vidrio, mira hacia abajo")
-	comprobar(puzle.lineas.azul.get_child_count() == puzle.LINEA_AZUL.size() - 1 and puzle.lineas.roja.get_child_count() == puzle.LINEA_ROJA.size() - 1, "en el piso están la línea azul y la línea roja")
+	comprobar(puzle.get_children().filter(func(n): return n is MeshInstance3D or n.name.begins_with("linea")).is_empty(), "en el piso ya no hay líneas pintadas")
 
 	print("Con el Compañero: buscar el cuadro en los cuartos")
 	await _ir_a(RELLANO)
@@ -233,18 +239,28 @@ func _probar() -> void:
 	comprobar(puzle.tomados() == 0, "los pedazos del plano ya no sirven: salen del inventario")
 	comprobar(estado.acto == 3, "con los puzles 3 y 4 resueltos empieza el Acto III")
 
-	print("Con las voces que ayudan: la línea azul")
+	print("Con las voces que ayudan: seguir la voz (el camino azul)")
 	await _cargar()
 	estado.empezar_acto(2)
 	await _ir_a(PASILLO)
 	await _ir_a(RELLANO)
 	comprobar(puzle.pedazos == 1, "antes de seguirla, el cuadro deja un pedazo")
-	for punto: Vector2 in puzle.LINEA_AZUL:
-		await _ir_a(punto)
+	var primer_lugar: Vector3 = puzle.lugar_del_susurro("azul")
+	for i in 3:
+		await _ir_a(puzle.LINEA_AZUL[i])
+	comprobar(puzle.lugar_del_susurro("azul").distance_to(primer_lugar) > 1.0, "al seguirla, la voz se adelanta al punto siguiente")
+	for i in range(3, puzle.LINEA_AZUL.size()):
+		await _ir_a(puzle.LINEA_AZUL[i])
 	await _segundos(1.0)
 	comprobar(not puzle.esta_resuelto() and puzle.camino_elegido == estado.VOCES_AYUDAN, "al seguirla hasta el final, el camino queda como de las voces que ayudan")
 	comprobar(not puerta.con_llave, "y llega a la misma puerta, que queda sin llave")
 	comprobar(_sonando("aqui_estas_bien"), "\"¿Ves? Aquí estás bien.\"")
+	var guio := false
+	var hasta := Time.get_ticks_msec() + int(puzle.SEGUNDOS_ENTRE_SUSURROS * 2000)
+	while Time.get_ticks_msec() < hasta:
+		await create_timer(0.02).timeout
+		guio = guio or _voz("a2_por_aqui") != null or _voz("a2_es_por_aca") != null
+	comprobar(not guio, "con la puerta abierta, las voces dejan de guiar")
 	await _ir_a(CENTROS[cuadro.cuarto()])
 	await _ir_a(PASILLO)
 	comprobar(puzle.pared_blanca and puzle.pedazos == 1, "desde entonces la pared queda blanca: no aparecen más pedazos")
@@ -255,14 +271,14 @@ func _probar() -> void:
 	await _cuadros(3)
 	comprobar(puzle.esta_resuelto() and estado.conteo_confianza[estado.VOCES_AYUDAN] == 1, "al entrar al cuarto, el puzle cuenta como de las voces que ayudan")
 
-	print("Con las voces que confunden: la línea roja")
+	print("Con las voces que confunden: el camino rojo")
 	await _cargar()
 	estado.empezar_acto(2)
 	await _ir_a(PASILLO)
 	var antes: int = cuadro.lugar
 	for punto: Vector2 in puzle.LINEA_ROJA:
 		await _ir_a(punto)
-	comprobar(estado.conteo_confianza[estado.VOCES_CONFUNDEN] == 1 and not puzle.esta_resuelto(), "la línea roja vuelve al comienzo: cuenta el intento y no resuelve")
+	comprobar(estado.conteo_confianza[estado.VOCES_CONFUNDEN] == 1 and not puzle.esta_resuelto(), "el camino rojo vuelve al comienzo: cuenta el intento y no resuelve")
 	comprobar(cuadro.lugar != antes, "y el cuadro ya cambió de lugar otra vez")
 	comprobar(puerta.con_llave, "la puerta sigue cerrada")
 	for punto: Vector2 in puzle.LINEA_ROJA:
@@ -319,6 +335,24 @@ func _ir_a(en_plano: Vector2) -> void:
 	jugador.velocity = Vector3.ZERO
 	for i in 3:
 		await physics_frame
+
+
+# Espera hasta que suene esa frase (o null si no sonó en ese tiempo).
+func _esperar_voz(id: String, segundos: float) -> AudioStreamPlayer3D:
+	var hasta := Time.get_ticks_msec() + int(segundos * 1000)
+	while Time.get_ticks_msec() < hasta:
+		var voz := _voz(id)
+		if voz:
+			return voz
+		await create_timer(0.02).timeout
+	return _voz(id)
+
+
+func _voz(id: String) -> AudioStreamPlayer3D:
+	for voz in escena.get_node("pensamientos").voces:
+		if voz.playing and voz.get_meta("frase", "") == id:
+			return voz
+	return null
 
 
 func _sonando(id: String) -> bool:

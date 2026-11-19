@@ -35,7 +35,7 @@ func _probar() -> void:
 	print("Las frases")
 	var frases: Dictionary = PensamientosFrases.FRASES
 	var borrador: Dictionary = PensamientosFrases.BORRADOR
-	comprobar(frases.size() == 42, "hay 42 frases: 26 de la historia y 16 nuevas aprobadas (%d)" % frases.size())
+	comprobar(frases.size() == 44, "hay 44 frases: 28 de la historia (4 del puzle 4, en BORRADOR) y 16 nuevas aprobadas (%d)" % frases.size())
 	comprobar(frases.keys().all(func(id): return not borrador.has(id)), "los borradores tienen sus propios nombres")
 	var con_genero := []
 	for id in frases.keys() + borrador.keys():
@@ -124,9 +124,40 @@ func _probar() -> void:
 	var controles := escena.find_children("*", "Range", true, false).filter(func(c): return not c is ScrollBar)
 	comprobar(controles.size() == 1, "sigue habiendo un solo control de volumen (el general)")
 
-	print("Solo se oyen")
-	var textos := pensamientos.find_children("*", "Control", true, false) + pensamientos.find_children("*", "Label3D", true, false)
-	comprobar(textos.is_empty(), "no hay texto en pantalla")
+	print("También se leen")
+	pensamientos.callar()
+	await _segundos(1.0)
+	comprobar(pensamientos.textos.is_empty(), "callados, no hay texto en pantalla")
+	var ancho: float = root.get_visible_rect().size.x
+	pensamientos.decir("a2_ni_eso", {"paneo": -0.9})
+	pensamientos.decir("a2_se_esta_cansando", {"paneo": 0.9})
+	comprobar(pensamientos.textos_en_pantalla() == ["Ni eso te sale.", "¿Ves? Se está cansando. Todo el mundo se cansa."],
+			"cada frase que suena aparece escrita, con sus palabras %s" % [pensamientos.textos_en_pantalla()])
+	await _segundos(0.5)
+	var texto_izq: Label = pensamientos.textos[0].rotulo
+	var texto_der: Label = pensamientos.textos[1].rotulo
+	comprobar(texto_izq.get_global_rect().get_center().x < ancho * 0.45 and texto_der.get_global_rect().get_center().x > ancho * 0.55,
+			"cada una del lado por donde suena")
+	comprobar(texto_izq.modulate.a > 0.3, "y se ve (alfa %.2f)" % texto_izq.modulate.a)
+	var canal := AudioServer.get_bus_index("Pensamientos")
+	var antes := AudioServer.get_bus_volume_db(canal)
+	AudioServer.set_bus_volume_db(canal, pensamientos.CANAL_BAJO_DB)
+	var con_lucidez: float = pensamientos._alfa_por_lucidez()
+	AudioServer.set_bus_volume_db(canal, pensamientos.CANAL_ALTO_DB)
+	var sin_lucidez: float = pensamientos._alfa_por_lucidez()
+	AudioServer.set_bus_volume_db(canal, antes)
+	comprobar(con_lucidez < sin_lucidez, "con más lucidez (más bajo) se ve más transparente (%.2f < %.2f)" % [con_lucidez, sin_lucidez])
+	var lugar := Vector3(0, 1.5, -40)
+	pensamientos.decir("a2_por_aqui", {"en": lugar, "guia": true})
+	comprobar(pensamientos.voces.any(func(v): return v.playing and v.has_meta("en") and v.global_position.distance_to(lugar) < 0.01),
+			"una voz que guía suena desde un lugar del mundo, no pegada a la cabeza")
+	pensamientos.callar()
+	comprobar(pensamientos.textos_en_pantalla().is_empty(), "al callar, el texto deja de estar")
+	await _segundos(pensamientos.SEGUNDOS_DESVANECER + 0.3)
+	comprobar(pensamientos.textos.is_empty(), "y se desvanece del todo")
+	pensamientos.coro(["a3_abre_la_puerta", "a3_no_te_muevas", "a3_llama", "a3_nadie_contesta"])
+	comprobar(pensamientos.textos_en_pantalla().size() == 4, "en el coro del Acto III se ven las cuatro, encimadas")
+	pensamientos.callar()
 
 	print("Telemetría")
 	var eventos: Array = JSON.parse_string(FileAccess.get_file_as_string(telemetria.ruta)).eventos

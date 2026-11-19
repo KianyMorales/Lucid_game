@@ -288,7 +288,7 @@ func _lugares_a_respetar() -> Array:
 		puntos.append(["el cable", 2, punto])
 	for linea in [escena.get_node("puzle_4").LINEA_AZUL, escena.get_node("puzle_4").LINEA_ROJA]:
 		for punto in linea:
-			puntos.append(["la línea del piso", 2, punto])
+			puntos.append(["el camino de las voces", 2, punto])
 	return puntos
 
 
