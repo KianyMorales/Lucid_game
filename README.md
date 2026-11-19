@@ -1224,6 +1224,17 @@ Sin inteligencia artificial (sin pagar ni conexión): con reglas. Antes, muchos 
 
   Las 32 pruebas pasan (1221 comprobaciones).
 
+### 80. Los objetos solo sirven en la mano: la pantalla lo dice
+
+- **Por qué:** para usar una llave o el gancho hay que abrir el inventario y tomarlos en la mano, pero el juego solo decía «Tab: inventario» la primera vez. En una puerta cerrada, con la llave guardada, solo se veía «Está cerrada con llave.» y no se sabía qué faltaba.
+- **Al tomar un objeto** (`objeto_recogible.gd`, `puzle_4.gd`): cada vez, el aviso dice cómo usarlo. Con la copia de la llave, el gancho o la llave de la planta: «Para usar un objeto, abre el inventario (Tab) y elige «Tomar en la mano».». Con un pedazo del plano: «Abre el inventario (Tab) y elige «Armar el plano».». Estos avisos quedan 5 segundos en pantalla en vez de 2,5.
+- **En una puerta cerrada con llave** (`puerta.gd`): si la abre un objeto, la mano está vacía y se lleva algo que se toma en la mano, al «Está cerrada con llave.» se le suma la misma frase. No dice cuál objeto, para no regalar la solución. No sale en la puerta del teclado ni en la del candado, ni si ya hay algo en la mano.
+- Los textos están en `objetos.gd` (`AVISO_TOMAR_EN_LA_MANO`, `AVISO_ABRIR`) y están en BORRADOR. El aviso de la interfaz (`interfaz.gd`) ahora puede ocupar dos líneas.
+- **Pruebas:** `prueba_inventario.gd` (37 comprobaciones): el aviso al tomar el gancho, que cabe en la pantalla, el de los pedazos, el de la puerta con la mano vacía, y que no sale en el teclado, el candado, con algo en la mano o sin nada que llevar. `prueba_puzle_4.gd` (92) ahora espera el aviso nuevo de los pedazos.
+- **No se probó:** jugarlo de verdad y ver si 5 segundos alcanzan para leerlo.
+
+  Las 32 pruebas pasan (1229 comprobaciones).
+
 ## Créditos
 
 - Letra de la nota: **Caveat**, de The Caveat Project Authors, con licencia SIL Open Font License 1.1 (`ui/fuentes/caveat_licencia_OFL.txt`).

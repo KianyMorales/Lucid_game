@@ -121,6 +121,34 @@ func _probar() -> void:
 	comprobar(estado.en_mano == "" and etiqueta.text == "" and not jugador.mano.visible,
 			"si el objeto se gasta, la mano queda vacía")
 
+	print("Los objetos solo sirven en la mano: el aviso lo dice")
+	var interfaz: CanvasLayer = escena.get_node("interfaz")
+	var recogible := StaticBody3D.new()
+	recogible.set_script(load("res://scripts/objeto_recogible.gd"))
+	recogible.objeto = "gancho"
+	recogible.nombre = "el gancho de ropa"
+	escena.add_child(recogible)
+	recogible.interactuar()
+	await _cuadros(3)
+	comprobar(interfaz.aviso.text == "Tomaste el gancho de ropa. " + Objetos.AVISO_TOMAR_EN_LA_MANO,
+			"al tomar el gancho dice cómo usarlo: \"%s\"" % interfaz.aviso.text)
+	comprobar(interfaz.aviso.get_global_rect().end.x <= pantalla.end.x and interfaz.aviso.get_line_count() <= 2,
+			"el aviso cabe en la pantalla (%d líneas)" % interfaz.aviso.get_line_count())
+	comprobar(Objetos.como_usar("pedazo_plano_2") == "Abre el inventario (Tab) y elige «Armar el plano».",
+			"con un pedazo del plano dice cómo armarlo")
+	var cocina: Node = escena.get_node("puertas/cocina")
+	comprobar(cocina.aviso_sobre_la_mano(), "en una puerta con llave, con la mano vacía y algo que llevar: dice cómo tomarlo")
+	cocina._avisar_cerrada()
+	await _cuadros(2)
+	comprobar(interfaz.aviso.text == cocina.aviso_cerrada + " " + Objetos.AVISO_TOMAR_EN_LA_MANO,
+			"la puerta dice \"%s\"" % interfaz.aviso.text)
+	comprobar(not escena.get_node("puertas/puzle_1").aviso_sobre_la_mano() and not escena.get_node("puertas/escalera").aviso_sobre_la_mano(),
+			"en la del teclado y la del candado no lo dice")
+	estado.tomar_en_mano("gancho")
+	comprobar(not cocina.aviso_sobre_la_mano(), "con algo en la mano no lo dice")
+	estado.quitar_objeto("gancho")
+	comprobar(not cocina.aviso_sobre_la_mano(), "sin nada que llevar no lo dice")
+
 	print("Telemetría")
 	var eventos: Array = JSON.parse_string(FileAccess.get_file_as_string(telemetria.ruta)).eventos
 	var nombres := eventos.map(func(e): return e.evento)

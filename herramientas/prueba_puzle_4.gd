@@ -115,10 +115,10 @@ func _probar() -> void:
 	pedazo.interactuar()
 	await _cuadros(2)
 	comprobar(puzle.tiene_pedazo(0) and not puzle.has_node("pedazo_1"), "con E el pedazo sale de la pared y queda en el inventario")
-	comprobar(aviso.text == "Un pedazo del plano (1/4).", "dice \"%s\"" % aviso.text)
+	comprobar(aviso.text == "Un pedazo del plano (1/4). " + Objetos.como_usar("pedazo_plano_1"), "dice \"%s\"" % aviso.text)
 	puzle.get_node("pedazo_2").interactuar()
 	await _cuadros(2)
-	comprobar(aviso.text == "Un pedazo del plano (2/4).", "el contador sube: \"%s\"" % aviso.text)
+	comprobar(aviso.text == "Un pedazo del plano (2/4). " + Objetos.como_usar("pedazo_plano_1"), "el contador sube: \"%s\"" % aviso.text)
 	inventario.abrir()
 	await _cuadros(2)
 	var casilla: Button = inventario.grilla.get_node_or_null("pedazo_plano")
@@ -137,7 +137,7 @@ func _probar() -> void:
 	for numero in [2, 3]:
 		puzle.get_node("pedazo_%d" % (numero + 1)).interactuar()
 	await _cuadros(2)
-	comprobar(puzle.tomados() == 4 and aviso.text == "Un pedazo del plano (4/4).", "toma los cuatro: \"%s\"" % aviso.text)
+	comprobar(puzle.tomados() == 4 and aviso.text == "Un pedazo del plano (4/4). " + Objetos.como_usar("pedazo_plano_1"), "toma los cuatro: \"%s\"" % aviso.text)
 	comprobar(not puzle.esta_resuelto() and puerta.con_llave, "con los cuatro en el inventario todavía no se resuelve")
 
 	print("Armar el plano")

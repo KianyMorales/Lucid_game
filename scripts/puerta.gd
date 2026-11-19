@@ -157,7 +157,7 @@ func interactuar() -> void:
 			con_llave = false
 			get_node("/root/GameState").quitar_objeto(llave_usada)
 		else:
-			_avisar(aviso_cerrada)
+			_avisar_cerrada()
 			intento_abrir.emit(false)
 			return
 	abrir()
@@ -233,6 +233,35 @@ func _girar(grados: float, segundos := SEGUNDOS_GIRO) -> void:
 	_tween = create_tween()
 	_tween.tween_property(bisagra, "rotation:y", deg_to_rad(grados), segundos) \
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT if segundos >= SEGUNDOS_GIRO else Tween.EASE_IN)
+
+
+# «Está cerrada con llave.» Si la abre un objeto (no un teclado ni un candado), la
+# mano está vacía y lleva algo que se toma en la mano: también cómo se usa. No
+# dice cuál objeto, para no regalar la solución.
+func _avisar_cerrada() -> void:
+	if aviso_sobre_la_mano():
+		var interfaz := get_tree().get_first_node_in_group("interfaz")
+		if interfaz:
+			interfaz.avisar(aviso_cerrada + " " + Objetos.AVISO_TOMAR_EN_LA_MANO, Objetos.SEGUNDOS_AVISO_USAR)
+	else:
+		_avisar(aviso_cerrada)
+
+
+# ¿Al aviso de cerrada se le suma cómo tomar un objeto en la mano?
+func aviso_sobre_la_mano() -> bool:
+	var estado := get_node_or_null("/root/GameState")
+	if estado == null or estado.en_mano != "":
+		return false
+	var la_abre_un_objeto := false
+	for posible in [llave] + otras_llaves:
+		if Objetos.NOMBRES.has(posible):
+			la_abre_un_objeto = true
+	if not la_abre_un_objeto:
+		return false
+	for objeto: String in estado.objetos:
+		if Objetos.se_toma_en_la_mano(objeto):
+			return true
+	return false
 
 
 func _avisar(texto: String) -> void:

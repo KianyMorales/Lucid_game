@@ -20,9 +20,13 @@ func _ready() -> void:
 	aviso.anchor_right = 1.0
 	aviso.anchor_top = 1.0
 	aviso.anchor_bottom = 1.0
-	aviso.offset_top = -130
+	aviso.offset_left = 60
+	aviso.offset_right = -60
+	aviso.offset_top = -160
 	aviso.offset_bottom = -90
 	aviso.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	aviso.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	aviso.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	aviso.modulate.a = 0.0
 	# abajo a la izquierda, con lugar de sobra para el nombre más largo
 	en_mano = _etiqueta(16)
@@ -39,13 +43,14 @@ func _ready() -> void:
 	_actualizar()
 
 
-func avisar(texto: String) -> void:
+# segundos: cuánto queda en pantalla (los avisos largos, más tiempo).
+func avisar(texto: String, segundos := SEGUNDOS_AVISO) -> void:
 	aviso.text = texto
 	if _tween and _tween.is_valid():
 		_tween.kill()
 	_tween = create_tween()
 	_tween.tween_property(aviso, "modulate:a", 1.0, 0.15)
-	_tween.tween_interval(SEGUNDOS_AVISO)
+	_tween.tween_interval(segundos)
 	_tween.tween_property(aviso, "modulate:a", 0.0, 0.6)
 
 
