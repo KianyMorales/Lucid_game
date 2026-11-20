@@ -13,7 +13,7 @@ Avances: lunes 23 de noviembre · Entrega: miércoles 25 de noviembre.
 ## 🎥 Parte 1 · Gancho a cámara (0:00–0:20)
 
 > «Hice un videojuego sobre algo de lo que casi nadie quiere hablar: la soledad.»
-> *(pausa, sonrisa)* «Soy [nombre], y este es LUCID.»
+> *(pausa, sonrisa)* «Soy Kiany Morales, y este es LUCID.»
 
 Corte rápido: el Compañero en el vidrio, «¿Puedes verme?». *(toma F3)*
 
@@ -70,7 +70,7 @@ Hechas con capturas reales del juego: el mismo dormitorio como hospital (Acto I)
 |---|---|
 | `01_portada.png` | Después del gancho, o como miniatura del video |
 | `00_portada_sin_texto.png` | Fondo libre (por ejemplo, detrás de la voz en off) |
-| `02_nombre_transparente.png` | Encima de la toma a cámara de la Parte 1 (cambiar «Tu nombre») |
+| `02_nombre_transparente.png` | Encima de la toma a cámara de la Parte 1 |
 | `03_de_donde_nacio.png` | Inicio de la Parte 2 |
 | `04_acto_1.png`, `05_acto_2.png`, `06_acto_3.png` | Antes de las tomas de cada acto (Parte 4) |
 | `07_dato.png` | Parte 5 |
