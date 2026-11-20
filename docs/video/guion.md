@@ -59,3 +59,19 @@ Pantalla: el apartamento real y el dato.
 > «Si estás pasando por algo así, no tienes que pasarlo sin compañía. A veces todo empieza con una sola palabra.»
 
 Pantalla final: logo de LUCID · «Emergencias 9-1-1 · Línea Aquí Estoy 800-2737869».
+
+---
+
+## Tarjetas (en `docs/video/tarjetas/`, 1920×1080)
+
+Hechas con capturas reales del juego: el mismo dormitorio como hospital (Acto I), gastándose (Acto II) y como apartamento real (Acto III). Letra Caveat (la del juego).
+
+| Archivo | Dónde va |
+|---|---|
+| `01_portada.png` | Después del gancho, o como miniatura del video |
+| `00_portada_sin_texto.png` | Fondo libre (por ejemplo, detrás de la voz en off) |
+| `02_nombre_transparente.png` | Encima de la toma a cámara de la Parte 1 (cambiar «Tu nombre») |
+| `03_de_donde_nacio.png` | Inicio de la Parte 2 |
+| `04_acto_1.png`, `05_acto_2.png`, `06_acto_3.png` | Antes de las tomas de cada acto (Parte 4) |
+| `07_dato.png` | Parte 5 |
+| `08_cierre.png` | Final del video |
