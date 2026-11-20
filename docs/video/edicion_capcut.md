@@ -29,7 +29,7 @@ CapCut para computadora es gratis: https://www.capcut.com. Los nombres de los bo
 
 La idea es tener **todo en orden y con el largo correcto**, aunque todavía no se vea bonito.
 
-1. **Primero la voz.** Pon en la línea de tiempo tus tomas a cámara y la voz en off, en el orden del guion. Corta los silencios largos y las tomas fallidas. Esto marca el ritmo de todo el video.
+1. **Primero la voz.** Pon en la línea de tiempo tus tomas a cámara y, entre ellas, los bloques del narrador IA (`narrador_ia.md`), en el orden del guion. Corta los silencios largos y las tomas fallidas. Esto marca el ritmo de todo el video.
 2. **Después las imágenes.** Sobre la voz en off, pon las tomas del juego que le corresponden (la columna «Para la parte» de `tomas.md`). Cada toma debe durar lo que dura la frase que acompaña: si sobra, recórtala.
 3. **Las tarjetas** van en su lugar (ver la tabla del final de `guion.md`). Cada una dura **2 o 3 segundos**; la portada y el cierre, hasta 4.
 4. **El nombre** (`02_nombre_transparente.png`) va en una pista encima de tu toma a cámara, unos 4 segundos, mientras dices «Soy…».
@@ -48,6 +48,7 @@ Con eso ya tienes el **primer corte para el lunes**.
 - Para entrar a cada acto, un fundido a negro corto funciona bien.
 
 **Audio**
+- Las partes 3, 4 y 5 las narra la **voz IA** de CapCut («Texto a voz»): el texto, en bloques, está en `narrador_ia.md`. Las partes 1, 2 y 6 van con tu voz.
 - A tu voz, aplícale **reducción de ruido** (CapCut la tiene en las opciones de audio del clip).
 - **Música:** suave, de piano o ambiente, sin letra. Usa música libre de derechos, por ejemplo de [Pixabay Music](https://pixabay.com/music/) (la misma licencia de los sonidos del juego) o de la biblioteca de CapCut.
 - La música va **mucho más baja que la voz**: mientras hablas, que apenas se escuche; puede subir un poco en las tarjetas de los actos.

@@ -51,4 +51,3 @@ Para grabar el sábado 21. Va con el guion (`docs/video/guion.md`).
 | A | 1 · Gancho | El saludo a cámara. | Con el celular horizontal, a la altura de los ojos, frente a una ventana (la luz de frente, nunca detrás). Graba 5 o 6 veces. |
 | B | 2 · De dónde nació | Tu historia, a cámara. | Igual que la A. Puede ser en dos o tres partes: después se une. |
 | C | 6 · Cierre | La frase final a cámara. | Igual que la A. |
-| D | 3 a 5 · Voz en off | La narración. | En un cuarto con ropa o cortinas (menos eco), con el celular a un palmo de la boca. Cada párrafo, tres veces. |

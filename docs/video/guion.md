@@ -3,7 +3,7 @@
 Aprobado el 19/11/2026. Máximo 3 minutos, horizontal (16:9).
 Avances: lunes 23 de noviembre · Entrega: miércoles 25 de noviembre.
 
-- 🎥 = la creadora a cámara · 🎮 = grabación de pantalla con voz en off
+- 🎥 = la creadora a cámara, con su voz · 🎮 = grabación de pantalla con el **narrador IA** de CapCut (texto listo en `narrador_ia.md`)
 - Los puzles se muestran **cortados antes de la solución**.
 - Ningún texto marca género (como en el juego).
 - Las tomas del juego se graban con el modo grabación (`LUCID.exe -- --grabacion`, F1–F8).
