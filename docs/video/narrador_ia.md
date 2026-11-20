@@ -2,6 +2,8 @@
 
 Para las partes 3, 4 y 5 del guion (sobre las tomas del juego). Las partes 1, 2 y 6 van con la voz de la creadora, a cámara.
 
+**La voz elegida:** «Narradora Apacible» (CapCut, Texto a voz). Usar la misma en todos los bloques.
+
 ## Cómo hacerlo en CapCut
 
 1. Agrega un texto en la línea de tiempo y pega **un bloque** de abajo (cada bloque va sobre su toma).
