@@ -16,7 +16,7 @@ Juego en primera persona sobre la soledad extrema y la salud mental, hecho en **
 
 ## Estado
 
-Semana 5 del plan. El juego está completo: el menú de inicio, los tres actos con sus puzles, el final y el epílogo, y guardar y continuar la partida. Hay un ejecutable para Windows (ver abajo). Todo tiene pruebas automáticas (28 pruebas). LUCID es una experiencia de empatía: no es parte de un estudio.
+Semana 5 del plan. El juego está completo: el menú de inicio, los tres actos con sus puzles, el final y el epílogo, y guardar y continuar la partida. Hay un ejecutable para Windows (ver abajo). Todo tiene pruebas automáticas (33 pruebas). LUCID es una experiencia de empatía: no es parte de un estudio.
 
 ## Cómo abrirlo
 
@@ -42,6 +42,16 @@ Para jugar sin abrir Godot: `exportaciones/LUCID.exe` (un solo archivo, con todo
 En el juego exportado la telemetría está apagada: solo se enciende si se abre con `--telemetria`. La partida y los ajustes se guardan en `%APPDATA%\Godot\app_userdata\LUCID\`.
 
 Los controles también se ven dentro del juego: «Controles», en el menú de inicio o en la pausa. Controles: **mouse** para mirar, **WASD** para caminar, **E** para usar lo que tienes enfrente, **Q** para mirar la pulsera, **Tab** para el inventario y **Esc** para pausar o salir.
+
+### El modo grabación (para el video)
+
+Para grabar tomas del juego sin jugarlo entero cada vez, se abre con la opción `--grabacion`:
+
+```bash
+LUCID.exe -- --grabacion
+```
+
+Con Godot: `godot --path . -- --grabacion`. Teclas: **F1** el comienzo (despertar), **F2** puzle 1, **F3** puzle 2, **F4** puzle 3 (Acto II), **F5** puzle 4, **F6** puzle 5 (Acto III), **F7** puzle 6, y **F8** esconde o muestra la interfaz. En este modo no se guarda la partida. Sin la opción, el juego es el de siempre.
 
 ### El Compañero con IA
 
@@ -1234,6 +1244,23 @@ Sin inteligencia artificial (sin pagar ni conexión): con reglas. Antes, muchos 
 - **No se probó:** jugarlo de verdad y ver si 5 segundos alcanzan para leerlo.
 
   Las 32 pruebas pasan (1229 comprobaciones).
+
+### 81. Una clave nueva para el Compañero
+
+- **Qué pasaba:** la clave de la API de Claude se bloqueó, y el Compañero dejó de responder con IA. El juego siguió funcionando con los diálogos escritos, con opciones, como estaba previsto.
+- **Arreglo:** se puso una clave nueva en el secreto `ANTHROPIC_API_KEY` del Worker `lucid-game`, en Cloudflare («Variables and Secrets» → «Rotar» → «Desplegar»). La clave sigue guardada solo en Cloudflare: no se cambió el código del juego ni el del servidor, y no hizo falta exportar un `.exe` nuevo.
+- **Revisado:** con `LUCID.exe` (v1.1), el Compañero vuelve a responder con IA.
+
+### 82. El video de presentación: el guion y el modo grabación
+
+- **El guion** del video de presentación (máximo 3 minutos, horizontal) quedó en `docs/video/guion.md`: el gancho a cámara, de dónde nació LUCID (la práctica en la UCR), de qué trata, cómo se juega (los tres actos, con los puzles cortados antes de la solución), por qué importa y el cierre con las líneas de ayuda. Avances el lunes 23 y entrega el miércoles 25 de noviembre.
+- **El modo grabación** (`scripts/modo_grabacion.gd`, autoload `ModoGrabacion`): solo se enciende abriendo el juego con `--grabacion` (nunca en las pruebas automáticas). Con **F1 a F7** se salta al comienzo o a cada puzle, con lo anterior resuelto por el camino del Compañero, las puertas de esos puzles sin llave y el personaje cerca del puzle, mirando hacia él. La puerta del puzle que toca sigue cerrada. **F8** esconde la mira, «[E] …», los avisos y lo que se lleva en la mano; el chat y lo demás se siguen viendo. Un cartel arriba dice a dónde se saltó y se va solo en 3 segundos. En este modo no se guarda la partida: la de verdad queda como estaba.
+- **Los puntos:** F1 despertar en la cama; F2 frente a la puerta con código; F3 frente a la puerta de la sala, con el Compañero en el vidrio; F4 en la cocina, frente a la mesa de los platos; F5 en el pasillo alto, donde las voces empiezan a guiar; F6 dentro del cuarto de TV y libros (Acto III); F7 en el pasillo, frente al dormitorio, con el celular vibrando.
+- **Revisado** con capturas de los siete puntos (`herramientas/capturas_grabacion.gd`, necesita pantalla).
+- **Pruebas:** `prueba_modo_grabacion.gd` (nueva, 103 comprobaciones): cuándo se enciende, que cada punto sea el acto y la lucidez que dice, con lo anterior resuelto, sus puertas sin llave y la del puzle todavía cerrada, el personaje en su lugar y su piso, el celular vibrando en F7, que no se guarde la partida y que F8 esconda y vuelva a mostrar la interfaz.
+- **`LUCID.exe`** exportado de nuevo, con el modo grabación.
+
+  Las 33 pruebas pasan (1332 comprobaciones), con lo de la entrada 80.
 
 ## Créditos
 

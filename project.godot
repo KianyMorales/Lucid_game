@@ -24,6 +24,7 @@ Telemetria="*res://scripts/telemetria.gd"
 Ajustes="*res://scripts/ajustes.gd"
 Guardado="*res://scripts/guardado.gd"
 Graficos="*res://scripts/graficos.gd"
+ModoGrabacion="*res://scripts/modo_grabacion.gd"
 
 [display]
 
