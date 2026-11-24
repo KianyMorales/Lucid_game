@@ -37,6 +37,19 @@ const ABREN := {
 }
 
 
+# Lo que se dice al tomar un objeto, o en una puerta cerrada con la mano vacía:
+# los objetos solo sirven en la mano, y eso se elige en el inventario.
+const AVISO_TOMAR_EN_LA_MANO := "Para usar un objeto, abre el inventario (Tab) y elige «Tomar en la mano»."
+const AVISO_ABRIR := "Abre el inventario (Tab) y elige «%s»."
+const SEGUNDOS_AVISO_USAR := 5.0
+
+
+# Cómo se usa ese objeto: tomándolo en la mano, o abriendo lo suyo (ABREN).
+static func como_usar(id: String) -> String:
+	var abre: Dictionary = ABREN.get(grupo(id), {})
+	return AVISO_ABRIR % abre.texto if not abre.is_empty() else AVISO_TOMAR_EN_LA_MANO
+
+
 static func nombre(id: String) -> String:
 	return NOMBRES.get(id, id)
 

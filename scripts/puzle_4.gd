@@ -375,7 +375,8 @@ func tomar_pedazo(numero: int) -> void:
 	_estado().dar_objeto(OBJETO_PEDAZO % (numero + 1))
 	var interfaz := get_tree().get_first_node_in_group("interfaz")
 	if interfaz:
-		interfaz.avisar(TEXTO_PEDAZO_TOMADO % [tomados(), PEDAZOS])
+		var texto: String = TEXTO_PEDAZO_TOMADO % [tomados(), PEDAZOS]
+		interfaz.avisar(texto + " " + Objetos.como_usar(OBJETO_PEDAZO % (numero + 1)), Objetos.SEGUNDOS_AVISO_USAR)
 	_registrar("pedazo_tomado", {"numero": numero + 1, "tomados": tomados()})
 	_guardar("pedazo_tomado")
 
@@ -441,6 +442,9 @@ func _al_buscar_en_la_tierra() -> void:
 	planta.descripcion = TEXTO_PLANTA
 	llave_encontrada = true
 	_estado().dar_objeto(LLAVE)
+	var interfaz := get_tree().get_first_node_in_group("interfaz")
+	if interfaz:
+		interfaz.avisar(TEXTO_LLAVE + " " + Objetos.como_usar(LLAVE), Objetos.SEGUNDOS_AVISO_USAR)
 	_registrar("objeto_tomado", {"objeto": LLAVE})
 
 

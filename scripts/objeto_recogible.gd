@@ -39,11 +39,9 @@ func interactuar() -> void:
 		var texto := "Tomaste " + nombre + "."
 		if detalle != "":
 			texto += " " + detalle
-		# la primera vez, cómo se abre el inventario
-		if estado and not estado.tiene("aviso_inventario"):
-			estado.marcar("aviso_inventario")
-			texto += "  Tab: inventario"
-		interfaz.avisar(texto)
+		# cada vez, cómo se usa: los objetos solo sirven en la mano
+		texto += " " + Objetos.como_usar(objeto)
+		interfaz.avisar(texto, Objetos.SEGUNDOS_AVISO_USAR)
 	var telemetria := get_node_or_null("/root/Telemetria")
 	if telemetria:
 		telemetria.registrar("objeto_tomado", {"objeto": objeto})

@@ -1234,13 +1234,24 @@ Sin inteligencia artificial (sin pagar ni conexión): con reglas. Antes, muchos 
 
   Las 32 pruebas pasan (1221 comprobaciones).
 
-### 80. Una clave nueva para el Compañero
+### 80. Los objetos solo sirven en la mano: la pantalla lo dice
+
+- **Por qué:** para usar una llave o el gancho hay que abrir el inventario y tomarlos en la mano, pero el juego solo decía «Tab: inventario» la primera vez. En una puerta cerrada, con la llave guardada, solo se veía «Está cerrada con llave.» y no se sabía qué faltaba.
+- **Al tomar un objeto** (`objeto_recogible.gd`, `puzle_4.gd`): cada vez, el aviso dice cómo usarlo. Con la copia de la llave, el gancho o la llave de la planta: «Para usar un objeto, abre el inventario (Tab) y elige «Tomar en la mano».». Con un pedazo del plano: «Abre el inventario (Tab) y elige «Armar el plano».». Estos avisos quedan 5 segundos en pantalla en vez de 2,5.
+- **En una puerta cerrada con llave** (`puerta.gd`): si la abre un objeto, la mano está vacía y se lleva algo que se toma en la mano, al «Está cerrada con llave.» se le suma la misma frase. No dice cuál objeto, para no regalar la solución. No sale en la puerta del teclado ni en la del candado, ni si ya hay algo en la mano.
+- Los textos están en `objetos.gd` (`AVISO_TOMAR_EN_LA_MANO`, `AVISO_ABRIR`) y están en BORRADOR. El aviso de la interfaz (`interfaz.gd`) ahora puede ocupar dos líneas.
+- **Pruebas:** `prueba_inventario.gd` (37 comprobaciones): el aviso al tomar el gancho, que cabe en la pantalla, el de los pedazos, el de la puerta con la mano vacía, y que no sale en el teclado, el candado, con algo en la mano o sin nada que llevar. `prueba_puzle_4.gd` (92) ahora espera el aviso nuevo de los pedazos.
+- **No se probó:** jugarlo de verdad y ver si 5 segundos alcanzan para leerlo.
+
+  Las 32 pruebas pasan (1229 comprobaciones).
+
+### 81. Una clave nueva para el Compañero
 
 - **Qué pasaba:** la clave de la API de Claude se bloqueó, y el Compañero dejó de responder con IA. El juego siguió funcionando con los diálogos escritos, con opciones, como estaba previsto.
 - **Arreglo:** se puso una clave nueva en el secreto `ANTHROPIC_API_KEY` del Worker `lucid-game`, en Cloudflare («Variables and Secrets» → «Rotar» → «Desplegar»). La clave sigue guardada solo en Cloudflare: no se cambió el código del juego ni el del servidor, y no hizo falta exportar un `.exe` nuevo.
 - **Revisado:** con `LUCID.exe` (v1.1), el Compañero vuelve a responder con IA.
 
-### 81. El video de presentación: el guion y el modo grabación
+### 82. El video de presentación: el guion y el modo grabación
 
 - **El guion** del video de presentación (máximo 3 minutos, horizontal) quedó en `docs/video/guion.md`: el gancho a cámara, de dónde nació LUCID (la práctica en la UCR), de qué trata, cómo se juega (los tres actos, con los puzles cortados antes de la solución), por qué importa y el cierre con las líneas de ayuda. Avances el lunes 23 y entrega el miércoles 25 de noviembre.
 - **El modo grabación** (`scripts/modo_grabacion.gd`, autoload `ModoGrabacion`): solo se enciende abriendo el juego con `--grabacion` (nunca en las pruebas automáticas). Con **F1 a F7** se salta al comienzo o a cada puzle, con lo anterior resuelto por el camino del Compañero, las puertas de esos puzles sin llave y el personaje cerca del puzle, mirando hacia él. La puerta del puzle que toca sigue cerrada. **F8** esconde la mira, «[E] …», los avisos y lo que se lleva en la mano; el chat y lo demás se siguen viendo. Un cartel arriba dice a dónde se saltó y se va solo en 3 segundos. En este modo no se guarda la partida: la de verdad queda como estaba.
@@ -1249,7 +1260,7 @@ Sin inteligencia artificial (sin pagar ni conexión): con reglas. Antes, muchos 
 - **Pruebas:** `prueba_modo_grabacion.gd` (nueva, 103 comprobaciones): cuándo se enciende, que cada punto sea el acto y la lucidez que dice, con lo anterior resuelto, sus puertas sin llave y la del puzle todavía cerrada, el personaje en su lugar y su piso, el celular vibrando en F7, que no se guarde la partida y que F8 esconda y vuelva a mostrar la interfaz.
 - **`LUCID.exe`** exportado de nuevo, con el modo grabación.
 
-  Las 33 pruebas pasan (1324 comprobaciones).
+  Las 33 pruebas pasan (1332 comprobaciones), con lo de la entrada 80.
 
 ## Créditos
 
