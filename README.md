@@ -7,6 +7,7 @@ Juego en primera persona sobre la soledad extrema y la salud mental, hecho en **
 ## Contenido
 
 - [Estado](#estado)
+- [Video de presentación](#video-de-presentación)
 - [Cómo abrirlo](#cómo-abrirlo)
 - [Estructura del proyecto](#estructura-del-proyecto)
 - [Cómo trabajamos](#cómo-trabajamos)
@@ -17,6 +18,12 @@ Juego en primera persona sobre la soledad extrema y la salud mental, hecho en **
 ## Estado
 
 Semana 5 del plan. El juego está completo: el menú de inicio, los tres actos con sus puzles, el final y el epílogo, y guardar y continuar la partida. Hay un ejecutable para Windows (ver abajo). Todo tiene pruebas automáticas (33 pruebas). LUCID es una experiencia de empatía: no es parte de un estudio.
+
+## Video de presentación
+
+**[▶ Ver el video de presentación de LUCID](https://youtu.be/UlXslKdvqac)** (YouTube, no listado: solo lo ve quien tiene el enlace).
+
+De qué trata el juego, cómo se juega y de dónde nació, contado por su creadora. El guion, las tarjetas y las guías de edición están en `docs/video/`.
 
 ## Cómo abrirlo
 
@@ -1261,6 +1268,11 @@ Sin inteligencia artificial (sin pagar ni conexión): con reglas. Antes, muchos 
 - **`LUCID.exe`** exportado de nuevo, con el modo grabación.
 
   Las 33 pruebas pasan (1332 comprobaciones), con lo de la entrada 80.
+
+### 83. El video de presentación, terminado
+
+- **El video final** está en YouTube como «no listado»: https://youtu.be/UlXslKdvqac. Se editó en CapCut a partir del primer corte (las tomas grabadas con `herramientas/grabar_tomas.gd` y las tarjetas de `docs/video/tarjetas/`), con las partes a cámara de la creadora, la voz «Narradora Apacible» de CapCut para las partes del juego y música de fondo.
+- **El enlace** quedó arriba, en la sección «Video de presentación». El archivo del video no se sube al repositorio (pesa mucho).
 
 ## Créditos
 
